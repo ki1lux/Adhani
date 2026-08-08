@@ -121,6 +121,24 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    // ── Validation only — deliberately NOT production dependencies ──────
+    //
+    // The feature/offline-prayer-calculation branch is measuring whether
+    // deterministic local calculation can replace the Aladhan API without
+    // users seeing different prayer times. adhan2 is the Kotlin sibling of
+    // the Dart harness's adhan_dart (both port batoulapps/adhan), so the
+    // two harnesses measure the same algorithm from both languages.
+    //
+    // These are `testImplementation`, so nothing here reaches the APK.
+    // Promote to `implementation` only if the measurements justify it.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.batoulapps.adhan:adhan2:0.0.5")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
+    // Gson rather than org.json: the android.jar used for unit tests stubs
+    // org.json's methods to throw, and which one wins on the test classpath
+    // is not something to leave to chance.
+    testImplementation("com.google.code.gson:gson:2.11.0")
 }
 
 flutter {
