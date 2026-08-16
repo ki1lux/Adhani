@@ -120,21 +120,18 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
+    // Prayer times are computed on-device — this app makes no prayer-time
+    // network call. adhan2 is the Kotlin sibling of the Dart side's
+    // adhan_dart; the two were measured agreeing to the minute on 99.944% of
+    // 12,432 samples. See docs/offline-calculation-validation.md.
+    implementation("com.batoulapps.adhan:adhan2:0.0.5")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
+
+    // java.time (incl. the Umm al-Qura Hijri chronology) at minSdk 24.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
-    // ── Validation only — deliberately NOT production dependencies ──────
-    //
-    // The feature/offline-prayer-calculation branch is measuring whether
-    // deterministic local calculation can replace the Aladhan API without
-    // users seeing different prayer times. adhan2 is the Kotlin sibling of
-    // the Dart harness's adhan_dart (both port batoulapps/adhan), so the
-    // two harnesses measure the same algorithm from both languages.
-    //
-    // These are `testImplementation`, so nothing here reaches the APK.
-    // Promote to `implementation` only if the measurements justify it.
+    // Validation harness only — see android/app/src/test/.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("com.batoulapps.adhan:adhan2:0.0.5")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
     // Gson rather than org.json: the android.jar used for unit tests stubs
     // org.json's methods to throw, and which one wins on the test classpath
     // is not something to leave to chance.

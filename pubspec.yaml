@@ -1,5 +1,5 @@
 name: myadhan
-description: "أذاني — مواقيت الصلاة والأذان واتجاه القبلة، تعمل دون اتصال."
+description: "أذاني — مواقيت الصلاة والأذان واتجاه القبلة، تُحسب على الجهاز وتعمل دون اتصال."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -46,26 +46,24 @@ dependencies:
   flutter_local_notifications: ^19.4.1
   timezone: ^0.10.0
   flutter_riverpod: ^2.4.0
+  # City search / reverse geocoding only. No prayer-time request is made
+  # by this app; those are computed on-device by adhan_dart below.
   http: ^1.1.0
   audioplayers: ^6.1.0
-  connectivity_plus: ^6.1.0
+  # Prayer times are computed on-device — there is no prayer-time API call in
+  # this app. adhan_dart is the Dart port of the Batoul Apps Adhan library;
+  # its Kotlin sibling (com.batoulapps.adhan:adhan2) does the same job
+  # natively, and the two were measured agreeing to the minute on 99.944% of
+  # 12,432 samples. See docs/offline-calculation-validation.md.
+  adhan_dart: ^2.0.1
+  # Umm al-Qura Hijri conversion. Reproduced the Aladhan dates the app used to
+  # display on 365 of 365 days, so nobody's calendar shifted.
+  hijri: ^3.0.1
   
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # Validation only — deliberately NOT a production dependency.
-  #
-  # This branch is evaluating whether deterministic local calculation can
-  # replace the Aladhan API without users seeing different prayer times.
-  # `adhan_dart` is the Dart port of the Batoul Apps Adhan library, whose
-  # Kotlin sibling (com.batoulapps.adhan:adhan2) is used by the matching
-  # JVM test — so the harness measures both against the API and against each
-  # other. Promote to `dependencies` only if the measurements justify it.
-  adhan_dart: ^2.0.1
-  # Same rationale — the Hijri date is the one field the app takes from the
-  # API that no prayer-time library supplies, so it needs validating too.
-  hijri: ^3.0.1
   # Was nested under flutter_launcher_icons' config block, so it was never a
   # dependency at all and `analysis_options.yaml` had nothing to include.
   flutter_lints: ^5.0.0

@@ -1,220 +1,148 @@
-# Offline prayer calculation — validation results
+# Offline prayer calculation
 
-**Branch:** `feature/offline-prayer-calculation`
-**Status:** measurement only. No production code has been modified.
+**Status:** shipped. The app computes prayer times on-device and makes no
+prayer-time network request.
 
-## The question
+## What changed
 
-Can the API-based prayer-time system be replaced with deterministic local
-calculation **without users noticing meaningful differences?**
+Prayer times, sunrise and the Hijri date are computed locally by
+[`PrayerCalculator`](../lib/services/prayer_calculator.dart) (Dart) and
+[`PrayerCalculator.kt`](../android/app/src/main/kotlin/com/ki1lux/adhani/PrayerCalculator.kt)
+(Kotlin), replacing an HTTP dependency on `api.aladhan.com` that existed in
+three independent places.
 
-## Verdict: GO, with two mandatory conditions
+### Deleted
 
-For the app's actual audience the answer is yes, with a wide margin. Two
-things must be handled during implementation, both identified below and
-neither of them a blocker.
+| File | What it did |
+|---|---|
+| `lib/services/prayer_times_api_service.dart` | Dart HTTP client |
+| `lib/services/prayer_times_cache.dart` | 30-day on-disk cache |
+| `lib/services/connectivity_service.dart` | Reconnect-triggered retry |
+| `lib/view/OfflineBanner.dart` | "times may be stale" warning |
+| `AladhanApiClient.kt` | Native HTTP client |
+| `PrayerMonthCache.kt` | Native mirror of the cache |
 
----
+Also gone: the `prayer_month_cache` shared key, the retry ladder, the
+coverage-floor and month-boundary logic, the staleness marker, and the
+`connectivity_plus` dependency.
 
-## How this was measured
+The `flutter.prayer_{id}_*` preferences remain, but they are now a **derived
+scratchpad** rather than a cache: AlarmManager needs concrete epoch instants
+and RemoteViews needs strings, but anything can recompute them, so a stale or
+missing value repairs itself instead of going quietly wrong.
+
+## Why this is safe — the measurements
+
+Reference: `test/fixtures/aladhan_reference.json`, a frozen recording of the
+live API — **2,190 days** (6 cities × the full year 2026) = **13,140 prayer
+times**. The app's `+1/+1/+2/+4/+3` offsets are applied on both sides, so every
+figure is a difference in **what a user actually sees**.
+
+### Accuracy against the API the app used to call
+
+| Scope | Result |
+|---|---|
+| **Algeria** (Algiers, Batna) | Fajr/Sunrise/Dhuhr/Maghrib/Isha **≤1 min**; Asr **≤2 min** |
+| Non-polar worldwide | ≤1 min, except Asr ≤8 min at ~60°N in deep winter |
+| All 23 calculation methods | **≤1 min**, every one |
+
+Asr near the winter solstice at high latitude is numerically ill-conditioned:
+the sun barely clears the shadow angle, so it crosses almost horizontally and a
+small difference in the solar model becomes minutes. Its deviation is symmetric
+noise (mean 0.013 min), so it cannot be corrected by retuning an offset.
+
+### Dart ↔ Kotlin agreement
 
 | | |
 |---|---|
-| Reference | `test/fixtures/aladhan_reference.json` — a frozen recording of the live Aladhan API |
-| Coverage | **2,190 days** — 6 cities × the full year 2026 |
-| Comparisons | **13,140** individual prayer times per engine |
-| Dart engine | `adhan_dart` 2.0.1 |
-| Kotlin engine | `com.batoulapps.adhan:adhan2:0.0.5` |
-| Offsets | The app's own `+1/+1/+2/+4/+3`, applied to **both** sides |
-
-Offsets on both sides means every number below is a difference in **what a
-user would actually see**, not in raw astronomical output.
-
-Parameters were taken from the API's own `meta` block rather than assumed:
-
-| Parameter | Value | Source |
-|---|---|---|
-| Method | 19 — Algeria | `calculation_method` pref, default `19` |
-| Fajr / Isha angle | **18° / 17°** | verified against `/v1/methods` |
-| Madhab | Shafi | Aladhan `school: STANDARD` |
-| High-latitude rule | Twilight angle | Aladhan `latitudeAdjustmentMethod: ANGLE_BASED` |
-| Rounding | Nearest minute | matches Aladhan |
-
-Method 19 turned out to be **plain angles with no proprietary table behind
-it**, which is why it maps cleanly onto both libraries. `adhan_dart` ships a
-`CalculationMethod.algerian()` preset that is exactly 18°/17°; `adhan2` has no
-such preset, so `OTHER` with explicit angles was used — the two were verified
-to produce identical output.
-
-Cities span both hemispheres and the full usable latitude range: **Algiers**
-and **Batna** (primary audience), **Oslo** (high-latitude European), **Tromsø**
-(inside the Arctic Circle), **Singapore** (near-equatorial), **Cape Town**
-(southern hemisphere).
-
----
-
-## Result 1 — Primary audience (Algiers + Batna, 4,380 samples)
-
-| Prayer | Exact | ≤1 min | ≤2 min | Max |
-|---|---|---|---|---|
-| Fajr | 96.2% | **100%** | 100% | 1m |
-| Sunrise | 97.7% | **100%** | 100% | 1m |
-| Dhuhr | 99.7% | **100%** | 100% | 1m |
-| **Asr** | 15.6% | 74.5% | **100%** | **2m** |
-| Maghrib | 98.2% | **100%** | 100% | 1m |
-| Isha | 89.2% | **100%** | 100% | 1m |
-| **All** | 82.8% | 95.8% | **100%** | **2m** |
-
-**No Algerian user would ever see a time differ by more than 2 minutes, and
-only Asr can differ by 2 at all.** Every other prayer is within one minute,
-always.
-
-In practice ~13% of displayed times would move by 1 minute and ~4% by 2
-minutes. That is a real, visible change for an attentive user comparing
-against the current version — but it is smaller than the app's own
-hand-applied offsets (`+1/+1/+2/+4/+3`), which are already larger than the
-disagreement being measured.
-
-## Result 2 — All non-polar cities (10,950 samples)
-
-95.0% within ±1 min, 98.1% within ±2 min, **max 7 min**.
-
-The 7-minute cases are **all Oslo Asr in deep winter**. This is inherent, not
-a bug: at 60°N in January the sun barely clears the Asr shadow angle, so it
-crosses that threshold almost horizontally and a tiny difference in the solar
-model becomes minutes of clock time.
-
-The Asr signed deviation has a **mean of 0.013 minutes** — it is symmetric
-noise, not a constant bias. That rules out the obvious fix: retuning the
-existing `+2` Asr offset cannot compensate for a spread that is already
-centred on zero.
-
-## Result 3 — Dart vs Kotlin agreement
-
-This matters as much as agreement with the API. The native side computes
-prayer times independently of Dart — that is why the shared SharedPreferences
-contract in `CLAUDE.md` exists, and why it is fragile.
-
-| | |
-|---|---|
-| Rows where both produced a time | 12,432 |
-| **Identical to the minute** | **12,425 (99.944%)** |
-| Within ±1 minute | **12,432 (100%)** |
+| Identical to the minute | **99.944%** (12,425 / 12,432) |
+| Within ±1 minute | **100%** |
 | Maximum difference | **1 minute** |
 
-Exactly **two** rows differ, both Oslo, both by one minute.
+This is what allowed the shared cache to be deleted. Both sides evaluate the
+same deterministic function of (coordinates, date, method), so there is nothing
+left to synchronise — the cross-language drift CLAUDE.md warns about is now
+structurally impossible for prayer times, rather than merely avoided.
 
-This is the strongest single argument for the change. If both languages
-evaluate the same deterministic function of (lat, lng, date, params), then
-`prayer_month_cache`, `PrayerMonthCache.kt`, `prayer_times_cache.dart` and the
-entire class of cross-language drift can be **deleted**, not merely maintained.
+It holds only while the two method tables, offset sets and polar resolutions
+stay identical, which `PrayerCalculatorParityTest.kt` enforces.
 
-## Result 4 — Hijri date
+### Hijri date
 
-The one field the app takes from the API that is not a prayer time. Neither
-prayer library supplies it. It originates in exactly two places, both parsing
-`data.date.hijri`:
+Neither prayer library supplies one. Both replacements reproduce the values the
+app used to display **365/365 days exactly**:
 
-- `lib/services/prayer_times_api_service.dart` — lines 46-47 and 145-147
-- `android/app/src/main/kotlin/com/ki1lux/adhani/AladhanApiClient.kt` — lines 71-75 and 152-155
+- Kotlin: `java.time.chrono.HijrahDate` (Umm al-Qura) — no new dependency, works
+  at minSdk 24 via existing core-library desugaring.
+- Dart: the `hijri` package.
 
-Both assemble `"<day> <arabic month name> <year>"`. Everything downstream —
-`cached_hijri_date`, `MonthCache.hijriNow()`, the notification title, the
-widget date line, `adhan_screen` — only propagates that string.
+The conversion is calendrical, not astronomical — verified identical across all
+six cities — so it needs no location input. Arabic month names ship with the
+app, since both libraries return numbers.
 
-| Candidate | Platform | Result (365 days, 2026) |
-|---|---|---|
-| `java.time.HijrahDate` (Umm al-Qura) | Kotlin | **365/365 exact (100%)** |
-| `hijri` 3.0.1 | Dart | **365/365 exact (100%)** |
+## Two things worth knowing
 
-Also established: **Aladhan's Hijri date is identical for all six cities**, so
-the conversion is purely calendrical and needs no location input.
+### Polar handling is ours, not the libraries'
 
-`HijrahDate` requires no new Android dependency — it is `java.time`, and the
-project already enables `coreLibraryDesugaring`, so it works at minSdk 24.
+Inside the polar circles twilight-based times are undefined, and the two
+libraries fail differently: `adhan2` throws, `adhan_dart` returns a scrambled
+day (Fajr 20:47, Maghrib 08:32 on the June solstice). `adhan_dart`'s own
+`PolarCircleResolution` is a **no-op in 2.0.1** — all three settings return
+byte-identical output.
 
-Both libraries return *numbers*. The Arabic month names the UI renders today
-would have to ship with the app.
+So resolution is implemented by hand in both languages (`_resolvePolar` /
+`resolvePolar`): *aqrab balad* — step the latitude toward the equator in 0.5°
+increments until the prayers run in order, then use those times. Tested at
+Tromsø on both solstices.
 
-**The Hijri date is not an obstacle.** Validated for 2026 only; worth
-re-running across a wider span before implementation.
+For context, the old API was **already broken** there: it collapsed several
+prayers onto one instant on 678 of its own rows.
 
----
+### Methods with non-standard Maghrib
 
-## The two mandatory conditions
+Jafari and Tehran define Maghrib by a sun angle (4° / 4.5°) rather than sunset —
+about twenty minutes' difference — and `adhan2` exposes no `maghribAngle`.
+Rather than re-implement solar geometry, both engines ask the library the same
+question in a form it does support: Isha *is* "the time the sun reaches angle X
+after noon", so a throwaway calculation with `ishaAngle` set to the Maghrib
+angle yields exactly the right instant. Public API only, identical both sides,
+and both methods now match the API to within a minute.
 
-### 1. Polar handling is required before any high-latitude user is served
+## What still needs the network
 
-The two engines fail differently, and both fail:
+Only **city search and reverse geocoding** (Nominatim, and the platform
+geocoder). `INTERNET` therefore stays in the manifest. Everything else —
+prayer times, alarms, the countdown notification, the home screen widget, the
+Hijri date and the Qibla compass — works with no connection, at any date,
+forever.
 
-- **`adhan2` throws `IllegalStateException`** — 118 of 365 Tromsø days. Shipped
-  unguarded, this would **crash the countdown service, the widget and the
-  update worker** inside the Arctic Circle.
-- **`adhan_dart` returns nonsense silently** — e.g. Tromsø on the June
-  solstice: Fajr 20:47, Maghrib 08:32.
-
-Mitigation exists (`PolarCircleResolution.aqrabBalad` / `aqrabYaum` on the
-Dart side, mandatory try/catch on the Kotlin side), but it must be a deliberate
-decision, not an oversight.
-
-Worth noting: **the current API-based system is already broken there.** Aladhan
-collapsed several prayers onto one identical instant on **678 of 2,190** polar
-rows — Fajr = Sunrise = Maghrib = Isha = `00:45` in polar day. Those rows were
-excluded from all statistics above, because they measure the reference failing
-rather than the library's accuracy. Going local does not make the Arctic worse;
-it makes an existing silent failure explicit.
-
-### 2. Asr will move by up to 2 minutes for Algerian users
-
-Unavoidable, symmetric, not correctable by offset tuning. This is a product
-judgement, not a technical one: it is well inside normal methodological
-variance between prayer-time sources, but it *is* a visible change.
-
----
-
-## What the change would buy
-
-- **Deletes**: `AladhanApiClient.kt`, `PrayerMonthCache.kt`,
-  `prayer_times_cache.dart`, the month/day fetch in `PrayerTimesApiService`,
-  the worker's fetch/retry/backoff, `fetchFreshDataDirectly`, connectivity
-  retry, the offline banner, the staleness marker, coverage-floor and
-  month-boundary logic.
-- **Eliminates** the shared-cache synchronisation contract entirely.
-- **Removes** the 30-day cache horizon — correct at any date, forever, offline.
-- **Removes** third-party availability risk (rate limits, outages, API changes).
-
-Not eliminated: city *search* and reverse geocoding still need the network, so
-`INTERNET` stays and "fully offline" applies to prayer times, not to naming a
-new city by hand.
-
----
+Coordinates no longer leave the device for prayer times at all, which is a
+privacy improvement; `LocationDisclosure` and the settings attribution were
+updated to stop claiming otherwise.
 
 ## Reproducing
 
 ```bash
-# Re-record the reference (only needed if the fixture is regenerated)
+# Re-record the reference fixtures (only if regenerating)
 dart run tool/record_aladhan_fixtures.dart
+dart run tool/record_method_fixtures.dart
 
-# Dart engine
-flutter test test/offline_calculation_validation_test.dart
+# Dart
+flutter test test/prayer_calculator_test.dart
+flutter test test/method_coverage_test.dart
 flutter test test/hijri_validation_test.dart
 
-# Kotlin engine
-./android/gradlew -p android :app:testDebugUnitTest \
-    --tests '*OfflineCalculationValidationTest*' --tests '*HijriDateValidationTest*'
-
-# Cross-engine comparison (run after both of the above)
-dart run tool/compare_engines.dart
+# Kotlin
+./android/gradlew -p android :app:testDebugUnitTest
 ```
 
-The harnesses assert the measured thresholds, so a library upgrade or a
-parameter change that degrades agreement fails loudly rather than silently
-shifting somebody's Fajr.
+Every test asserts the measured bounds, so a library upgrade, a retuned offset
+or a typo in either method table fails loudly rather than quietly shifting
+somebody's Fajr.
 
-## Suggested next commit
+## Not yet verified
 
-1. Decide the Asr question (product call).
-2. Implement polar handling and prove it with a test before anything else.
-3. Introduce a local calculation path behind a flag, with the API still
-   present, and diff them live on-device for a few days.
-4. Only then delete the API and cache machinery.
+- Hijri agreement was measured for **2026 only**. Worth widening.
+- No on-device testing has been done for this change — per `CLAUDE.md`, alarms,
+  the countdown and the widget need a physical Android device, since emulators
+  don't reproduce Doze.

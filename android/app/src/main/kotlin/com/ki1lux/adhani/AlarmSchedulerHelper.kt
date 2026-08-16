@@ -213,15 +213,12 @@ object AlarmSchedulerHelper {
         val now = System.currentTimeMillis()
         var scheduledCount = 0
 
-        // Parsed once for all five prayers.
-        //
-        // [nextOccurrence] used to call `PrayerMonthCache.read` itself, so a
-        // reschedule where several triggers had passed re-parsed the same
-        // ~30-day JSON document up to five times. This function runs on the
-        // main thread of a BroadcastReceiver — from BootReceiver during the
-        // boot storm, and from PrayerAlarmReceiver at every prayer — where the
-        // budget before an ANR is ten seconds and the device is already busy.
-        val cache = PrayerMonthCache.read(prefs)
+        // Resolved once for all five prayers. This runs on the main thread of
+        // a BroadcastReceiver — from BootReceiver during the boot storm, and
+        // from PrayerAlarmReceiver at every prayer — where the budget before
+        // an ANR is ten seconds and the device is already busy.
+        val coordinates = PrayerSchedule.coordinates(prefs)
+        val method = PrayerSchedule.method(prefs)
 
         Log.d(TAG, "Rescheduling all alarms from SharedPreferences...")
 
@@ -243,7 +240,7 @@ object AlarmSchedulerHelper {
             // us the stored instant can no longer be trusted (clock/zone move).
             var actualTrigger = triggerMillis
             if (actualTrigger <= now || forceRederive) {
-                val rederived = nextOccurrence(cache, prefs, prayerId, now)
+                val rederived = nextOccurrence(coordinates, method, prefs, prayerId, now)
 
                 if (rederived <= now) {
                     if (actualTrigger <= now) {
@@ -315,42 +312,65 @@ object AlarmSchedulerHelper {
      * [PrayerWidgetProvider] already uses — which at least gets the wall-clock
      * time and DST right.
      */
+    /**
+     * When prayer [prayerId] next occurs, for a trigger that has already
+     * passed or that a clock change has invalidated.
+     *
+     * Computed from scratch rather than shifted: a bare `trigger += 24h` was
+     * wrong three ways — it only ever advanced one day (so a device three days
+     * stale resolved to a time still in the past and armed nothing), it shifted
+     * by an hour across a DST boundary while the displayed time didn't, and it
+     * froze the ~1-2 minute daily astronomical drift at whatever it was on the
+     * day of the last fetch. Recomputing fixes all three at once.
+     */
     private fun nextOccurrence(
-        cache: PrayerMonthCache.Cache?,
+        coordinates: PrayerSchedule.Coordinates?,
+        method: Int,
         prefs: SharedPreferences,
         prayerId: Int,
         now: Long
     ): Long {
-        // Look ahead a bounded number of days rather than looping forever on a
-        // malformed time string.
+        if (coordinates != null) {
+            // Look ahead a bounded number of days rather than looping forever
+            // at a latitude where the prayer may not occur at all.
+            for (dayOffset in 0..LOOKAHEAD_DAYS) {
+                val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, dayOffset) }
+                val times = PrayerCalculator.compute(
+                    coordinates.latitude, coordinates.longitude, day, method
+                ) ?: continue
+
+                val instant = times.millisForId(prayerId)
+                if (instant > now) {
+                    // Keep the displayed time in step with the alarm just armed.
+                    prefs.edit()
+                        .putString(
+                            "flutter.prayer_${prayerId}_time",
+                            PrayerCalculator.formatLocal(instant)
+                        )
+                        .apply()
+                    return instant
+                }
+            }
+        }
+
+        // No coordinates, or an undefined latitude: fall back to re-parsing the
+        // stored wall-clock string onto an upcoming day, which at least keeps
+        // the alarm at the right time of day.
+        val timeStr = prefs.getString("flutter.prayer_${prayerId}_time", null) ?: return 0L
+        val parts = timeStr.split(" ")[0].split(":")
+        if (parts.size != 2) return 0L
+        val hour = parts[0].toIntOrNull() ?: return 0L
+        val minute = parts[1].toIntOrNull() ?: return 0L
+
         for (dayOffset in 0..LOOKAHEAD_DAYS) {
             val candidate = Calendar.getInstance().apply {
                 add(Calendar.DAY_OF_YEAR, dayOffset)
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
             }
-
-            val timeStr = cache?.dayFor(candidate.time)?.timeForId(prayerId)
-                ?: prefs.getString("flutter.prayer_${prayerId}_time", null)
-                ?: return 0L
-
-            val parts = timeStr.split(" ")[0].split(":")
-            if (parts.size != 2) return 0L
-            val hour = parts[0].toIntOrNull() ?: return 0L
-            val minute = parts[1].toIntOrNull() ?: return 0L
-
-            candidate.set(Calendar.HOUR_OF_DAY, hour)
-            candidate.set(Calendar.MINUTE, minute)
-            candidate.set(Calendar.SECOND, 0)
-            candidate.set(Calendar.MILLISECOND, 0)
-
-            if (candidate.timeInMillis > now) {
-                // Keep the displayed time in step with the alarm we just armed.
-                if (cache?.dayFor(candidate.time) != null) {
-                    prefs.edit()
-                        .putString("flutter.prayer_${prayerId}_time", timeStr)
-                        .apply()
-                }
-                return candidate.timeInMillis
-            }
+            if (candidate.timeInMillis > now) return candidate.timeInMillis
         }
 
         Log.w(TAG, "No future occurrence for prayer $prayerId within $LOOKAHEAD_DAYS days")

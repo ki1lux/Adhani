@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:myadhan/services/app_config.dart';
 import 'package:myadhan/services/local_timezone.dart';
 import 'package:myadhan/view/AppToast.dart';
-import 'package:myadhan/view/OfflineBanner.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// This file shipped as the unmodified `flutter create` counter template: it
@@ -53,18 +52,6 @@ void main() {
       final uri = Uri.parse(AppConfig.privacyPolicyUrl);
       expect(uri.hasScheme, isTrue);
       expect(uri.scheme, 'https');
-    });
-  });
-
-  group('OfflineBanner', () {
-    testWidgets('stays out of the way when the data is fresh', (tester) async {
-      await tester.pumpWidget(
-        const _TestHarness(child: Scaffold(body: OfflineBanner())),
-      );
-      await tester.pump();
-
-      expect(find.text('وضع دون اتصال'), findsNothing);
-      expect(find.text('المواقيت قد لا تكون محدّثة'), findsNothing);
     });
   });
 

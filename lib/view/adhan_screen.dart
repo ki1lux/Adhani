@@ -6,7 +6,6 @@ import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AnalogClockView.dart';
 import 'package:myadhan/view/NextPrayerCard.dart';
-import 'package:myadhan/view/OfflineBanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -171,9 +170,6 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                               ),
                               const SizedBox(height: 16),
                               _buildLocationRow(),
-                              // The countdown above is driven by cached times
-                              // when we're offline; this is what says so.
-                              const OfflineBanner(),
                               // Clears the floating bottom nav bar
                               // (MainScreen's Scaffold uses extendBody: true).
                               const SizedBox(height: 100),

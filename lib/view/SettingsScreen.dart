@@ -469,11 +469,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'مواقيت الصلاة والتاريخ الهجري: Aladhan API\n'
+                    'مواقيت الصلاة والتاريخ الهجري: تُحسب داخل الجهاز '
+                    '(مكتبة Adhan)\n'
                     'أسماء المدن: OpenStreetMap Nominatim\n\n'
-                    'يُرسَل موقعك الجغرافي إلى هاتين الخدمتين لحساب المواقيت '
-                    'ومعرفة اسم مدينتك فقط. لا يجمع التطبيق أي بيانات أخرى ولا '
-                    'يحتفظ بها على أي خادم.',
+                    'لا تغادر إحداثياتك الجهاز لحساب المواقيت. تُرسَل إلى '
+                    'OpenStreetMap عند البحث عن اسم مدينتك فقط. لا يجمع '
+                    'التطبيق أي بيانات أخرى ولا يحتفظ بها على أي خادم.',
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'cairo',
@@ -992,7 +993,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  /// List of all Aladhan API calculation methods
+  /// Calculation methods, keyed by the Aladhan method ids the app has
+  /// always stored. Reproduced on-device by `PrayerCalculator`.
   static const List<Map<String, dynamic>> _calculationMethods = [
     {'id': 19, 'name': 'الجزائر', 'nameEn': 'Algeria'},
     {'id': 4, 'name': 'أم القرى، مكة', 'nameEn': 'Umm Al-Qura, Makkah'},

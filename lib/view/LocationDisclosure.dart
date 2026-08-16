@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// runtime permission prompt, naming the data and what it's used for, with an
 /// affirmative action to continue. The app previously went straight to
 /// `Permission.locationWhenInUse.request()` on first frame — coordinates leave
-/// the device on the very next call (Aladhan for the times, Nominatim for the
+/// the device on the very next call (Nominatim for the
 /// city name), so that is exactly the case the policy covers, and it is one of
 /// the most common reasons a first submission is rejected.
 ///
@@ -98,8 +98,11 @@ class LocationDisclosure extends StatelessWidget {
               ),
               SizedBox(height: 14),
               _Bullet(
-                'تُرسَل إحداثياتك إلى خدمة Aladhan لحساب المواقيت، وإلى '
-                'OpenStreetMap لمعرفة اسم مدينتك.',
+                'تُحسب مواقيت الصلاة والتاريخ الهجري داخل هاتفك، ولا تغادر '
+                'إحداثياتك الجهاز من أجلها.',
+              ),
+              _Bullet(
+                'تُرسَل إحداثياتك إلى OpenStreetMap لمعرفة اسم مدينتك فقط.',
               ),
               _Bullet('لا نجمع موقعك إلا أثناء استخدامك للتطبيق.'),
               _Bullet('لا نحتفظ بموقعك على أي خادم ولا نشاركه مع أي جهة أخرى.'),
