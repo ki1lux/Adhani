@@ -1,0 +1,6467 @@
+{
+  "generatedAt": "2026-08-16T17:34:23.958361Z",
+  "city": {
+    "name": "Algiers",
+    "lat": 36.7538,
+    "lng": 3.0588,
+    "tz": "Africa/Algiers"
+  },
+  "year": 2026,
+  "month": 6,
+  "school": 0,
+  "offsets": {
+    "fajr": 1,
+    "sunrise": 0,
+    "dhuhr": 1,
+    "asr": 2,
+    "maghrib": 4,
+    "isha": 3
+  },
+  "methods": [
+    {
+      "id": 19,
+      "name": "Algeria",
+      "params": {
+        "Fajr": 18,
+        "Isha": 17
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:44 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:45 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:54 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Umm Al-Qura University, Makkah",
+      "params": {
+        "Fajr": 18.5,
+        "Isha": "90 min"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Egyptian General Authority of Survey",
+      "params": {
+        "Fajr": 19.5,
+        "Isha": 17.5
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Muslim World League",
+      "params": {
+        "Fajr": 18,
+        "Isha": 17
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:44 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:45 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:54 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Islamic Society of North America (ISNA)",
+      "params": {
+        "Fajr": 15,
+        "Isha": 15
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "04:03 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "04:03 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "04:02 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "04:02 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "04:01 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "04:01 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:59 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "04:00 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "04:01 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "04:01 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "04:01 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "04:02 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "04:02 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "04:03 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "University of Islamic Sciences, Karachi",
+      "params": {
+        "Fajr": 18,
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Diyanet İşleri Başkanlığı, Turkey (experimental)",
+      "params": {
+        "Fajr": 18,
+        "Isha": 17
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:44 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:45 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:44 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:44 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:21 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:44 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:44 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:44 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:45 (CET)",
+          "maghrib": "20:17 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:45 (CET)",
+          "maghrib": "20:17 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:45 (CET)",
+          "maghrib": "20:17 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:22 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:45 (CET)",
+          "maghrib": "20:17 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:46 (CET)",
+          "maghrib": "20:17 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:46 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:23 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:46 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:24 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:46 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:24 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:46 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:24 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:47 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:25 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:47 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:25 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:47 (CET)",
+          "maghrib": "20:18 (CET)",
+          "isha": "21:54 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Institute of Geophysics, University of Tehran",
+      "params": {
+        "Fajr": 17.7,
+        "Isha": 14,
+        "Maghrib": 4.5,
+        "Midnight": "JAFARI"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:44 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:22 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:23 (CET)",
+          "isha": "21:23 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:24 (CET)",
+          "isha": "21:23 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:24 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:25 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:26 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:26 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:27 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:27 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:30 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:30 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:31 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:31 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:31 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:31 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:32 (CET)",
+          "isha": "21:33 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 0,
+      "name": "Shia Ithna-Ashari, Leva Institute, Qum",
+      "params": {
+        "Fajr": 16,
+        "Isha": 14,
+        "Maghrib": 4,
+        "Midnight": "JAFARI"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:19 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:20 (CET)",
+          "isha": "21:23 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:21 (CET)",
+          "isha": "21:23 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:21 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:22 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:23 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:23 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:24 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:24 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:25 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:25 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:26 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:26 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:27 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:27 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:27 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:28 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:29 (CET)",
+          "isha": "21:33 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Gulf Region",
+      "params": {
+        "Fajr": 19.5,
+        "Isha": "90 min"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:28 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Kuwait",
+      "params": {
+        "Fajr": 18,
+        "Isha": 17.5
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:58 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Qatar",
+      "params": {
+        "Fajr": 18,
+        "Isha": "90 min"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:41 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Majlis Ugama Islam Singapura, Singapore",
+      "params": {
+        "Fajr": 20,
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Union Organization Islamic de France",
+      "params": {
+        "Fajr": 12,
+        "Isha": 12
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "04:23 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:09 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "04:23 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:09 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "04:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:10 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "04:22 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:11 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:12 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:12 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:13 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:14 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:14 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:15 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:15 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:16 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:16 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:17 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:17 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:18 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:18 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:18 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "04:20 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "04:21 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:20 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "04:22 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:20 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "04:22 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:20 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "04:22 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:20 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "04:23 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "04:23 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:19 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Spiritual Administration of Muslims of Russia",
+      "params": {
+        "Fajr": 16,
+        "Isha": 15
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:32 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:33 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:34 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:35 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:36 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:37 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:38 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:39 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:52 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:53 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:54 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:55 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:56 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:40 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Moonsighting Committee Worldwide (Moonsighting.com)",
+      "params": {
+        "shafaq": "general"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:48 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:15 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:47 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:17 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:47 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:17 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:46 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:18 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:46 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:19 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:20 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:21 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:21 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:44 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:43 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:44 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:45 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:46 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:47 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:28 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Dubai (experimental)",
+      "params": {
+        "Fajr": 18.2,
+        "Isha": 18.2
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "22:03 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:03 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:35 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:03 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:36 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:04 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:03 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Jabatan Kemajuan Islam Malaysia (JAKIM)",
+      "params": {
+        "Fajr": 20,
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Tunisia",
+      "params": {
+        "Fajr": 18,
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Kementerian Agama Republik Indonesia",
+      "params": {
+        "Fajr": 20,
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:27 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:01 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:26 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:02 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:03 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:21 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:22 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:23 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:24 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:25 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Morocco",
+      "params": {
+        "Fajr": 19,
+        "Isha": 17
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:34 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:43 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:44 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:32 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:45 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:32 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:46 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:47 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:48 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:49 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:29 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:30 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:31 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:32 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:32 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:33 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "21:54 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Comunidade Islamica de Lisboa",
+      "params": {
+        "Fajr": 18,
+        "Maghrib": "3 min",
+        "Isha": "77 min"
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:04 (CET)",
+          "isha": "21:21 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:05 (CET)",
+          "isha": "21:22 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:23 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:24 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:25 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:26 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:52 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:27 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:53 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:28 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:29 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:54 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:30 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:55 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:56 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "21:31 (CET)"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Ministry of Awqaf, Islamic Affairs and Holy Places, Jordan",
+      "params": {
+        "Fajr": 18,
+        "Maghrib": "5 min",
+        "Isha": 18
+      },
+      "days": [
+        {
+          "date": "2026-06-01",
+          "fajr": "03:42 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:36 (CET)",
+          "maghrib": "20:06 (CET)",
+          "isha": "21:50 (CET)"
+        },
+        {
+          "date": "2026-06-02",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:51 (CET)"
+        },
+        {
+          "date": "2026-06-03",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:07 (CET)",
+          "isha": "21:52 (CET)"
+        },
+        {
+          "date": "2026-06-04",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:08 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-05",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:37 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:53 (CET)"
+        },
+        {
+          "date": "2026-06-06",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:46 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:09 (CET)",
+          "isha": "21:54 (CET)"
+        },
+        {
+          "date": "2026-06-07",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:55 (CET)"
+        },
+        {
+          "date": "2026-06-08",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:10 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-09",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:38 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:56 (CET)"
+        },
+        {
+          "date": "2026-06-10",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:11 (CET)",
+          "isha": "21:57 (CET)"
+        },
+        {
+          "date": "2026-06-11",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:47 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-12",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:12 (CET)",
+          "isha": "21:58 (CET)"
+        },
+        {
+          "date": "2026-06-13",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:39 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-14",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "21:59 (CET)"
+        },
+        {
+          "date": "2026-06-15",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:48 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:13 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-16",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:28 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:00 (CET)"
+        },
+        {
+          "date": "2026-06-17",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-18",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:40 (CET)",
+          "maghrib": "20:14 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-19",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "22:01 (CET)"
+        },
+        {
+          "date": "2026-06-20",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:49 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-21",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-22",
+          "fajr": "03:37 (CET)",
+          "sunrise": "05:29 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:41 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-23",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:15 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-24",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-25",
+          "fajr": "03:38 (CET)",
+          "sunrise": "05:30 (CET)",
+          "dhuhr": "12:50 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-26",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-27",
+          "fajr": "03:39 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:42 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-28",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:31 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-29",
+          "fajr": "03:40 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        },
+        {
+          "date": "2026-06-30",
+          "fajr": "03:41 (CET)",
+          "sunrise": "05:32 (CET)",
+          "dhuhr": "12:51 (CET)",
+          "asr": "16:43 (CET)",
+          "maghrib": "20:16 (CET)",
+          "isha": "22:02 (CET)"
+        }
+      ]
+    }
+  ]
+}

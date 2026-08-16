@@ -19,7 +19,6 @@ import 'package:myadhan/view/AppShimmer.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/AccentCard.dart';
 import 'package:myadhan/view/CountDown.dart';
-import 'package:myadhan/view/OfflineBanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The same asymmetric shape on every prayer row (not just the next one) —
@@ -514,7 +513,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
   /// A skeleton of the real list rather than a centred spinner.
   ///
   /// This wait isn't instant — the provider starts in `loading` and has to
-  /// resolve GPS, reverse-geocode it and hit the Aladhan API before any row
+  /// resolve GPS and reverse-geocode it before any row
   /// exists — so showing the shape of what's coming beats a spinner that
   /// says nothing about it. Metrics deliberately mirror `_buildSuccessState`
   /// (same top spacing, same 16/20 gaps, same row height, same `_rowRadius`,
@@ -673,7 +672,6 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
                       _buildLocationHeader(),
                       // Says these times came from the cache, without
                       // hiding them. Collapses to nothing when we're synced.
-                      const OfflineBanner(),
                       const SizedBox(height: 16),
                       _buildDivider(),
                       const SizedBox(height: 20),

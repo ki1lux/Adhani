@@ -281,13 +281,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // the ~1-2 min/day astronomical drift that the stored HH:mm string
             // freezes in place. Falls back to the prefs when it can't answer —
             // which is what every install has before its first month fetch.
-            val monthCache = PrayerMonthCache.read(prefs)
-            val cachedToday = monthCache?.dayFor(java.util.Date())
+            // Computed here rather than read from a cache, so the widget is
+            // correct on a device that has never had a connection and can
+            // never drift from what the app and the notification show.
+            val coordinates = PrayerSchedule.coordinates(prefs)
+            val method = PrayerSchedule.method(prefs)
+            val computedToday = coordinates?.let {
+                PrayerCalculator.compute(it.latitude, it.longitude, method = method)
+            }
 
             // 1. Read all 5 prayers, populate text, and find the NEXT prayer
             for (i in 1..5) {
                 val name = prefs.getString("flutter.prayer_${i}_name", null)
-                val time = cachedToday?.timeForId(i)
+                val time = computedToday?.let { PrayerCalculator.formatLocal(it.millisForId(i)) }
                     ?: prefs.getString("flutter.prayer_${i}_time", "--:--")
                     ?: "--:--"
 
@@ -399,9 +405,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // Gregorian day's Hijri value. `cached_hijri_date` is a single
             // stored string that only changed when something wrote it, so it
             // showed the date of whenever the last successful fetch happened.
-            val hijri = monthCache?.hijriNow()
-                ?: prefs.getString("flutter.cached_hijri_date", null)
-                ?: ""
+            val hijri = coordinates?.let {
+                PrayerCalculator.hijriNow(it.latitude, it.longitude, method)
+            } ?: prefs.getString("flutter.cached_hijri_date", null) ?: ""
             var dateLine = when {
                 city.isNotEmpty() && hijri.isNotEmpty() -> "$city • $hijri"
                 city.isNotEmpty() -> city
@@ -413,7 +419,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // have visibly drifted. `flutter.last_prayer_update` has been
             // written by two different code paths all along and read by none of
             // them, so a month-old table rendered exactly like a fresh one.
-            if (cachedToday == null && isStale(prefs)) {
+            if (computedToday == null && isStale(prefs)) {
                 dateLine = if (dateLine.isEmpty()) STALE_MARKER else "$dateLine • $STALE_MARKER"
             }
 

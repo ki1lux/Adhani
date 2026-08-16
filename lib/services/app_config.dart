@@ -35,6 +35,9 @@ abstract final class AppConfig {
   static const supportEmail = 'khalilbenfiala001@gmail.com';
   static const developerUrl = 'https://github.com/ki1lux';
 
-  /// Attribution required by the data sources' terms of use.
-  static const dataAttribution = 'Aladhan API · OpenStreetMap Nominatim';
+  /// Attribution required by the licences of what the app actually uses.
+  ///
+  /// Prayer times are computed on-device by the Adhan library (MIT); the only
+  /// network service left is Nominatim, and only for city names.
+  static const dataAttribution = 'Adhan (Batoul Apps) · OpenStreetMap Nominatim';
 }
