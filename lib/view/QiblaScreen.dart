@@ -8,6 +8,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:myadhan/controller/QiblahController.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
+import 'package:myadhan/view/CompassCalibrationHint.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/CompassDialPainter.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -793,7 +794,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     // needle is about to tell you, so it has to be read first.
                     // Still outside the task cluster — see
                     // [_buildCalibrationHint].
-                    _buildCalibrationHint(),
+                    CompassCalibrationHint(visible: _needsCalibration),
                     Expanded(
                       child: _buildTaskCluster(
                         _qiblahDirection!,
@@ -1044,40 +1045,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// It has no business being scaled with the dial in any case: the dial
   /// shrinks on small screens so its geometry stays intact, while this is
   /// just a line of text.
-  Widget _buildCalibrationHint() {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-      child: !_needsCalibration
-          ? const SizedBox.shrink()
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.refresh_rounded,
-                    size: 15,
-                    color: AppColors.warning.withValues(alpha: 0.9),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'دقة البوصلة ضعيفة — حرّك هاتفك على شكل الرقم ٨ لتحسينها',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      fontFamily: 'cairo',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.warning.withValues(alpha: 0.95),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-    );
-  }
-
   Widget _buildInstruction(bool isPointingToQibla, double normalizedQiblah) {
     // Shortest-turn instruction: turn right if the bearing is in the near
     // half of the circle, left otherwise — mirrors how the arc/marker
