@@ -50,6 +50,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// with nothing on screen to explain it and no way to retry.
   bool _sensorUnavailable = false;
 
+  /// Ceiling on any single platform-channel call made while the screen is
+  /// showing a spinner. Generous enough never to trip on a slow device, short
+  /// enough that a wedged channel surfaces as a retryable error state rather
+  /// than an indefinite load.
+  static const _platformCallTimeout = Duration(seconds: 5);
+
+  /// Longer, because this one legitimately waits on a human: the system
+  /// permission dialog stays up until it is answered.
+  static const _permissionPromptTimeout = Duration(minutes: 2);
+
   /// How long to wait for the *first* reading before treating the compass as
   /// unavailable. Generous: a cold magnetometer on a slow device can take a
   /// couple of seconds, and a false "no compass" is worse than a slow one.
@@ -78,9 +88,52 @@ class _QiblaScreenState extends State<QiblaScreen> {
   double? _qiblaBearingFromCoordinates;
 
   /// Compass render throttle — see [_startCompass].
-  static const _minRenderIntervalMs = 16; // ~60 fps
-  static const _minRenderDeltaDegrees = 0.4;
+  static const _minRenderIntervalMs = 50; // ~20 fps, plenty for a needle
   DateTime _lastRenderedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// How much a *smoothed* heading must move before it is worth repainting.
+  ///
+  /// The old value was 0.4°, which is well below a magnetometer's own noise
+  /// floor (±1-3° is normal, worse near metal or a charging cable). So the
+  /// deadband let raw noise through as if it were movement: the needle
+  /// twitched constantly on a phone lying still on a table, and because every
+  /// twitch restarted the dial's 300ms `AnimatedRotation`, the animation never
+  /// reached its target — which is what "it keeps rotating" actually was.
+  static const _minRenderDeltaDegrees = 1.0;
+
+  /// Exponential smoothing factor for the heading, per sample.
+  ///
+  /// Low-pass filtering is the part that was missing entirely: there was a
+  /// deadband but no filter, so the displayed angle was whatever the last
+  /// noisy sample happened to say. At ~50 samples/second, 0.18 settles within
+  /// a few hundred milliseconds while rejecting the jitter underneath.
+  ///
+  /// Raising it tracks faster and shakes more; lowering it is calmer and lags.
+  static const _headingSmoothing = 0.18;
+
+  /// Smoothed heading and Qibla offset, in degrees. Null until the first
+  /// sample, which seeds them directly rather than easing up from zero.
+  double? _smoothedHeading;
+  double? _smoothedQibla;
+
+  /// Shortest signed rotation from [from] to [to], in degrees (−180..180].
+  ///
+  /// Angles are circular, so plain subtraction is wrong at the 0°/360° seam:
+  /// 359° → 1° is +2°, not −358°. Everything that compares or blends two
+  /// headings has to go through here.
+  static double _angleDelta(double from, double to) {
+    var d = (to - from) % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  }
+
+  /// Folds a new reading into a smoothed one, the long way round the circle
+  /// never taken.
+  static double _smoothAngle(double? current, double sample) {
+    if (current == null) return sample;
+    return current + _headingSmoothing * _angleDelta(current, sample);
+  }
 
   double _getShortestTurns(double oldTurns, double newTurns) {
     double difference = newTurns - oldTurns;
@@ -187,17 +240,39 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
         final direction = data as QiblahDirection;
 
+        // Filter first, decide second. The raw sample is never rendered or
+        // compared against — only the smoothed value is — so sensor noise
+        // cannot reach the dial, the haptics or the audio cues.
+        final previousHeading = _smoothedHeading;
+        _smoothedHeading = _smoothAngle(previousHeading, direction.direction.toDouble());
+        _smoothedQibla = _smoothAngle(_smoothedQibla, direction.qiblah.toDouble());
+
         final now = DateTime.now();
         final sinceLastFrame = now.difference(_lastRenderedAt).inMilliseconds;
-        final movedEnough =
-            _qiblahDirection == null ||
-            (direction.direction - _qiblahDirection!.direction).abs() >=
+        final movedEnough = previousHeading == null ||
+            _angleDelta(previousHeading, _smoothedHeading!).abs() >=
                 _minRenderDeltaDegrees;
 
         if (sinceLastFrame >= _minRenderIntervalMs && movedEnough) {
           _lastRenderedAt = now;
+
+          // Accumulated here rather than in `build`. Doing it there meant the
+          // dial's rotation depended on how many times Flutter happened to
+          // rebuild — a parent change or a MediaQuery update was enough to
+          // advance it — and mutating state during build is unsound anyway.
+          _lastCompassTurns = _getShortestTurns(
+            _lastCompassTurns,
+            (_smoothedHeading! * -1) / 360.0,
+          );
+          _lastQiblaTurns = _getShortestTurns(
+            _lastQiblaTurns,
+            (_smoothedQibla! * -1) / 360.0,
+          );
+
           setState(() => _qiblahDirection = direction);
         }
+
+        _processHaptics();
 
         // Audio cues are driven off every sample: they trigger on crossings,
         // which a throttled stream could step straight over.
@@ -215,6 +290,41 @@ class _QiblaScreenState extends State<QiblaScreen> {
         if (_qiblahDirection == null) _markSensorUnavailable();
       },
     );
+  }
+
+  /// Haptic cues, driven by the smoothed heading.
+  ///
+  /// This used to live inside `build`, which meant two things: every rebuild
+  /// re-evaluated it whether or not the phone had moved, and it ran on raw
+  /// readings — so on a stationary device sensor noise alone crossed the 1°
+  /// threshold and buzzed up to five times a second, continuously. That
+  /// constant vibration is a large part of why the compass felt like it was
+  /// always turning, and it is not cheap on battery either.
+  void _processHaptics() {
+    final heading = _smoothedHeading;
+    final qibla = _smoothedQibla;
+    if (heading == null || qibla == null) return;
+
+    // A single confirming thump on arrival, with hysteresis: the alignment
+    // band is entered at ±5° but only left beyond ±8°, so sitting exactly on
+    // the boundary can't rattle in and out of it.
+    final offset = _angleDelta(0, qibla).abs();
+    if (!_wasPointingToQibla && offset <= 5) {
+      HapticFeedback.heavyImpact();
+      _wasPointingToQibla = true;
+    } else if (_wasPointingToQibla && offset > 8) {
+      _wasPointingToQibla = false;
+    }
+
+    // Movement ticks: a deliberate 5° step and a 400ms floor, rather than the
+    // old 1°/200ms, which noise satisfied on its own.
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_angleDelta(_lastDirection, heading).abs() >= 5 &&
+        now - _lastHapticTime > 400) {
+      HapticFeedback.lightImpact();
+      _lastDirection = heading;
+      _lastHapticTime = now;
+    }
   }
 
   void _armFirstReadingTimeout() {
@@ -314,9 +424,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
     // التحميل..." forever with no way out.
     bool? isSupported;
     try {
-      isSupported = await FlutterQiblah.androidDeviceSensorSupport();
+      // Timed out, not just guarded. A `try` only covers a call that *fails*;
+      // this one can also simply never come back — it is a platform channel,
+      // and if the plugin's handler isn't ready or the sensor subsystem is
+      // wedged, the await hangs forever and `_loading` is never cleared. That
+      // is the "reset keeps loading" case: no error to catch, just silence.
+      isSupported = await FlutterQiblah.androidDeviceSensorSupport()
+          .timeout(_platformCallTimeout);
     } catch (e) {
-      logDebug('Compass support probe failed: $e');
+      logDebug('Compass support probe failed or timed out: $e');
       _markSensorUnavailable();
       return;
     }
@@ -335,20 +451,31 @@ class _QiblaScreenState extends State<QiblaScreen> {
     // rather than either blocking a working compass or promising one that
     // isn't there.
 
-    // 2. Check if we already have permission
-    bool granted = await _controller.hasPermission();
+    // 2. Check if we already have permission.
+    //
+    // Also guarded and timed out. This was the one remaining bare `await` on
+    // the path: a throw from it escaped `_checkPermission` entirely, so the
+    // `setState` that clears `_loading` below never ran and the screen sat on
+    // "جاري التحميل..." with no way out — exactly the bug the comment above
+    // says was already fixed once for the support probe.
+    bool granted;
+    try {
+      granted = await _controller.hasPermission().timeout(_platformCallTimeout);
+    } catch (e) {
+      logDebug('Permission check failed or timed out: $e');
+      granted = false;
+    }
 
     if (!granted) {
       try {
-        // 3. UNCOMMENT this line to show the popup
-        // We wrap it in try-catch to stop the crash if it's called twice
-        await _controller.init();
-
-        // 4. Check again after the user clicks Allow/Deny
-        granted = await _controller.hasPermission();
+        // Shows the system prompt. Wrapped because requesting twice throws.
+        await _controller.init().timeout(_permissionPromptTimeout);
+        granted =
+            await _controller.hasPermission().timeout(_platformCallTimeout);
       } catch (e) {
-        // 5. If the error "Already requesting" happens, we ignore it safely.
-        logDebug('Compass permission popup already open: $e');
+        // "Already requesting" and friends — safe to ignore, we just keep
+        // whatever verdict we have.
+        logDebug('Compass permission request failed: $e');
       }
     }
 
@@ -484,46 +611,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   );
                 }
 
-                final qiblahDirection = _qiblahDirection!;
-
-                final double rawDirectionTurns =
-                    (qiblahDirection.direction * -1) / 360.0;
-                _lastCompassTurns = _getShortestTurns(
-                  _lastCompassTurns,
-                  rawDirectionTurns,
-                );
-
-                final double rawQiblaTurns =
-                    (qiblahDirection.qiblah * -1) / 360.0;
-                _lastQiblaTurns = _getShortestTurns(
-                  _lastQiblaTurns,
-                  rawQiblaTurns,
-                );
-
-                final double qiblahAngle = qiblahDirection.qiblah;
-                final double normalizedQiblah = qiblahAngle % 360;
-                final bool isPointingToQibla =
-                    (normalizedQiblah < 5 || normalizedQiblah > 355) ||
-                    (normalizedQiblah > -5 && normalizedQiblah <= 0);
-
-                if (isPointingToQibla && !_wasPointingToQibla) {
-                  HapticFeedback.heavyImpact();
-                  _wasPointingToQibla = true;
-                } else if (!isPointingToQibla && _wasPointingToQibla) {
-                  _wasPointingToQibla = false;
-                }
-
-                // Haptic feedback when compass rotates significantly
-                final double currentDir = qiblahDirection.direction.toDouble();
-                final int now = DateTime.now().millisecondsSinceEpoch;
-
-                // Haptic feedback every 1 degree slightly
-                if ((currentDir - _lastDirection).abs() > 1 &&
-                    now - _lastHapticTime > 200) {
-                  HapticFeedback.lightImpact();
-                  _lastDirection = currentDir;
-                  _lastHapticTime = now;
-                }
+                // Read-only from here down. The rotation, the haptics and the
+                // alignment state are all decided in the stream handler, off
+                // the smoothed heading — `build` must not advance them, or the
+                // dial moves whenever Flutter happens to rebuild.
+                final double normalizedQiblah =
+                    (_smoothedQibla ?? _qiblahDirection!.qiblah.toDouble()) % 360;
+                final bool isPointingToQibla = _wasPointingToQibla;
 
                 // Three groups, not seven stacked sections: the header, the
                 // task cluster (instruction → marker → dial, which move as
@@ -544,7 +638,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     // top-pinned strands the footer.
                     Expanded(
                       child: _buildTaskCluster(
-                        qiblahDirection,
+                        _qiblahDirection!,
                         isPointingToQibla,
                         normalizedQiblah,
                       ),
@@ -1051,15 +1145,41 @@ class _QiblaScreenState extends State<QiblaScreen> {
     );
   }
 
+  /// Re-seeds the compass and tells the user how to actually calibrate it.
+  ///
+  /// This used to sleep 600ms, announce "تم إعادة ضبط القبلة بنجاح" and then
+  /// kick off `_checkPermission` without awaiting it — so it claimed success
+  /// *before* doing anything, and for something it had not done. No app can
+  /// calibrate a magnetometer: the sensor is calibrated by moving the device
+  /// through all three axes, which only the person holding it can do. A user
+  /// whose compass was drifting pressed "reset", was told it worked, and saw
+  /// no change.
+  ///
+  /// What it can honestly do is drop the accumulated filter state and restart
+  /// the stream, then say the one thing that helps.
   Future<void> _recalibrate() async {
+    _stopCompass();
+
     setState(() {
       _loading = true;
+      // Cleared so the filter re-seeds from the next reading instead of
+      // easing across from a heading that may be minutes stale.
+      _smoothedHeading = null;
+      _smoothedQibla = null;
+      _qiblahDirection = null;
+      _lastCompassTurns = 0.0;
+      _lastQiblaTurns = 0.0;
+      _wasPointingToQibla = false;
     });
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) {
-      AppToast.success(context, 'تم إعادة ضبط القبلة بنجاح');
-    }
-    _checkPermission();
+
+    await _checkPermission();
+
+    if (!mounted) return;
+    AppToast.success(
+      context,
+      'أعِد تحريك هاتفك',
+      detail: 'حرّك الهاتف على شكل الرقم ٨ عدة مرات لمعايرة البوصلة',
+    );
   }
 }
 
