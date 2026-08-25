@@ -11,6 +11,7 @@ import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/CompassDialPainter.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_compass_v2/flutter_compass_v2.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -88,7 +89,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   double? _qiblaBearingFromCoordinates;
 
   /// Compass render throttle — see [_startCompass].
-  static const _minRenderIntervalMs = 50; // ~20 fps, plenty for a needle
+  static const _minRenderIntervalMs = 33; // ~30 fps
   DateTime _lastRenderedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// How much a *smoothed* heading must move before it is worth repainting.
@@ -109,12 +110,40 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// a few hundred milliseconds while rejecting the jitter underneath.
   ///
   /// Raising it tracks faster and shakes more; lowering it is calmer and lags.
-  static const _headingSmoothing = 0.18;
+  static const _headingSmoothing = 0.25;
 
   /// Smoothed heading and Qibla offset, in degrees. Null until the first
   /// sample, which seeds them directly rather than easing up from zero.
   double? _smoothedHeading;
   double? _smoothedQibla;
+
+  /// Reported magnetometer accuracy, in degrees of possible error.
+  ///
+  /// `flutter_qiblah` reads `CompassEvent` but keeps only the heading — it
+  /// throws `accuracy` away — so this comes from a second, parallel
+  /// subscription straight to `FlutterCompass.events`.
+  ///
+  /// The plugin's Android side maps `SensorManager`'s accuracy constants to
+  /// degrees: **15** high, **30** medium, **45** low, and **null** when the
+  /// sensor reports `SENSOR_STATUS_UNRELIABLE`. That last case is the one that
+  /// matters — it means the magnetometer is uncalibrated and its heading is
+  /// biased, which no amount of filtering can repair. Smoothing a biased
+  /// signal just yields a steady wrong answer.
+  ///
+  /// The plugin logs "Compass sensor is unreliable, device calibration is
+  /// needed" every time it happens, hundreds of times a session, and until now
+  /// nothing surfaced it to the person who could actually fix it.
+  double? _sensorAccuracy;
+  StreamSubscription<CompassEvent>? _accuracySubscription;
+
+  /// Worse than this and the heading isn't trustworthy enough to act on.
+  /// 45 is the plugin's "low"; null is worse still.
+  static const _accuracyWarnThresholdDegrees = 45.0;
+
+  bool get _needsCalibration =>
+      _qiblahDirection != null &&
+      (_sensorAccuracy == null ||
+          _sensorAccuracy! >= _accuracyWarnThresholdDegrees);
 
   /// Shortest signed rotation from [from] to [to], in degrees (−180..180].
   ///
@@ -225,6 +254,18 @@ class _QiblaScreenState extends State<QiblaScreen> {
     // Nothing below proves a reading will ever arrive, so start the clock now
     // and let the first sample cancel it.
     _armFirstReadingTimeout();
+
+    // Parallel and read-only: this exists purely to learn whether the sensor
+    // is calibrated, which the Qiblah stream cannot tell us.
+    _accuracySubscription ??= FlutterCompass.events?.listen(
+      (event) {
+        if (!mounted) return;
+        if (event.accuracy != _sensorAccuracy) {
+          setState(() => _sensorAccuracy = event.accuracy);
+        }
+      },
+      onError: (Object e) => logDebug('Compass accuracy stream error: $e'),
+    );
 
     _compassSubscription ??= _controller.getQiblaStream().listen(
       (data) {
@@ -352,6 +393,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
     _firstReadingTimeout = null;
     _compassSubscription?.cancel();
     _compassSubscription = null;
+    _accuracySubscription?.cancel();
+    _accuracySubscription = null;
   }
 
   Future<void> _initAudioPlayer() async {
@@ -862,6 +905,50 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// colour alone carry it, so state is legible without decoration: white
   /// while the user still has to move, the success token once they're
   /// aligned.
+  /// Says the compass can't be trusted, and what to do about it.
+  ///
+  /// Android reports magnetometer accuracy and the plugin forwards it, but
+  /// nothing was listening — so a phone whose sensor was flatly reporting
+  /// `SENSOR_STATUS_UNRELIABLE` showed a confident needle pointing somewhere
+  /// wrong. This is the one honest thing the screen can do about that: a
+  /// biased sensor is calibrated by physically moving the device, and only the
+  /// person holding it can do that.
+  ///
+  /// Collapses to nothing once the sensor reports usable accuracy, so a
+  /// correctly calibrated device never sees it.
+  Widget _buildCalibrationHint() {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      child: !_needsCalibration
+          ? const SizedBox(width: double.infinity, height: 0)
+          : Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.refresh_rounded,
+                    size: 15,
+                    color: AppColors.warning.withValues(alpha: 0.9),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'دقة البوصلة ضعيفة — حرّك هاتفك على شكل الرقم ٨',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'cairo',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.warning.withValues(alpha: 0.95),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
   Widget _buildInstruction(bool isPointingToQibla, double normalizedQiblah) {
     // Shortest-turn instruction: turn right if the bearing is in the near
     // half of the circle, left otherwise — mirrors how the arc/marker
@@ -929,6 +1016,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildInstruction(isPointingToQibla, normalizedQiblah),
+            _buildCalibrationHint(),
             // Deliberate, not zero — touching (my previous pass) read as
             // clutter, and the original ~60px gap read as unrelated
             // widgets. This is the middle: close enough to group, distinct
@@ -949,8 +1037,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   // be, so the marker's orbit radius still matches the ring.
                   AnimatedRotation(
                     turns: _lastCompassTurns,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
+                    // Short, and linear. The smoothing filter in the stream
+                    // handler already does the easing; a 300ms easeOut on top
+                    // of it meant the needle was smoothed twice and lagged the
+                    // phone by well over half a second. This now only
+                    // interpolates between render ticks.
+                    duration: const Duration(milliseconds: 110),
+                    curve: Curves.linear,
                     // The dial's own pixels never change — only the matrix
                     // spinning them does. Without the boundary, every frame
                     // of that rotation re-runs `CompassRingPainter.paint`,
@@ -982,8 +1075,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   ),
                   AnimatedRotation(
                     turns: _lastQiblaTurns,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
+                    duration: const Duration(milliseconds: 110),
+                    curve: Curves.linear,
                     // Same reasoning as the dial: an SVG replayed per frame
                     // of its own rotation, versus rasterized once.
                     child: RepaintBoundary(
@@ -1166,6 +1259,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
       // easing across from a heading that may be minutes stale.
       _smoothedHeading = null;
       _smoothedQibla = null;
+      // Re-read on the next event rather than carrying a stale verdict.
+      _sensorAccuracy = null;
       _qiblahDirection = null;
       _lastCompassTurns = 0.0;
       _lastQiblaTurns = 0.0;

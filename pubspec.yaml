@@ -40,6 +40,11 @@ dependencies:
   flutter_svg: ^2.1.0
   geocoding: ^4.0.0
   flutter_qiblah: ^3.1.0+1
+  # Already pulled in transitively by flutter_qiblah, declared explicitly
+  # because QiblaScreen subscribes to it directly. flutter_qiblah reads
+  # CompassEvent but keeps only the heading — it discards `accuracy`, which is
+  # the one signal that says whether the magnetometer is calibrated at all.
+  flutter_compass_v2: ^1.0.3
   permission_handler: ^11.0.1
   url_launcher: ^6.2.5
   shared_preferences: ^2.5.3
