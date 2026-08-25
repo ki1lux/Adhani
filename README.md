@@ -25,6 +25,33 @@ that alarms, the countdown notification and the home-screen widget keep working
 when the app is killed, the device is rebooted, or there's no connection for a
 month.
 
+## Two versions, two branches
+
+Prayer times can be produced two different ways, and each lives on its own
+branch. There is **no runtime switch** — whichever branch you build *is* the
+app's behaviour.
+
+| Branch | Prayer times | Needs a connection? |
+|---|---|---|
+| `main` | [Aladhan API](https://aladhan.com/prayer-times-api) + a 30-day on-device cache | Yes, at least once, then good for ~30 days |
+| `feature/offline-prayer-calculation` | Computed on-device by `PrayerCalculator` | **No** — works forever, at any date, from coordinates alone |
+
+The offline branch replaces the HTTP client and the month cache with the
+[Adhan](https://github.com/batoulapps/adhan-java) astronomical library on both
+sides (`adhan_dart` in Flutter, `adhan2` in Kotlin), plus Umm al-Qura for the
+Hijri date. It was measured against a frozen recording of the API before being
+written: for the app's audience no prayer time moves by more than two minutes,
+all 23 calculation methods match within one minute, and the Dart and Kotlin
+engines agree to the minute on 99.944% of 12,432 samples — which is what
+allowed the shared cache to be deleted rather than maintained.
+
+Full measurements, method-by-method results and the known caveats are in
+[`docs/offline-calculation-validation.md`](docs/offline-calculation-validation.md).
+
+> **The rest of this README describes `main`.** On the offline branch the
+> Aladhan references below no longer apply, `connectivity_plus` is gone, and
+> the network is used only for city-name lookup.
+
 ## Features
 
 - **Accurate prayer times** — fetched from the [Aladhan API](https://aladhan.com/prayer-times-api)
