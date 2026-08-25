@@ -89,7 +89,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   double? _qiblaBearingFromCoordinates;
 
   /// Compass render throttle — see [_startCompass].
-  static const _minRenderIntervalMs = 33; // ~30 fps
+  static const _minRenderIntervalMs = 24; // ~40 fps
   DateTime _lastRenderedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// How much a *smoothed* heading must move before it is worth repainting.
@@ -100,29 +100,41 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// twitched constantly on a phone lying still on a table, and because every
   /// twitch restarted the dial's 300ms `AnimatedRotation`, the animation never
   /// reached its target — which is what "it keeps rotating" actually was.
-  static const _minRenderDeltaDegrees = 1.0;
+  static const _minRenderDeltaDegrees = 0.6;
 
-  /// Exponential smoothing factor for the heading, per sample.
+  /// Smoothing expressed as a **time constant**, not a per-sample factor.
   ///
-  /// Low-pass filtering is the part that was missing entirely: there was a
-  /// deadband but no filter, so the displayed angle was whatever the last
-  /// noisy sample happened to say.
+  /// A fixed alpha makes the feel hostage to the sensor's rate: this plugin
+  /// asks Android for a 30ms delay, but that is only a hint, and the real
+  /// rate varies by device and by what else is using the sensor. At 33Hz the
+  /// old noisy alpha of 0.07 worked out to a ~430ms time constant — about a
+  /// second and a third to actually arrive — which is why the needle felt
+  /// detached from the phone.
   ///
-  /// Raising it tracks faster and shakes more; lowering it is calmer and lags.
-  static const _headingSmoothing = 0.25;
+  /// Deriving alpha from the measured gap instead means the needle settles in
+  /// the same wall-clock time no matter how fast the samples arrive.
+  static const _tauResponsiveMs = 60.0;
 
-  /// Used instead whenever the sensor is measurably jittering.
-  ///
-  /// Telling someone their compass needs calibrating is honest but not much
-  /// help on its own — they still have a needle they can't read, and on some
-  /// phones the magnetometer simply is that noisy. Filtering harder trades
-  /// responsiveness for a needle that holds still enough to aim with, which
-  /// is the better trade precisely when the signal is poor. It reverts on its
-  /// own as soon as the jitter estimate falls back.
-  static const _headingSmoothingNoisy = 0.07;
+  /// Used while the sensor is measurably jittering: calmer, but nothing like
+  /// the previous crawl.
+  static const _tauNoisyMs = 150.0;
 
-  double get _activeSmoothing =>
-      _sensorJittering ? _headingSmoothingNoisy : _headingSmoothing;
+  /// Sample gaps above this are treated as a fresh start rather than smoothed
+  /// across — coming back to the tab shouldn't drag the needle in from
+  /// wherever it was left.
+  static const _maxSampleGapMs = 500;
+
+  DateTime? _lastSampleAt;
+
+  /// The exponential-decay factor for a gap of [dtMillis].
+  ///
+  /// `1 - e^(-dt/tau)` is the standard discrete form of a first-order
+  /// low-pass filter; it degrades gracefully at any sample rate, where a
+  /// constant would not.
+  double _alphaFor(int dtMillis) {
+    final tau = _sensorJittering ? _tauNoisyMs : _tauResponsiveMs;
+    return (1 - exp(-dtMillis / tau)).clamp(0.0, 1.0);
+  }
 
   /// Smoothed heading and Qibla offset, in degrees. Null until the first
   /// sample, which seeds them directly rather than easing up from zero.
@@ -374,8 +386,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
         // cannot reach the dial, the haptics or the audio cues.
         _trackJitter(rawHeading);
 
+        final sampleAt = DateTime.now();
+        final gapMs = _lastSampleAt == null
+            ? _maxSampleGapMs
+            : sampleAt.difference(_lastSampleAt!).inMilliseconds;
+        _lastSampleAt = sampleAt;
+
         final previousHeading = _smoothedHeading;
-        final alpha = _activeSmoothing;
+        // A long gap means the needle has no useful history to ease from.
+        final alpha = gapMs >= _maxSampleGapMs ? 1.0 : _alphaFor(gapMs);
         _smoothedHeading = _smoothAngle(previousHeading, rawHeading, alpha);
         _smoothedQibla = _smoothAngle(_smoothedQibla, rawQiblah, alpha);
 
@@ -770,6 +789,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     // the midpoint of it: roughly 40% of the slack above,
                     // 60% below. Dead-centre reads as floating and
                     // top-pinned strands the footer.
+                    // Above the dial, not below it: it is a caveat on what the
+                    // needle is about to tell you, so it has to be read first.
+                    // Still outside the task cluster — see
+                    // [_buildCalibrationHint].
+                    _buildCalibrationHint(),
                     Expanded(
                       child: _buildTaskCluster(
                         _qiblahDirection!,
@@ -777,9 +801,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         normalizedQiblah,
                       ),
                     ),
-                    // Outside the task cluster on purpose — see
-                    // [_buildCalibrationHint].
-                    _buildCalibrationHint(),
                     _buildFooter(displayQibla: normalizedQiblah),
                     const SizedBox(height: 28),
                   ],
@@ -1030,7 +1051,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
       child: !_needsCalibration
           ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1149,7 +1170,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     // of it meant the needle was smoothed twice and lagged the
                     // phone by well over half a second. This now only
                     // interpolates between render ticks.
-                    duration: const Duration(milliseconds: 110),
+                    duration: const Duration(milliseconds: 80),
                     curve: Curves.linear,
                     // The dial's own pixels never change — only the matrix
                     // spinning them does. Without the boundary, every frame
@@ -1182,7 +1203,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   ),
                   AnimatedRotation(
                     turns: _lastQiblaTurns,
-                    duration: const Duration(milliseconds: 110),
+                    duration: const Duration(milliseconds: 80),
                     curve: Curves.linear,
                     // Same reasoning as the dial: an SVG replayed per frame
                     // of its own rotation, versus rasterized once.
@@ -1370,6 +1391,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
       _sensorAccuracy = null;
       _sensorJittering = false;
       _recentHeadings.clear();
+      _lastSampleAt = null;
       _qiblahDirection = null;
       _lastCompassTurns = 0.0;
       _lastQiblaTurns = 0.0;
