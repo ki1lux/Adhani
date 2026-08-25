@@ -354,17 +354,30 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
         final direction = data as QiblahDirection;
 
+        // A single non-finite reading is fatal, not cosmetic: it propagates
+        // through the smoothing into `_lastCompassTurns`, and `AnimatedRotation`
+        // builds a transform matrix from that — which Flutter asserts on,
+        // taking the whole screen down rather than merely skewing the needle.
+        // The plugin computes `qiblah` as `heading + (360 - offsetFromNorth)`
+        // and derives that offset from coordinates, so a bad fix upstream is
+        // enough to produce one. Dropping the sample costs a single frame.
+        final rawHeading = direction.direction.toDouble();
+        final rawQiblah = direction.qiblah.toDouble();
+        if (!rawHeading.isFinite || !rawQiblah.isFinite) {
+          logDebug('Discarded non-finite compass sample: '
+              'heading=$rawHeading qiblah=$rawQiblah');
+          return;
+        }
+
         // Filter first, decide second. The raw sample is never rendered or
         // compared against — only the smoothed value is — so sensor noise
         // cannot reach the dial, the haptics or the audio cues.
-        _trackJitter(direction.direction.toDouble());
+        _trackJitter(rawHeading);
 
         final previousHeading = _smoothedHeading;
         final alpha = _activeSmoothing;
-        _smoothedHeading =
-            _smoothAngle(previousHeading, direction.direction.toDouble(), alpha);
-        _smoothedQibla =
-            _smoothAngle(_smoothedQibla, direction.qiblah.toDouble(), alpha);
+        _smoothedHeading = _smoothAngle(previousHeading, rawHeading, alpha);
+        _smoothedQibla = _smoothAngle(_smoothedQibla, rawQiblah, alpha);
 
         final now = DateTime.now();
         final sinceLastFrame = now.difference(_lastRenderedAt).inMilliseconds;
@@ -764,6 +777,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         normalizedQiblah,
                       ),
                     ),
+                    // Outside the task cluster on purpose — see
+                    // [_buildCalibrationHint].
+                    _buildCalibrationHint(),
                     _buildFooter(displayQibla: normalizedQiblah),
                     const SizedBox(height: 28),
                   ],
@@ -992,18 +1008,32 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// biased sensor is calibrated by physically moving the device, and only the
   /// person holding it can do that.
   ///
-  /// Collapses to nothing once the sensor reports usable accuracy, so a
-  /// correctly calibrated device never sees it.
+  /// Collapses to nothing once the sensor settles, so a healthy device never
+  /// sees it.
+  ///
+  /// Deliberately a sibling of the compass cluster rather than a child of it.
+  /// Inside, it sat in the `Column` under `_buildTaskCluster`'s
+  /// `FittedBox(fit: scaleDown)`, and both halves of that were wrong: a
+  /// `FittedBox` gives its child unbounded constraints, so the collapsed
+  /// `width: double.infinity` stayed infinite and the scale computed from it
+  /// put a non-finite value in the transform matrix — which is what took the
+  /// whole screen down rather than merely misplacing the hint. `AnimatedSize`
+  /// resizing inside a `FittedBox` also re-entered layout during layout.
+  ///
+  /// It has no business being scaled with the dial in any case: the dial
+  /// shrinks on small screens so its geometry stays intact, while this is
+  /// just a line of text.
   Widget _buildCalibrationHint() {
     return AnimatedSize(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
       child: !_needsCalibration
-          ? const SizedBox(width: double.infinity, height: 0)
+          ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.refresh_rounded,
@@ -1094,7 +1124,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildInstruction(isPointingToQibla, normalizedQiblah),
-            _buildCalibrationHint(),
             // Deliberate, not zero — touching (my previous pass) read as
             // clutter, and the original ~60px gap read as unrelated
             // widgets. This is the middle: close enough to group, distinct
