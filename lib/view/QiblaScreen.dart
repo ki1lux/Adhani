@@ -106,11 +106,23 @@ class _QiblaScreenState extends State<QiblaScreen> {
   ///
   /// Low-pass filtering is the part that was missing entirely: there was a
   /// deadband but no filter, so the displayed angle was whatever the last
-  /// noisy sample happened to say. At ~50 samples/second, 0.18 settles within
-  /// a few hundred milliseconds while rejecting the jitter underneath.
+  /// noisy sample happened to say.
   ///
   /// Raising it tracks faster and shakes more; lowering it is calmer and lags.
   static const _headingSmoothing = 0.25;
+
+  /// Used instead whenever the sensor is measurably jittering.
+  ///
+  /// Telling someone their compass needs calibrating is honest but not much
+  /// help on its own — they still have a needle they can't read, and on some
+  /// phones the magnetometer simply is that noisy. Filtering harder trades
+  /// responsiveness for a needle that holds still enough to aim with, which
+  /// is the better trade precisely when the signal is poor. It reverts on its
+  /// own as soon as the jitter estimate falls back.
+  static const _headingSmoothingNoisy = 0.07;
+
+  double get _activeSmoothing =>
+      _sensorJittering ? _headingSmoothingNoisy : _headingSmoothing;
 
   /// Smoothed heading and Qibla offset, in degrees. Null until the first
   /// sample, which seeds them directly rather than easing up from zero.
@@ -136,14 +148,75 @@ class _QiblaScreenState extends State<QiblaScreen> {
   double? _sensorAccuracy;
   StreamSubscription<CompassEvent>? _accuracySubscription;
 
-  /// Worse than this and the heading isn't trustworthy enough to act on.
-  /// 45 is the plugin's "low"; null is worse still.
+  /// The plugin's "low" bucket. Only an explicit number counts — see below.
   static const _accuracyWarnThresholdDegrees = 45.0;
+
+  /// Raw headings from roughly the last second and a half, used to judge the
+  /// sensor by its output instead of by what it claims about itself.
+  ///
+  /// `accuracy` turned out to be unusable as a warning signal.
+  /// `FlutterCompassPlugin` initialises `lastAccuracySensorStatus` to 0 —
+  /// which *is* `SENSOR_STATUS_UNRELIABLE` — and only ever leaves that value
+  /// if Android fires `onAccuracyChanged`. Android fires it when accuracy
+  /// *changes*, so a sensor that is already fine when the listener registers
+  /// may never fire it at all. The plugin then reports "unreliable" forever
+  /// (which is what was spamming the log hundreds of times a session), and a
+  /// warning keyed to it can never be cleared by anything the user does.
+  ///
+  /// So `null` is now read as "didn't say", not "bad", and the actual
+  /// judgement is made here.
+  final List<double> _recentHeadings = [];
+  static const _jitterWindow = 60;
+
+  /// Degrees of oscillation, over the window, that a calibrated sensor
+  /// shouldn't produce.
+  ///
+  /// Measured as *wasted motion*: the total distance the needle travelled
+  /// minus the distance it actually got. Turning the phone deliberately moves
+  /// a long way and ends up a long way from where it started, so the two
+  /// cancel. A jittering sensor travels a long way and ends up back where it
+  /// began, which is exactly the difference this catches — and it means the
+  /// hint clears by itself once a figure-8 fixes the sensor, rather than
+  /// depending on the plugin ever admitting it.
+  static const _jitterWarnDegrees = 30.0;
+
+  /// Cleared below this, so a reading hovering on the threshold can't flicker
+  /// the hint on and off.
+  static const _jitterClearDegrees = 15.0;
+
+  bool _sensorJittering = false;
 
   bool get _needsCalibration =>
       _qiblahDirection != null &&
-      (_sensorAccuracy == null ||
-          _sensorAccuracy! >= _accuracyWarnThresholdDegrees);
+      (_sensorJittering ||
+          (_sensorAccuracy != null &&
+              _sensorAccuracy! >= _accuracyWarnThresholdDegrees));
+
+  /// Folds one raw reading into the jitter estimate.
+  void _trackJitter(double rawHeading) {
+    _recentHeadings.add(rawHeading);
+    if (_recentHeadings.length > _jitterWindow) {
+      _recentHeadings.removeAt(0);
+    }
+    // Too short a window to say anything yet.
+    if (_recentHeadings.length < _jitterWindow) return;
+
+    var path = 0.0;
+    for (var i = 1; i < _recentHeadings.length; i++) {
+      path += _angleDelta(_recentHeadings[i - 1], _recentHeadings[i]).abs();
+    }
+    final net =
+        _angleDelta(_recentHeadings.first, _recentHeadings.last).abs();
+    final wasted = path - net;
+
+    final jittering = _sensorJittering
+        ? wasted > _jitterClearDegrees
+        : wasted > _jitterWarnDegrees;
+
+    if (jittering != _sensorJittering && mounted) {
+      setState(() => _sensorJittering = jittering);
+    }
+  }
 
   /// Shortest signed rotation from [from] to [to], in degrees (−180..180].
   ///
@@ -159,9 +232,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   /// Folds a new reading into a smoothed one, the long way round the circle
   /// never taken.
-  static double _smoothAngle(double? current, double sample) {
+  static double _smoothAngle(double? current, double sample, double alpha) {
     if (current == null) return sample;
-    return current + _headingSmoothing * _angleDelta(current, sample);
+    return current + alpha * _angleDelta(current, sample);
   }
 
   double _getShortestTurns(double oldTurns, double newTurns) {
@@ -284,9 +357,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
         // Filter first, decide second. The raw sample is never rendered or
         // compared against — only the smoothed value is — so sensor noise
         // cannot reach the dial, the haptics or the audio cues.
+        _trackJitter(direction.direction.toDouble());
+
         final previousHeading = _smoothedHeading;
-        _smoothedHeading = _smoothAngle(previousHeading, direction.direction.toDouble());
-        _smoothedQibla = _smoothAngle(_smoothedQibla, direction.qiblah.toDouble());
+        final alpha = _activeSmoothing;
+        _smoothedHeading =
+            _smoothAngle(previousHeading, direction.direction.toDouble(), alpha);
+        _smoothedQibla =
+            _smoothAngle(_smoothedQibla, direction.qiblah.toDouble(), alpha);
 
         final now = DateTime.now();
         final sinceLastFrame = now.difference(_lastRenderedAt).inMilliseconds;
@@ -934,7 +1012,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'دقة البوصلة ضعيفة — حرّك هاتفك على شكل الرقم ٨',
+                    'دقة البوصلة ضعيفة — حرّك هاتفك على شكل الرقم ٨ لتحسينها',
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       fontFamily: 'cairo',
@@ -1259,8 +1337,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
       // easing across from a heading that may be minutes stale.
       _smoothedHeading = null;
       _smoothedQibla = null;
-      // Re-read on the next event rather than carrying a stale verdict.
+      // Re-judge from scratch rather than carrying a stale verdict.
       _sensorAccuracy = null;
+      _sensorJittering = false;
+      _recentHeadings.clear();
       _qiblahDirection = null;
       _lastCompassTurns = 0.0;
       _lastQiblaTurns = 0.0;
