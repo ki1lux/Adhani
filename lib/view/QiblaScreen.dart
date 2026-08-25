@@ -199,11 +199,72 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   bool _sensorJittering = false;
 
-  bool get _needsCalibration =>
-      _qiblahDirection != null &&
-      (_sensorJittering ||
-          (_sensorAccuracy != null &&
-              _sensorAccuracy! >= _accuracyWarnThresholdDegrees));
+  /// Total distance the heading travelled over the jitter window, in degrees.
+  ///
+  /// The companion to *wasted* motion. A phone being swung through a figure-8
+  /// covers a lot of ground; a phone lying still with a noisy magnetometer
+  /// does not. That difference is what lets the hint tell "the user is
+  /// calibrating right now" apart from "the user needs to", which is the
+  /// acknowledgement that was missing — the motion previously went entirely
+  /// unremarked.
+  double _recentPathDegrees = 0;
+
+  /// Path over the window above which the phone is clearly being moved on
+  /// purpose rather than merely reading badly.
+  static const _deliberateMotionDegrees = 150.0;
+
+  /// How long the success confirmation stays up before it gets out of the way.
+  static const _calibratedNoticeDuration = Duration(seconds: 3);
+  Timer? _calibratedNoticeTimer;
+
+  CompassCalibrationState _calibrationState = CompassCalibrationState.ok;
+
+  bool get _sensorUnreliable =>
+      _sensorJittering ||
+      (_sensorAccuracy != null &&
+          _sensorAccuracy! >= _accuracyWarnThresholdDegrees);
+
+  /// Advances the calibration state machine.
+  ///
+  /// Deliberately only ever announces success after having asked for it: the
+  /// `calibrated` notice is reachable from `needed`/`inProgress` and nowhere
+  /// else, so a healthy compass never flashes a confirmation for something the
+  /// user was never told to do.
+  void _updateCalibrationState() {
+    if (_qiblahDirection == null) return;
+
+    final next = () {
+      if (_sensorUnreliable) {
+        return _recentPathDegrees >= _deliberateMotionDegrees
+            ? CompassCalibrationState.inProgress
+            : CompassCalibrationState.needed;
+      }
+      final wasAsking = _calibrationState == CompassCalibrationState.needed ||
+          _calibrationState == CompassCalibrationState.inProgress;
+      if (wasAsking) return CompassCalibrationState.calibrated;
+      // Hold the confirmation until its timer clears it, rather than dropping
+      // it on the very next sample.
+      return _calibrationState == CompassCalibrationState.calibrated
+          ? CompassCalibrationState.calibrated
+          : CompassCalibrationState.ok;
+    }();
+
+    if (next == _calibrationState) return;
+
+    _calibratedNoticeTimer?.cancel();
+    if (next == CompassCalibrationState.calibrated) {
+      _calibratedNoticeTimer = Timer(_calibratedNoticeDuration, () {
+        if (!mounted) return;
+        // Only stand down if it is still healthy — if it degraded again while
+        // the notice was up, the state machine has already moved on.
+        if (_calibrationState == CompassCalibrationState.calibrated) {
+          setState(() => _calibrationState = CompassCalibrationState.ok);
+        }
+      });
+    }
+
+    if (mounted) setState(() => _calibrationState = next);
+  }
 
   /// Folds one raw reading into the jitter estimate.
   void _trackJitter(double rawHeading) {
@@ -222,6 +283,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
         _angleDelta(_recentHeadings.first, _recentHeadings.last).abs();
     final wasted = path - net;
 
+    _recentPathDegrees = path;
+
     final jittering = _sensorJittering
         ? wasted > _jitterClearDegrees
         : wasted > _jitterWarnDegrees;
@@ -229,6 +292,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
     if (jittering != _sensorJittering && mounted) {
       setState(() => _sensorJittering = jittering);
     }
+
+    _updateCalibrationState();
   }
 
   /// Shortest signed rotation from [from] to [to], in degrees (−180..180].
@@ -506,6 +571,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
     _compassSubscription = null;
     _accuracySubscription?.cancel();
     _accuracySubscription = null;
+    _calibratedNoticeTimer?.cancel();
+    _calibratedNoticeTimer = null;
   }
 
   Future<void> _initAudioPlayer() async {
@@ -794,7 +861,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     // needle is about to tell you, so it has to be read first.
                     // Still outside the task cluster — see
                     // [_buildCalibrationHint].
-                    CompassCalibrationHint(visible: _needsCalibration),
+                    CompassCalibrationHint(state: _calibrationState),
                     Expanded(
                       child: _buildTaskCluster(
                         _qiblahDirection!,
@@ -1358,7 +1425,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
       _sensorAccuracy = null;
       _sensorJittering = false;
       _recentHeadings.clear();
+      _recentPathDegrees = 0;
       _lastSampleAt = null;
+      _calibratedNoticeTimer?.cancel();
+      _calibrationState = CompassCalibrationState.ok;
       _qiblahDirection = null;
       _lastCompassTurns = 0.0;
       _lastQiblaTurns = 0.0;
