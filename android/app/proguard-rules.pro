@@ -65,3 +65,11 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# kotlinx-datetime (pulled in by adhan2 for the on-device prayer calculation)
+# annotates its types with `@Serializable(with = …)` so they *can* be used with
+# kotlinx.serialization — an optional dependency this app doesn't have. The
+# annotation is only read by the serialization compiler plugin, never at
+# runtime, so there is nothing to keep. Without this R8 refuses to build the
+# release at all ("Missing class kotlinx.serialization.Serializable").
+-dontwarn kotlinx.serialization.**

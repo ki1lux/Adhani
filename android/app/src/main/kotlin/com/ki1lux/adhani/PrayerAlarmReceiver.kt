@@ -95,8 +95,17 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             // Also ensure countdown service is running
             PrayerCountdownService.startIfNeeded(context)
         } catch (e: Exception) {
-            Log.e(TAG, "Error starting service: ${e.message}")
-            e.printStackTrace()
+            // Android 12+ refuses to start a foreground service from the
+            // background unless an exemption applies. The exact alarm this
+            // receiver is normally fired by is one; the inexact alarm that
+            // AlarmSchedulerHelper falls back to when the user hasn't granted
+            // exact alarms (the default for new installs on Android 14+) is
+            // not, so there the Adhan can't start unless something else exempts
+            // the app — and the prayer used to pass in complete silence. Fall
+            // back to what vibrate mode does instead: a buzz and a
+            // notification, neither of which needs a service.
+            Log.e(TAG, "Could not start the Adhan service: ${e.message}")
+            AdhanVibrator.alert(context, prayerName, prayerTime)
         }
     }
 }

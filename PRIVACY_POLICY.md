@@ -1,6 +1,6 @@
 # Privacy Policy — Adhani (أذاني)
 
-**Last updated:** 31 July 2026
+**Last updated:** 1 December 2026
 **Applies to:** Adhani for Android (`com.ki1lux.adhani`)
 
 Adhani is a prayer-times, Adhan and Qibla app. This policy explains exactly
@@ -13,10 +13,13 @@ little.
 
 - Adhani has **no accounts, no sign-in, and no analytics or advertising SDKs.**
 - The developer operates **no server** and therefore **stores nothing about you.**
-- Your **approximate location is sent to two third-party services** to calculate
-  prayer times and to name your city. Nothing else leaves your device.
-- Everything else — your prayer times, settings, chosen Adhan sound and cached
-  calendar — is stored **only on your device**.
+- **Prayer times, the Hijri date and the Qibla direction are calculated on your
+  device.** Your location is not sent anywhere to calculate them.
+- **Your location is sent off the device for one thing only: finding the name
+  of your city** — to OpenStreetMap, or to Android's built-in geocoder (operated
+  by Google) when OpenStreetMap can't be reached.
+- Everything else — your settings, chosen Adhan recording and today's prayer
+  times — is stored **only on your device**.
 
 ---
 
@@ -27,35 +30,41 @@ little.
 **What:** Your device's latitude and longitude, while the app is in use.
 
 **Why:** Prayer times and the Qibla direction are both functions of where you
-are; they cannot be calculated without coordinates.
+are. Both are calculated on your device by the open-source
+[Adhan](https://github.com/batoulapps/adhan-java) library; no coordinates leave
+the device for that.
 
-**How it is used:** Your coordinates are sent to:
+**When it leaves the device:** only to show the name of your city. Your
+coordinates — and, if you search for a city by name, the text you type — are
+sent to:
 
-| Service | Operator | Purpose | Policy |
+| Service | Operator | When | Policy |
 |---|---|---|---|
-| Aladhan API (`api.aladhan.com`) | Islamic Network | Calculates the five daily prayer times and the Hijri date for your position | <https://aladhan.com/privacy-policy> |
-| Nominatim (`nominatim.openstreetmap.org`) | OpenStreetMap Foundation | Resolves your coordinates into a city name for display | <https://osmfoundation.org/wiki/Privacy_Policy> |
+| Nominatim (`nominatim.openstreetmap.org`) | OpenStreetMap Foundation | To name your city from your coordinates, and when you search for a city by name | <https://osmfoundation.org/wiki/Privacy_Policy> |
+| Android's geocoder | Google (part of Android on devices with Google Play) | Only when Nominatim can't be reached, and when you set a city with the «بحث» button | <https://policies.google.com/privacy> |
 
-Both requests are made over HTTPS and contain **only** coordinates and the
-calculation settings — no device identifier, no account, nothing that
-identifies you personally.
+These requests are made over HTTPS and contain only coordinates or a city name
+— no device identifier, no account, nothing that identifies you personally. As
+with any internet request, the service receiving it can see your device's IP
+address.
 
 **Location is never collected while the app is in the background.** Adhani does
 not request the `ACCESS_BACKGROUND_LOCATION` permission.
 
 **You can decline.** If you refuse the location permission, the app keeps
-working: you can choose your city by hand on the prayer-times screen, and the
-app continues to use the last coordinates and calendar it cached.
+working: you can choose your city by hand on the prayer-times screen, and prayer
+times are calculated from the last coordinates the app stored.
 
-Your last known coordinates are cached on your device so prayer times stay
-correct while you are offline. They are not transmitted anywhere else.
+Your last known coordinates are stored on your device so prayer times can be
+calculated with no connection at all. They are not transmitted anywhere else.
 
 ### Everything stored on your device only
 
 Held in the app's private storage, readable by no other app, and deleted when
 you uninstall Adhani:
 
-- Prayer times for the current and next month (so the app works offline)
+- Today's prayer times, so alarms and the home-screen widget work while the
+  app is closed
 - The Hijri date, your city name and last known coordinates
 - Your settings: calculation method, which prayers play the Adhan, which Adhan
   recording, and whether the countdown notification is shown
@@ -79,9 +88,10 @@ None of this is backed up to the cloud — the app sets `allowBackup="false"`.
 | Permission | Why it is needed |
 |---|---|
 | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Calculate prayer times and the Qibla bearing for your position |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Fetch prayer times; retry automatically when a connection returns |
+| `INTERNET` | Look up the name of your city |
+| `ACCESS_NETWORK_STATE` | Required by Android's WorkManager library, which the app uses to refresh prayer times once a day |
 | `POST_NOTIFICATIONS` | Show prayer alerts and the countdown notification |
-| `SCHEDULE_EXACT_ALARM` | Sound the Adhan at the exact minute of each prayer. Without it, alerts still fire but may be a few minutes late |
+| `SCHEDULE_EXACT_ALARM` | Sound the Adhan at the exact minute of each prayer. Without it you are still alerted, but possibly a few minutes late, and on recent Android versions possibly with a notification and vibration instead of the Adhan recording |
 | `RECEIVE_BOOT_COMPLETED` | Re-arm your prayer alarms after the device restarts |
 | `WAKE_LOCK`, `VIBRATE` | Wake the device to play the Adhan; vibrate for reminders |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Play the Adhan reliably when the app is closed |

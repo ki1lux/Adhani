@@ -10,9 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// runtime permission prompt, naming the data and what it's used for, with an
 /// affirmative action to continue. The app previously went straight to
 /// `Permission.locationWhenInUse.request()` on first frame — coordinates leave
-/// the device on the very next call (Nominatim for the
-/// city name), so that is exactly the case the policy covers, and it is one of
-/// the most common reasons a first submission is rejected.
+/// the device on the very next call (Nominatim for the city name, or Android's
+/// Google-backed geocoder when Nominatim fails), so that is exactly the case
+/// the policy covers, and it is one of the most common reasons a first
+/// submission is rejected.
 ///
 /// Shown once. [wasAccepted] records the answer so a user who declines isn't
 /// asked again on every launch — the app degrades to cached times and a
@@ -93,11 +94,19 @@ class LocationDisclosure extends StatelessWidget {
                 'تُحسب مواقيت الصلاة والتاريخ الهجري داخل هاتفك، ولا تغادر '
                 'إحداثياتك الجهاز من أجلها.',
               ),
+              // Names both services the coordinates can reach. The city name
+              // falls back to Android's own geocoder when Nominatim is
+              // unavailable, and that one is Google's — a disclosure naming
+              // only OpenStreetMap would understate where the data goes,
+              // which is what Play's User Data policy reviews.
               _Bullet(
-                'تُرسَل إحداثياتك إلى OpenStreetMap لمعرفة اسم مدينتك فقط.',
+                'تُرسَل إحداثياتك إلى OpenStreetMap لمعرفة اسم مدينتك فقط، '
+                'وإلى خدمة العناوين في نظام أندرويد (Google) إن تعذّر ذلك.',
               ),
               _Bullet('لا نجمع موقعك إلا أثناء استخدامك للتطبيق.'),
-              _Bullet('لا نحتفظ بموقعك على أي خادم ولا نشاركه مع أي جهة أخرى.'),
+              _Bullet(
+                'لا نحتفظ بموقعك على أي خادم ولا نشاركه مع أي جهة غير هاتين.',
+              ),
               SizedBox(height: 10),
               Text(
                 'يمكنك الرفض والاستمرار باختيار مدينتك يدويًا من شاشة المواقيت.',

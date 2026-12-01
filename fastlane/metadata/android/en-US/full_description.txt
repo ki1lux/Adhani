@@ -1,0 +1,20 @@
+Adhani shows the five daily prayer times, plays the Adhan and points you to the Qibla. Prayer times are calculated on your phone, so the app works with no internet connection, in any city, on any date.
+
+The app's interface is in Arabic.
+
+Features
+• The five daily prayer times, calculated on your device, with the Hijri date (Umm al-Qura calendar).
+• 23 calculation methods, including Algeria, Umm al-Qura, the Egyptian General Authority of Survey and the Muslim World League.
+• The Adhan sounds on time even when the app is closed, and after the phone restarts.
+• Seven Adhan recordings, and a setting per prayer: Adhan, vibrate, or silent.
+• Stop the Adhan from the notification, with the volume buttons, or with the power button.
+• A live countdown to the next prayer in the app, and in an ongoing notification you can turn off.
+• A home-screen widget that moves on to the next prayer on time.
+• A Qibla compass that tells you which way to turn and by how many degrees, shows the distance to Makkah, and tells you when the compass needs calibrating.
+• Pick your city by hand if you'd rather not share your location.
+
+Privacy
+No accounts, no ads, no analytics or tracking. Prayer times are calculated on your phone. Your location leaves the device only to look up your city's name, through OpenStreetMap, or Android's built-in geocoder when OpenStreetMap can't be reached.
+
+Note
+For the Adhan to sound on the exact minute, allow "Alarms & reminders" for the app and exclude it from battery optimisation. The app's settings guide you through both.
