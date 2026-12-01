@@ -8,6 +8,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:myadhan/controller/QiblahController.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:myadhan/view/CompassCalibrationHint.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/CompassDialPainter.dart';
@@ -239,7 +240,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
             ? CompassCalibrationState.inProgress
             : CompassCalibrationState.needed;
       }
-      final wasAsking = _calibrationState == CompassCalibrationState.needed ||
+      final wasAsking =
+          _calibrationState == CompassCalibrationState.needed ||
           _calibrationState == CompassCalibrationState.inProgress;
       if (wasAsking) return CompassCalibrationState.calibrated;
       // Hold the confirmation until its timer clears it, rather than dropping
@@ -279,15 +281,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
     for (var i = 1; i < _recentHeadings.length; i++) {
       path += _angleDelta(_recentHeadings[i - 1], _recentHeadings[i]).abs();
     }
-    final net =
-        _angleDelta(_recentHeadings.first, _recentHeadings.last).abs();
+    final net = _angleDelta(_recentHeadings.first, _recentHeadings.last).abs();
     final wasted = path - net;
 
     _recentPathDegrees = path;
 
-    final jittering = _sensorJittering
-        ? wasted > _jitterClearDegrees
-        : wasted > _jitterWarnDegrees;
+    final jittering =
+        _sensorJittering
+            ? wasted > _jitterClearDegrees
+            : wasted > _jitterWarnDegrees;
 
     if (jittering != _sensorJittering && mounted) {
       setState(() => _sensorJittering = jittering);
@@ -360,9 +362,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final phi2 = _degToRad(_kaabaLat);
     final deltaLambda = _degToRad(_kaabaLon - lon);
     final y = sin(deltaLambda) * cos(phi2);
-    final x =
-        cos(phi1) * sin(phi2) -
-        sin(phi1) * cos(phi2) * cos(deltaLambda);
+    final x = cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(deltaLambda);
     // atan2 returns -pi..pi; shift into a 0-360 compass bearing.
     final bearing = (atan2(y, x) * 180.0 / pi + 360.0) % 360.0;
 
@@ -385,7 +385,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   void didUpdateWidget(QiblaScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isActive && !oldWidget.isActive && _hasPermission && _isCompassSupported) {
+    if (widget.isActive &&
+        !oldWidget.isActive &&
+        _hasPermission &&
+        _isCompassSupported) {
       _startCompass();
     } else if (!widget.isActive && oldWidget.isActive) {
       _stopCompass();
@@ -408,15 +411,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
     // Parallel and read-only: this exists purely to learn whether the sensor
     // is calibrated, which the Qiblah stream cannot tell us.
-    _accuracySubscription ??= FlutterCompass.events?.listen(
-      (event) {
-        if (!mounted) return;
-        if (event.accuracy != _sensorAccuracy) {
-          setState(() => _sensorAccuracy = event.accuracy);
-        }
-      },
-      onError: (Object e) => logDebug('Compass accuracy stream error: $e'),
-    );
+    _accuracySubscription ??= FlutterCompass.events?.listen((event) {
+      if (!mounted) return;
+      if (event.accuracy != _sensorAccuracy) {
+        setState(() => _sensorAccuracy = event.accuracy);
+      }
+    }, onError: (Object e) => logDebug('Compass accuracy stream error: $e'));
 
     _compassSubscription ??= _controller.getQiblaStream().listen(
       (data) {
@@ -442,8 +442,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
         final rawHeading = direction.direction.toDouble();
         final rawQiblah = direction.qiblah.toDouble();
         if (!rawHeading.isFinite || !rawQiblah.isFinite) {
-          logDebug('Discarded non-finite compass sample: '
-              'heading=$rawHeading qiblah=$rawQiblah');
+          logDebug(
+            'Discarded non-finite compass sample: '
+            'heading=$rawHeading qiblah=$rawQiblah',
+          );
           return;
         }
 
@@ -453,9 +455,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
         _trackJitter(rawHeading);
 
         final sampleAt = DateTime.now();
-        final gapMs = _lastSampleAt == null
-            ? _maxSampleGapMs
-            : sampleAt.difference(_lastSampleAt!).inMilliseconds;
+        final gapMs =
+            _lastSampleAt == null
+                ? _maxSampleGapMs
+                : sampleAt.difference(_lastSampleAt!).inMilliseconds;
         _lastSampleAt = sampleAt;
 
         final previousHeading = _smoothedHeading;
@@ -466,7 +469,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
         final now = DateTime.now();
         final sinceLastFrame = now.difference(_lastRenderedAt).inMilliseconds;
-        final movedEnough = previousHeading == null ||
+        final movedEnough =
+            previousHeading == null ||
             _angleDelta(previousHeading, _smoothedHeading!).abs() >=
                 _minRenderDeltaDegrees;
 
@@ -576,45 +580,49 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
   Future<void> _initAudioPlayer() async {
-    await _audioPlayer.setSource(AssetSource('audio/effects/compass_ticks.mp3'));
-    await _bigAudioPlayer.setSource(AssetSource('audio/effects/big_compass_ticks.mp3'));
+    await _audioPlayer.setSource(
+      AssetSource('audio/effects/compass_ticks.mp3'),
+    );
+    await _bigAudioPlayer.setSource(
+      AssetSource('audio/effects/big_compass_ticks.mp3'),
+    );
   }
 
   void _processCompassAudio(QiblahDirection qiblahDirection) async {
     final double currentDir = qiblahDirection.direction.toDouble();
 
-      // Calculate current 90-degree quadrant (0..3)
-      // We divide by 90 to get quadrant 0(0-89), 1(90-179), 2(180-269), 3(270-359).
-      // When moving across a multiple of 90, this integer value will change.
-      final int currentCardinalZone = (currentDir.floor() % 360) ~/ 90;
+    // Calculate current 90-degree quadrant (0..3)
+    // We divide by 90 to get quadrant 0(0-89), 1(90-179), 2(180-269), 3(270-359).
+    // When moving across a multiple of 90, this integer value will change.
+    final int currentCardinalZone = (currentDir.floor() % 360) ~/ 90;
 
-      // Initialize on first valid read
-      if (_lastCardinalZone == -1) {
-        _lastCardinalZone = currentCardinalZone;
-        _lastTickDirection = currentDir;
-        return;
-      }
+    // Initialize on first valid read
+    if (_lastCardinalZone == -1) {
+      _lastCardinalZone = currentCardinalZone;
+      _lastTickDirection = currentDir;
+      return;
+    }
 
-      // Check if we crossed a cardinal boundary
-      if (currentCardinalZone != _lastCardinalZone) {
-        _lastCardinalZone = currentCardinalZone;
-        _lastTickDirection =
-            currentDir; // Reset small tick origin so it doesn't immediately fire
-        if (!_isPlayingBigTick) {
-          _isPlayingBigTick = true;
-          await _bigAudioPlayer.resume();
-          _isPlayingBigTick = false;
-        }
+    // Check if we crossed a cardinal boundary
+    if (currentCardinalZone != _lastCardinalZone) {
+      _lastCardinalZone = currentCardinalZone;
+      _lastTickDirection =
+          currentDir; // Reset small tick origin so it doesn't immediately fire
+      if (!_isPlayingBigTick) {
+        _isPlayingBigTick = true;
+        await _bigAudioPlayer.resume();
+        _isPlayingBigTick = false;
       }
-      // Otherwise, check for regular 3-degree ticks
-      else if ((currentDir - _lastTickDirection).abs() >= 30) {
-        _lastTickDirection = currentDir;
-        if (!_isPlayingTick) {
-          _isPlayingTick = true;
-          await _audioPlayer.resume();
-          _isPlayingTick = false;
-        }
+    }
+    // Otherwise, check for regular 3-degree ticks
+    else if ((currentDir - _lastTickDirection).abs() >= 30) {
+      _lastTickDirection = currentDir;
+      if (!_isPlayingTick) {
+        _isPlayingTick = true;
+        await _audioPlayer.resume();
+        _isPlayingTick = false;
       }
+    }
   }
 
   @override
@@ -650,8 +658,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
       // and if the plugin's handler isn't ready or the sensor subsystem is
       // wedged, the await hangs forever and `_loading` is never cleared. That
       // is the "reset keeps loading" case: no error to catch, just silence.
-      isSupported = await FlutterQiblah.androidDeviceSensorSupport()
-          .timeout(_platformCallTimeout);
+      isSupported = await FlutterQiblah.androidDeviceSensorSupport().timeout(
+        _platformCallTimeout,
+      );
     } catch (e) {
       logDebug('Compass support probe failed or timed out: $e');
       _markSensorUnavailable();
@@ -691,8 +700,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
       try {
         // Shows the system prompt. Wrapped because requesting twice throws.
         await _controller.init().timeout(_permissionPromptTimeout);
-        granted =
-            await _controller.hasPermission().timeout(_platformCallTimeout);
+        granted = await _controller.hasPermission().timeout(
+          _platformCallTimeout,
+        );
       } catch (e) {
         // "Already requesting" and friends — safe to ignore, we just keep
         // whatever verdict we have.
@@ -783,7 +793,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.location_off, color: AppColors.label, size: 56),
+                const Icon(
+                  Icons.location_off,
+                  color: AppColors.label,
+                  size: 56,
+                ),
                 const SizedBox(height: 16),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 32),
@@ -837,7 +851,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 // the smoothed heading — `build` must not advance them, or the
                 // dial moves whenever Flutter happens to rebuild.
                 final double normalizedQiblah =
-                    (_smoothedQibla ?? _qiblahDirection!.qiblah.toDouble()) % 360;
+                    (_smoothedQibla ?? _qiblahDirection!.qiblah.toDouble()) %
+                    360;
                 final bool isPointingToQibla = _wasPointingToQibla;
 
                 // Three groups, not seven stacked sections: the header, the
@@ -1000,34 +1015,35 @@ class _QiblaScreenState extends State<QiblaScreen> {
     );
   }
 
-  // One composition rule, applied top and bottom: information sits on the
-  // reading-start side (right, in RTL), actions sit on the far side. That
-  // gives the page a consistent off-centre axis without the layout looking
-  // arbitrarily nudged — the compass stays the only centred thing.
+  /// The screen's title, ruled on both sides like every other screen's, with
+  /// the help affordance at the edge.
+  ///
+  /// The title is centred on the *page*, not on the space left over beside
+  /// the button: a spacer the width of the button's own 48px target balances
+  /// the row, so the rules either side of the title come out the same length.
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 20, 0),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // A plain icon target, not another bordered surface — a utility
           // affordance shouldn't carry the same weight as a real button.
           IconButton(
             onPressed: _showHelpDialog,
             icon: const Icon(Icons.help_outline, size: 20),
-            color: AppColors.faint,
+            color: AppColors.label,
             splashRadius: 22,
             tooltip: 'كيف تعمل البوصلة؟',
           ),
-          const Text(
-            'اتجاه القبلة',
-            style: TextStyle(
-              fontFamily: 'cairo',
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: AppColors.body,
+          const Expanded(
+            // Stretched with tatweel rather than letter spacing, which breaks
+            // the Arabic joins; read out as the plain words.
+            child: HairlineHeading.title(
+              'اتجـــاه القبـــلة',
+              semanticsLabel: 'اتجاه القبلة',
             ),
           ),
+          const SizedBox(width: 48),
         ],
       ),
     );
@@ -1040,18 +1056,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
           (context) => AlertDialog(
             backgroundColor: AppColors.sheetBottom,
             surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            title: const Text(
-              'كيف تعمل البوصلة؟',
-              style: TextStyle(
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-                color: AppColors.heading,
-              ),
-              textAlign: TextAlign.right,
-            ),
+            shape: appDialogShape,
+            title: const AppDialogTitle('كيف تعمل البوصلة؟'),
             content: const Text(
               'وجّه هاتفك للأمام، وستدور البوصلة تلقائيًا. عندما يشير السهم '
               'الأحمر إلى أيقونة الكعبة وتتحول للون الأخضر، فأنت متجه نحو '
@@ -1143,8 +1149,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
               fontWeight: FontWeight.bold,
               fontSize: 24,
               height: 1.2,
-              color:
-                  isPointingToQibla ? AppColors.success : AppColors.heading,
+              color: isPointingToQibla ? AppColors.success : AppColors.heading,
             ),
           ),
         ),
@@ -1302,15 +1307,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Material(
         color: AppColors.barFill,
-        borderRadius: BorderRadius.circular(16),
+        // 24 and outlined, matching the nav bar directly beneath it — the two
+        // sit a thumb's width apart and used to have different corners.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
           onTap: _recalibrate,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             // Two zones, evenly split: the button centres within its own
             // half, the info column stays end-aligned within its half. A
             // full-bar-relative centre (a version I tried in between) put
@@ -1329,25 +1336,30 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         color: AppColors.body,
                       ),
                       const SizedBox(width: 9),
-                      const Text(
-                        'إعادة ضبط القبلة',
-                        style: TextStyle(
-                          fontFamily: 'cairo',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.body,
+                      // Flexible + scaleDown: at the 1.3x text-scale ceiling
+                      // on a 320dp phone this label is wider than its half of
+                      // the bar, and it overflowed the row by 44px.
+                      const Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'إعادة ضبط القبلة',
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontFamily: 'cairo',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.body,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(
-                  height: 30,
-                  child: VerticalDivider(
-                    color: AppColors.cardBorder,
-                    width: 24,
-                    thickness: 1,
-                  ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Hairline(axis: Axis.vertical, length: 30),
                 ),
                 Expanded(
                   child: Column(

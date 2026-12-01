@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:myadhan/theme/app_colors.dart';
 
 /// Adhani's shared canvas: the navy glow gradient plus the Islamic
 /// geometric pattern overlay.
@@ -94,6 +95,26 @@ class _BackgroundLayers extends StatelessWidget {
               // forking the background per-screen.
               colors: [Color(0xB30F3348), Color(0x000F3348)],
               stops: [0.0, 1.0],
+            ),
+          ),
+        ),
+        // A single soft band of light crossing the page on the diagonal, so
+        // the surface reads as lit from one side rather than as a flat ramp.
+        // The accent hue at 7% — far below anything that could be mistaken
+        // for the accent's "active" meaning — and static, like every other
+        // layer here, so it costs one raster of the retained layer and
+        // nothing per frame.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: const Alignment(-1.0, -0.55),
+              end: const Alignment(1.0, 0.35),
+              colors: [
+                AppColors.sheen.withValues(alpha: 0),
+                AppColors.sheen,
+                AppColors.sheen.withValues(alpha: 0),
+              ],
+              stops: const [0.18, 0.5, 0.82],
             ),
           ),
         ),
