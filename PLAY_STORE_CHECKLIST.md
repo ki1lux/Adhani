@@ -41,9 +41,21 @@ stopped on `kotlinx.serialization.Serializable`, an optional dependency of
 - **Power button stops the Adhan** — both with the screen on (screen-off press)
   and with the screen off (screen-on press). A screen that was dark when the
   Adhan began is not woken by it.
+- **Fresh install, signed with the upload key:** onboarding runs notifications
+  → in-app location disclosure → system prompt (foreground-only options), then
+  real Algiers times with all five Adhan alarms armed.
 
 ### Policy and privacy fixes made in this pass
 
+- **The system location prompt could appear before the disclosure** — the
+  order Play requires, reversed. On a fresh install, closing the notification
+  prompt resumes the app, and the refresh that runs on resume asked for
+  location itself; on a fast device it beat the disclosure to the screen. It
+  would also have re-prompted on every resume anyone who answered "not now".
+  Refreshes now only *check* the permission. The start-up flow and the
+  «استخدم GPS» button — which now shows the disclosure first instead of
+  failing silently — are the only places that ask.
+  `test/location_permission_test.dart` guards it.
 - **In-app location disclosure** now names both places coordinates can go:
   OpenStreetMap, and Android's own geocoder (Google) as its fallback. It used to
   name only OpenStreetMap. Play's User Data policy reviews exactly this text.
@@ -73,6 +85,9 @@ stopped on `kotlinx.serialization.Serializable`, an optional dependency of
   can't start a foreground service from the background, and the failure was
   only logged. It now falls back to the vibrate-mode alert (buzz +
   notification).
+- **Home kept showing the old city** after you picked a new one, until the
+  app restarted — Algiers' times captioned "Mountain View". It now follows the
+  change (`test/home_location_tag_test.dart`).
 - "Rate the app" now opens the Play app directly (`market://` added to
   `<queries>`); the sound dialog's title is spelled «إشعار», not «اشعار».
 
@@ -167,8 +182,13 @@ short description and a video link (an unlisted YouTube clip is fine).
   > can be stopped with the volume or power buttons, and stops when the
   > recording ends.
 
-- [ ] Record one short clip of each: the countdown in the notification shade,
-      and an Adhan playing and being stopped.
+- [ ] Upload the two videos in **Desktop → «Adhani - Play Console videos»**
+      to YouTube as *Unlisted*, and paste each link into its declaration.
+      They were recorded on the release build: the countdown in the shade and
+      switched off in Settings; the Adhan arriving at Dhuhr and stopped from
+      its notification. They are silent (the emulator records no audio) — if a
+      reviewer asks to hear the Adhan, record it on your phone with Android's
+      screen recorder, which captures device audio.
 
 ### 5. Other App content declarations
 
