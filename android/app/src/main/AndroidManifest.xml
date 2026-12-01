@@ -15,7 +15,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- Aladhan API (prayer times) + Nominatim (place names). -->
+    <!-- Nominatim (place names) only. Prayer times are computed on-device. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -187,6 +187,13 @@
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
+        </intent>
+        <!-- "Rate the app" asks canLaunchUrl("market://…") first, to open the
+             Play app straight on the listing. Without this the answer was
+             always "no" on Android 11+, so it always took the web fallback. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
         </intent>
         <intent>
             <action android:name="android.intent.action.SEND" />

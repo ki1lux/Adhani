@@ -1,5 +1,10 @@
 # Production Readiness Audit — Adhani
 
+> **Historical.** Written for the Aladhan-API version of the app, which now
+> lives on the `aladhan-api` branch. `main` computes prayer times on-device, so
+> the Aladhan items below don't apply to it. For what is true now — and what is
+> still left to do — see `PLAY_STORE_CHECKLIST.md`.
+
 **Date:** 31 July 2026
 **Scope:** full repository — Android manifest and Gradle configuration, R8
 rules, signing, all 11 Kotlin sources, all 29 Dart sources, plugins, assets,

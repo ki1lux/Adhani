@@ -44,7 +44,7 @@ tone — a lighter navy easing into a darker one — instead of a single flat
 | `#0A2740` | 🔒 | **Base surface.** The mid-navy the app sits on (refines the previous `#0A2239` — same hue, barely different value). | Scaffold background |
 | `#12405C` / `#154762` | 🔒 | **Top of the background glow.** The lighter navy the base-surface gradient eases *from*, near the top of the screen. | New background-gradient recipe |
 | `#05131F` / `#061726` | 🔒 | **Bottom of the background glow.** The darker navy the same gradient eases *into*, toward the bottom. | New background-gradient recipe |
-| `#123A55` → `#0B2740` | 🔒 | **Bottom-sheet / dialog pair.** Replaces the old flat `#0E2031`. `sheetBottom` is the dialog background; `sheetTop` carries snackbars and the lighter end of any sheet gradient. | Both dialogs, all snackbars |
+| `#123A55` → `#0B2740` | 🔒 | **Bottom-sheet / dialog pair.** Replaces the old flat `#0E2031`. `sheetBottom` is the dialog background; `sheetTop` is the lighter end of any sheet gradient. (Confirmations no longer use this pair — `AppToast` takes the nav bar's fill instead, since it sits directly above it.) | Every dialog |
 | `rgba(3,10,17,.62)` | 🔒 | **Dialog scrim.** Replaced `Colors.black54` as the barrier behind a dialog. | Dialog barriers |
 
 **Translucent surfaces** (§ "Surfaces" in the brief) sit *on top of* the
@@ -55,6 +55,9 @@ card tones are gone in favor of these:
 |---|---|---|
 | `rgba(255,255,255,.045)` fill + `rgba(255,255,255,.06)` border | Cards & rows | Prayer rows, `AccentCard` |
 | `rgba(255,255,255,.07)` | Tab bar, icon buttons | Bottom nav |
+| `rgba(198,219,234,.20)` (`hairline`) | **Ruled lines.** The rules that flank a heading and divide rows inside a panel, and the outline of the nav bar, the toast and every dialog. The `secondary` text hue at low alpha, so a rule reads as drawn in the same ink as the type beside it. Stronger than the card border on purpose: that one edges a surface, this one *is* the mark. | `Hairline`, `HairlineHeading`, `AppPanel`, `appDialogShape`, bottom nav |
+| `rgba(198,219,234,.30)` (`outline`) | Outline of a pill heading and of an upcoming row's number ring | `PillHeading`, prayer-row numbers |
+| `rgba(122,210,247,.07)` (`sheen`) | One static diagonal band of light across the background. The accent hue, far too faint to read as "active". | `AppBackground` |
 | White at ~5%, Islamic geometric tiling (`assets/Vector.svg`) | Pattern overlay | `AppBackground` |
 
 **Applied:** every screen renders through the shared `AppBackground` widget
@@ -172,6 +175,32 @@ codebase. Flutter resolves these to the same family, but a redesign pass
 should standardize on one casing — it should not introduce an actual second
 font.
 
+## 3a. Ruled headings — the "printed" layer
+
+Structure is drawn the way a printed programme draws it, in rules and
+outlines rather than in filled boxes. All of it lives in
+`lib/view/AppOrnaments.dart`:
+
+| Piece | Form | Use |
+|---|---|---|
+| `HairlineHeading` | Centred text flanked by two rules that fade away from it | A screen's title (`.title`, silver) and the break between a header and its list |
+| `PillHeading` | Outlined — never filled — stadium with an optional number | A numbered section (Settings) |
+| `TagChip` | Small 12-radius tag with a silver (`muted`) tick on its reading-start corner — deliberately not the accent, which would read as "active" | Facts *about* a screen: the date, the place |
+| `AppPanel` | One outlined 24-radius surface, rows divided by inset rules | A group of related rows, instead of one bordered tile per row |
+| `AppDialogTitle` + `appDialogShape` | Centred title over a rule; 24 radius with a hairline outline | Every dialog |
+
+- **Stretch display headings with tatweel (ـ), never `letterSpacing`.**
+  Letter spacing breaks the joins between Arabic letters. Elongation is
+  hand-placed between two letters that genuinely join (`الإعـــدادات`), kept
+  to screen titles and section rules, and always paired with a plain
+  `semanticsLabel` so a screen reader says the word, not the stretch.
+- **"Silver" is a gradient of two existing text tokens** (`heading` →
+  `secondary`, top to bottom), used on screen titles and the Home clock only.
+  It is not a new colour and must not be used for body text.
+- **Filled pill = selected, outlined pill = label.** The nav bar's selected
+  tab is the only filled pill; section headings are outlined so the two never
+  read as the same kind of thing.
+
 ## 4. Corner radius language
 
 Radii follow a small, deliberate scale — a multiple-of-12 progression for
@@ -179,8 +208,8 @@ rectangular surfaces, plus full circles for dial/badge elements:
 
 | Radius | Use |
 |---|---|
-| `12` | Smallest — default control/snackbar/small-card radius |
-| `24` | Medium — larger containers/sheets |
+| `12` | Smallest — default control/small-card radius, tag chips, icon badges |
+| `24` | Medium — larger containers/sheets: dialogs, grouped panels, the bottom nav bar and the toast that sits above it |
 | `36` | Large — prominent rounded surfaces/buttons |
 | `Radius.circular(70)` (or fully circular) | Dial/badge-style circular elements (e.g. compass) |
 | `16dp` | Home screen widget card background (native Android) |

@@ -339,11 +339,16 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     );
   }
 
+  /// The bar's corner radius. 24 — one step up the {12, 24, 36} scale from
+  /// the 12 it used to be — so the bar reads as the same outlined capsule as
+  /// the pill headings above it rather than as a squared-off tray.
+  static final _barRadius = BorderRadius.circular(24);
+
   Widget _buildBottomNav() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16, right: 12, left: 12),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: _barRadius,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
           child: Container(
@@ -353,8 +358,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             height: 64,
             decoration: BoxDecoration(
               color: AppColors.barFill,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.cardBorder),
+              borderRadius: _barRadius,
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -371,6 +376,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   Widget _buildNavItem(String asset, String label, int index) {
     final isSelected = _selectedIndex == index;
+    final contentColor = isSelected ? AppColors.surface : AppColors.label;
     return Expanded(
       // The bar was four unlabelled SVGs: TalkBack read "button, button,
       // button, button" with no way to tell which tab was current.
@@ -393,7 +399,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               width: double.infinity,
               height: double.infinity,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                // 18 = the bar's 24 minus the 6 of padding around the item,
+                // so the selected pill is concentric with the bar's corners.
+                borderRadius: BorderRadius.circular(18),
                 gradient:
                     isSelected
                         ? const LinearGradient(
@@ -410,24 +418,52 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     isSelected
                         ? [
                           BoxShadow(
-                            color: AppColors.archTop.withValues(alpha: 0.45),
-                            blurRadius: 18,
+                            color: AppColors.archTop.withValues(alpha: 0.35),
+                            blurRadius: 16,
                             spreadRadius: 1,
                           ),
                         ]
                         : null,
               ),
-              child: Center(
-                child: ExcludeSemantics(
-                  child: SvgPicture.asset(
-                    asset,
-                    width: 22,
-                    height: 22,
-                    colorFilter: ColorFilter.mode(
-                      isSelected ? AppColors.surface : AppColors.faint,
-                      BlendMode.srcIn,
+              // The label is visible as well as spoken now. Four glyphs with
+              // no words asked a first-time user to guess that the compass
+              // rose meant "Qibla" and the list meant "prayer times".
+              child: ExcludeSemantics(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset(
+                      asset,
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(
+                        contentColor,
+                        BlendMode.srcIn,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 2),
+                    // scaleDown: at the 1.3x text-scale ceiling on a 320dp
+                    // phone the longest label no longer fits its quarter of
+                    // the bar, and shrinking beats an ellipsis on a tab name.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: 'cairo',
+                            fontSize: 12,
+                            height: 1.3,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: contentColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

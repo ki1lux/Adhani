@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 
 class SplashScreen extends StatefulWidget {
   final Widget nextScreen;
@@ -116,6 +117,9 @@ class _SplashScreenState extends State<SplashScreen>
                   scale: _cardScale,
                   child: Stack(
                     alignment: Alignment.center,
+                    // The wordmark hangs below the tile, outside the Stack's
+                    // own bounds — see the Positioned at the end.
+                    clipBehavior: Clip.none,
                     children: [
 
                       // Glow
@@ -159,6 +163,26 @@ class _SplashScreenState extends State<SplashScreen>
                                 ),
                               ),
                             ),
+                          ),
+                        ),
+                      ),
+
+                      // The app's name, in the same ruled-title form every
+                      // screen opens with. Positioned rather than stacked in a
+                      // Column: the tile has to stay dead-centre, where the
+                      // native launch screen draws the same icon, or it
+                      // visibly jumps when Flutter takes over. Rides the
+                      // icon's fade, so it adds nothing to the sequence's
+                      // length.
+                      Positioned(
+                        left: -80,
+                        right: -80,
+                        bottom: -68,
+                        child: FadeTransition(
+                          opacity: _iconFade,
+                          child: const HairlineHeading.title(
+                            'أذانـــي',
+                            semanticsLabel: 'أذاني',
                           ),
                         ),
                       ),

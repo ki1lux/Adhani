@@ -114,22 +114,6 @@ class PrayerCountdownService : Service() {
     private var lastTrackedDate: String = "" // Track date to detect midnight crossing
     private var lastNotificationHour: Int = -1 // Track hour to refresh setWhen() each hour
     
-    @Volatile
-    private var midnightRefreshInProgress = false // Flag while fetching new data at midnight
-
-    /// The day a refresh is currently trying to resolve. Only promoted to
-    /// [lastTrackedDate] once that refresh actually succeeds — otherwise a
-    /// failed attempt would consume the day's one and only rollover trigger.
-    @Volatile
-    private var pendingTrackedDate: String = ""
-
-    @Volatile
-    private var rolloverResolved = false
-
-    /// Stops a failed rollover from re-firing on every 1s tick.
-    @Volatile
-    private var lastRolloverAttemptMs: Long = 0L
-
     /** Drives the tick cadence — see [TICK_INTERVAL_ASLEEP_MS]. */
     @Volatile
     private var screenOn = true
@@ -235,169 +219,24 @@ class PrayerCountdownService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     /**
-     * Perform a direct API fetch on a background thread at midnight.
-     * Much faster than WorkManager — updates SharedPreferences within seconds.
+     * Recompute the schedule when the reporting day rolls over.
+     *
+     * This used to be an HTTP fetch on a background thread, with a retry
+     * ladder and a "couldn't reach the server" failure branch that froze the
+     * notification on "حان وقت صلاة الفجر" indefinitely. [PrayerSchedule.write]
+     * is a local calculation — it takes microseconds, cannot fail for network
+     * reasons, and runs inline on the tick.
      */
-    private fun fetchFreshDataDirectly(targetDate: java.util.Date? = null) {
-        if (midnightRefreshInProgress) return
-        midnightRefreshInProgress = true
-        Log.d(TAG, "Fetching fresh prayer data directly... (target: $targetDate)")
-
-        Thread {
-            try {
-                val lat = getDouble(prefs, "flutter.last_latitude")
-                val lng = getDouble(prefs, "flutter.last_longitude")
-                if (lat == null || lng == null) {
-                    Log.w(TAG, "No stored location for midnight refresh")
-                    midnightRefreshInProgress = false
-                    return@Thread
-                }
-
-                val method = prefs.getInt("flutter.calculation_method", 19)
-
-                // Try the cache before the network. On a device that fetched a
-                // month while online, the day we need is already here and the
-                // rollover completes instantly with no request at all.
-                val resolvedDate = targetDate ?: java.util.Date()
-                val cachedDay = PrayerMonthCache.read(prefs)?.dayFor(resolvedDate)
-                val response = if (cachedDay != null) {
-                    Log.d(TAG, "Rollover satisfied from month cache")
-                    AladhanApiClient.PrayerTimesResponse(
-                        fajr = cachedDay.fajr,
-                        dhuhr = cachedDay.dhuhr,
-                        asr = cachedDay.asr,
-                        maghrib = cachedDay.maghrib,
-                        isha = cachedDay.isha,
-                        hijriDate = cachedDay.hijri
-                    )
-                } else {
-                    AladhanApiClient.fetchPrayerTimes(lat, lng, method = method, date = targetDate)
-                }
-
-                if (response != null) {
-                    val editor = prefs.edit()
-                    val nowMillis = System.currentTimeMillis()
-
-                    if (response.hijriDate.isNotEmpty()) {
-                        editor.putString("flutter.cached_hijri_date", response.hijriDate)
-                    }
-
-                    val timeMap = listOf(
-                        Triple(1, "الفجر", response.fajr),
-                        Triple(2, "الظهر", response.dhuhr),
-                        Triple(3, "العصر", response.asr),
-                        Triple(4, "المغرب", response.maghrib),
-                        Triple(5, "العشاء", response.isha)
-                    )
-
-                    for ((id, arabicName, timeStr) in timeMap) {
-                        val parts = timeStr.split(":")
-                        if (parts.size != 2) continue
-                        val hour = parts[0].toIntOrNull() ?: continue
-                        val minute = parts[1].toIntOrNull() ?: continue
-
-                        // If we fetched data for a specific targetDate (e.g. tomorrow after Isha),
-                        // seed the calendar from that target date to avoid a double +1 day shift.
-                        val cal = if (targetDate != null) {
-                            Calendar.getInstance().apply {
-                                time = targetDate
-                                set(Calendar.HOUR_OF_DAY, hour)
-                                set(Calendar.MINUTE, minute)
-                                set(Calendar.SECOND, 0)
-                                set(Calendar.MILLISECOND, 0)
-                            }
-                        } else {
-                            Calendar.getInstance().apply {
-                                set(Calendar.HOUR_OF_DAY, hour)
-                                set(Calendar.MINUTE, minute)
-                                set(Calendar.SECOND, 0)
-                                set(Calendar.MILLISECOND, 0)
-                            }
-                        }
-
-                        // Only push to the next day if the resolved time is still in the past.
-                        // For targetDate-based fetches this should almost never be needed,
-                        // but acts as a safety net for edge cases (e.g. clock drift).
-                        if (cal.timeInMillis <= nowMillis) {
-                            cal.add(Calendar.DAY_OF_YEAR, 1)
-                        }
-
-                        editor.putString("flutter.prayer_${id}_name", arabicName)
-                        editor.putString("flutter.prayer_${id}_time", timeStr)
-                        editor.putLong("flutter.prayer_${id}_trigger_millis", cal.timeInMillis)
-                    }
-
-                    editor.putString("flutter.last_prayer_update", java.text.SimpleDateFormat(
-                        "yyyy-MM-dd'T'HH:mm:ss.SSS", java.util.Locale.US
-                    ).format(java.util.Date()))
-                    
-                    editor.apply()
-                    Log.d(TAG, "Direct update: Saved new prayer times and Hijri date.")
-
-                    rolloverResolved = true
-                } else {
-                    Log.w(TAG, "No cached day and API fetch failed at midnight")
-                }
-
-                // Re-arm regardless of which branch we took. On failure this is
-                // what keeps the notification moving: AlarmSchedulerHelper
-                // re-derives each prayer's next occurrence from the cache or
-                // the stored HH:mm, so a failed rollover degrades to yesterday's
-                // schedule instead of freezing on "حان وقت صلاة الفجر" forever.
-                AlarmSchedulerHelper.rescheduleAllFromPrefs(this@PrayerCountdownService)
-
-                // The backup worker used to be enqueued only on success — the
-                // one case that didn't need a backup. It belongs here.
-                try {
-                    val fullUpdate = OneTimeWorkRequestBuilder<PrayerUpdateWorker>().build()
-                    WorkManager.getInstance(this@PrayerCountdownService).enqueue(fullUpdate)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Failed to enqueue full update worker: ${e.message}")
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Midnight fetch error: ${e.message}")
-            } finally {
-                midnightRefreshInProgress = false
-                // Only bank the day once we actually resolved it. Marking it
-                // done on failure consumed the rollover, so the day's single
-                // refresh attempt was spent and never retried.
-                if (rolloverResolved) {
-                    lastTrackedDate = pendingTrackedDate
-                }
-                pendingTrackedDate = ""
-                // Trigger an immediate notification update on main thread
-                handler.post { updateRunnable.run() }
-            }
-        }.start()
-    }
-
-    /**
-     * Flutter's SharedPreferences stores doubles as Strings with a specific prefix
-     * in newer versions (2.4.15+), or as raw long bits in older versions.
-     */
-    private fun getDouble(prefs: SharedPreferences, key: String): Double? {
-        if (!prefs.contains(key)) return null
-
-        try {
-            val strVal = prefs.getString(key, null)
-            if (strVal != null && strVal.startsWith("VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu")) {
-                val numStr = strVal.removePrefix("VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu")
-                return numStr.toDoubleOrNull()
-            }
-        } catch (e: ClassCastException) {
-            // It's not a String, fallback to the old Long format below
+    private fun refreshScheduleForNewDay(targetDay: Calendar): Boolean {
+        val written = PrayerSchedule.write(this, targetDay)
+        if (!written) {
+            Log.w(TAG, "Schedule could not be computed for this day")
+            return false
         }
 
-        return try {
-            val raw = prefs.getLong(key, 0L)
-            if (raw == 0L) null else java.lang.Double.longBitsToDouble(raw)
-        } catch (e: Exception) {
-            try {
-                prefs.getFloat(key, Float.MIN_VALUE).toDouble().takeIf { it != Float.MIN_VALUE.toDouble() }
-            } catch (e2: Exception) {
-                null
-            }
-        }
+        AlarmSchedulerHelper.rescheduleAllFromPrefs(this)
+        Log.d(TAG, "Recomputed schedule for the new reporting day")
+        return true
     }
 
     /**
@@ -406,63 +245,25 @@ class PrayerCountdownService : Service() {
     private fun updateNotification() {
         val now = System.currentTimeMillis()
 
-        // 1. Calculate Target Date based on Isha + 15m rule
-        var targetDate: java.util.Date? = null
-        val ishaTimeStr = prefs.getString("flutter.prayer_5_time", null)
-        val nowCal = Calendar.getInstance()
-        
-        if (ishaTimeStr != null) {
-            try {
-                val parts = ishaTimeStr.split(" ")[0].split(":")
-                val ishaCal = Calendar.getInstance().apply {
-                    set(Calendar.HOUR_OF_DAY, parts[0].toInt())
-                    set(Calendar.MINUTE, parts[1].toInt())
-                }
-                ishaCal.add(Calendar.MINUTE, 35)
-
-                if (nowCal.timeInMillis > ishaCal.timeInMillis) {
-                    nowCal.add(Calendar.DAY_OF_YEAR, 1)
-                    targetDate = nowCal.time
-                }
-            } catch (e: Exception) {}
-        }
-
+        // 1. Which day are we reporting on? After Isha + 35m the next prayer
+        // is tomorrow's Fajr, so that is the schedule to show.
+        val nowCal = PrayerSchedule.reportingDay(prefs)
         val targetDayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(nowCal.time)
 
-        val monthCache = PrayerMonthCache.read(prefs)
-
-        // Does the data on disk actually describe the day we're reporting on?
-        // A fresh service instance used to assume it did — lastTrackedDate is
-        // reset to "" in onCreate, so the first tick simply adopted whatever
-        // the current reporting day was. Any restart between Isha+35m and
-        // midnight (Android restarts foreground services routinely) therefore
-        // swallowed that day's rollover entirely, leaving the 00:05 worker as
-        // the only thing that would ever refresh the data.
-        val dataCoversReportingDay = monthCache?.dayFor(nowCal.time) != null
-
-        val needsRollover = if (lastTrackedDate.isEmpty()) {
+        if (lastTrackedDate.isEmpty()) {
             lastTrackedDate = targetDayStr
-            !dataCoversReportingDay
-        } else {
-            targetDayStr != lastTrackedDate
-        }
+        } else if (targetDayStr != lastTrackedDate) {
+            Log.d(TAG, "🌙 Shifted to new reporting day: $targetDayStr")
 
-        if (needsRollover) {
-            // Retry a failed rollover, but not on every one-second tick.
-            val sinceLastAttempt = System.currentTimeMillis() - lastRolloverAttemptMs
-            if (sinceLastAttempt >= ROLLOVER_RETRY_INTERVAL_MS) {
-                Log.d(TAG, "🌙 Shifted to new reporting day: $targetDayStr")
-                lastRolloverAttemptMs = System.currentTimeMillis()
+            // Refresh the notification's system timestamp so it doesn't stick.
+            cachedBuilder?.setWhen(System.currentTimeMillis())
+            cachedBuilder?.setShowWhen(true)
 
-                // Refresh the persistent notification's system timestamp so it doesn't get stuck
-                cachedBuilder?.setWhen(System.currentTimeMillis())
-                cachedBuilder?.setShowWhen(true)
-
-                // lastTrackedDate is advanced by the fetch itself, and only if
-                // it succeeds — see fetchFreshDataDirectly's finally block.
-                pendingTrackedDate = targetDayStr
-                rolloverResolved = false
-                fetchFreshDataDirectly(targetDate)
+            // Local computation, so unlike the old fetch this either works or
+            // the latitude makes it meaningless — there is no transient
+            // failure to retry and no rollover to lose.
+            if (refreshScheduleForNewDay(nowCal)) {
+                lastTrackedDate = targetDayStr
             }
         }
 
@@ -476,9 +277,17 @@ class PrayerCountdownService : Service() {
         // something last happened to write that key. The stored value remains
         // the fallback for installs whose cache hasn't been filled yet.
         val city = prefs.getString("flutter.city_name", null) ?: ""
-        val hijri = monthCache?.hijriNow()
-            ?: prefs.getString("flutter.cached_hijri_date", null)
-            ?: ""
+        // Recomputed every tick rather than read from a stored string, so the
+        // date turns over exactly at Maghrib — when the Islamic day actually
+        // begins — instead of whenever something last happened to write it.
+        val coordinates = PrayerSchedule.coordinates(prefs)
+        val hijri = if (coordinates != null) {
+            PrayerCalculator.hijriNow(
+                coordinates.latitude, coordinates.longitude, PrayerSchedule.method(prefs)
+            )
+        } else {
+            prefs.getString("flutter.cached_hijri_date", null) ?: ""
+        }
         val title = when {
             city.isNotEmpty() && hijri.isNotEmpty() -> "$city • $hijri"
             city.isNotEmpty() -> city
@@ -563,11 +372,7 @@ class PrayerCountdownService : Service() {
             builder.setWhen(System.currentTimeMillis())
         }
         
-        if (midnightRefreshInProgress) {
-            builder.setContentText("جاري تحديث التاريخ...")
-        } else {
-            builder.setContentText(text)
-        }
+        builder.setContentText(text)
 
         val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         mgr.notify(NOTIFICATION_ID, builder.build())

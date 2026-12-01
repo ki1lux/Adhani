@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The prominent disclosure Google Play requires before location access.
@@ -9,9 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// runtime permission prompt, naming the data and what it's used for, with an
 /// affirmative action to continue. The app previously went straight to
 /// `Permission.locationWhenInUse.request()` on first frame — coordinates leave
-/// the device on the very next call (Aladhan for the times, Nominatim for the
-/// city name), so that is exactly the case the policy covers, and it is one of
-/// the most common reasons a first submission is rejected.
+/// the device on the very next call (Nominatim for the city name, or Android's
+/// Google-backed geocoder when Nominatim fails), so that is exactly the case
+/// the policy covers, and it is one of the most common reasons a first
+/// submission is rejected.
 ///
 /// Shown once. [wasAccepted] records the answer so a user who declines isn't
 /// asked again on every launch — the app degrades to cached times and a
@@ -63,22 +65,13 @@ class LocationDisclosure extends StatelessWidget {
       child: AlertDialog(
         backgroundColor: AppColors.sheetBottom,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: appDialogShape,
         title: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.location_on_outlined, color: AppColors.accent, size: 40),
             SizedBox(height: 12),
-            Text(
-              'لماذا نحتاج موقعك؟',
-              style: TextStyle(
-                color: AppColors.heading,
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-                fontSize: 19,
-              ),
-              textAlign: TextAlign.center,
-            ),
+            AppDialogTitle('لماذا نحتاج موقعك؟'),
           ],
         ),
         content: const SingleChildScrollView(
@@ -98,11 +91,22 @@ class LocationDisclosure extends StatelessWidget {
               ),
               SizedBox(height: 14),
               _Bullet(
-                'تُرسَل إحداثياتك إلى خدمة Aladhan لحساب المواقيت، وإلى '
-                'OpenStreetMap لمعرفة اسم مدينتك.',
+                'تُحسب مواقيت الصلاة والتاريخ الهجري داخل هاتفك، ولا تغادر '
+                'إحداثياتك الجهاز من أجلها.',
+              ),
+              // Names both services the coordinates can reach. The city name
+              // falls back to Android's own geocoder when Nominatim is
+              // unavailable, and that one is Google's — a disclosure naming
+              // only OpenStreetMap would understate where the data goes,
+              // which is what Play's User Data policy reviews.
+              _Bullet(
+                'تُرسَل إحداثياتك إلى OpenStreetMap لمعرفة اسم مدينتك فقط، '
+                'وإلى خدمة العناوين في نظام أندرويد (Google) إن تعذّر ذلك.',
               ),
               _Bullet('لا نجمع موقعك إلا أثناء استخدامك للتطبيق.'),
-              _Bullet('لا نحتفظ بموقعك على أي خادم ولا نشاركه مع أي جهة أخرى.'),
+              _Bullet(
+                'لا نحتفظ بموقعك على أي خادم ولا نشاركه مع أي جهة غير هاتين.',
+              ),
               SizedBox(height: 10),
               Text(
                 'يمكنك الرفض والاستمرار باختيار مدينتك يدويًا من شاشة المواقيت.',
