@@ -20,6 +20,8 @@ import 'package:myadhan/view/AppShimmer.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/AccentCard.dart';
 import 'package:myadhan/view/CountDown.dart';
+import 'package:myadhan/view/LocationDisclosure.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The same asymmetric shape on every prayer row (not just the next one) —
@@ -342,6 +344,34 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
   /// no route they hang until the OS gives up, which is long enough that the
   /// user assumes the app is broken.
   static const _geocodeTimeout = Duration(seconds: 8);
+
+  /// The "use GPS" button: the one place, besides the start-up flow, that may
+  /// ask for the location permission — the user has just asked for exactly
+  /// that. The disclosure still comes first, as Play requires; the start-up
+  /// flow records it as seen, but a user who answered "not now" there hasn't
+  /// accepted it, so it is shown again here before the system prompt.
+  ///
+  /// Without this, the button did nothing at all for anyone who had declined
+  /// at start-up: `getCurrentPosition` threw on the missing permission, and the
+  /// error was only logged.
+  Future<void> _useGps() async {
+    if (!await Permission.locationWhenInUse.isGranted) {
+      if (!mounted) return;
+      final accepted = await LocationDisclosure.show(context);
+      if (!accepted) return;
+      final status = await Permission.locationWhenInUse.request();
+      if (!status.isGranted) {
+        if (!mounted) return;
+        AppToast.error(
+          context,
+          'إذن الموقع غير مفعّل',
+          detail: 'فعّله من إعدادات التطبيق، أو اختر مدينتك بالبحث عنها.',
+        );
+        return;
+      }
+    }
+    await _loadLocation();
+  }
 
   Future<void> _loadLocation() async {
     try {
@@ -1204,7 +1234,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
                                 icon: Icons.my_location,
                                 onTap: () {
                                   Navigator.pop(context);
-                                  _loadLocation();
+                                  _useGps();
                                 },
                               ),
                             ],
