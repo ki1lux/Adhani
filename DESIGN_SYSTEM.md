@@ -59,7 +59,7 @@ Use `DESIGN_IDENTITY.md` §1 for the palette and role meanings. Two rules on
 top of that for day-to-day component building:
 
 - **Use `AppColors` (`lib/theme/app_colors.dart`) — never a raw `Color(0x…)` or a `Colors.*` shortcut.** That file mirrors `DESIGN_IDENTITY.md` §1 one-for-one and is the only place a color should be defined. The previous free-for-all is exactly how `Colors.white70`, three different reds, and a stray `Colors.green` crept in.
-- **Dialogs/sheets use `AppColors.sheetBottom`, snackbars `AppColors.sheetTop`.** Both dialogs and every snackbar now share these; the old `#0E2031`/`#2D4356`/`#0A2239` spread is gone.
+- **Dialogs/sheets use `AppColors.sheetBottom`.** Every dialog shares it; the old `#0E2031`/`#2D4356`/`#0A2239` spread is gone. Confirmations are `AppToast`, which uses the nav bar's fill rather than a sheet color (see §6).
 - **`#5FE08E` (success/target-state) is scoped, not a general "OK" color.**
   It exists for exactly one meaning — "the target state was reached" (today:
   the Qibla compass alignment) — mirroring how the red (`#FF6B5E`) is scoped
@@ -88,7 +88,8 @@ Latin font.
   | Caption / meta | `12` |
   | Secondary body | `14` |
   | Body / default | `16` (by far the most common size in the app — the default for anything not explicitly a heading) |
-  | Headline / title | `24` |
+  | Row-level emphasis | `20` — a dialog's title, and the time column on the prayer list |
+  | Headline / title | `24` — a screen's ruled title (`HairlineHeading.title`) |
 
   Large one-off display type (the Home tab's digital clock, splash screen
   branding) is allowed to sit outside this scale since it's a single
@@ -126,21 +127,37 @@ exempt — it's not a reusable interaction pattern):
   `_TapScale`-based helpers (Prayer Time List). Prefer the latter shape:
   radius `12` (§2) and a color from `AppColors` — never a new translucent
   white tint.
+- **Headings & structure:** compose from `lib/view/AppOrnaments.dart`
+  (see `DESIGN_IDENTITY.md` §3a) — `HairlineHeading.title` for a screen's
+  title, `HairlineHeading` for the rule between a header and its list,
+  `PillHeading` for a numbered section, `TagChip` for a date/place fact,
+  `AppPanel` for a group of rows. Don't draw a bare `Divider` or a one-off
+  caption style; if a heading needs a form these don't cover, add it there.
 - **Dialogs:** `AlertDialog` with `backgroundColor: AppColors.sheetBottom`,
   `surfaceTintColor: Colors.transparent` (Material 3 tints dialogs by
-  default, which desynced two identical backgrounds before), and radius `24`.
+  default, which desynced two identical backgrounds before),
+  `shape: appDialogShape` and `title: AppDialogTitle(...)`. Both are shared
+  so the nine dialogs can't drift apart again — titles had reached three
+  alignments and two sizes.
+- **Grouped rows:** related rows share one `AppPanel` and are divided by
+  its inset rules. A row inside a panel is only content plus press feedback —
+  it has no fill, border or bottom margin of its own. Lead each row with an
+  `IconBadge`.
 - **Cards & list rows:** `AppColors.cardFill` background +
   `AppColors.cardBorder` border — the translucent-over-glow recipe, not an
-  opaque tone. The "active/next" row uses `AccentCard` (accent edge, breathing
+  opaque tone. A list where each row is its own object (the prayer list)
+  keeps one card per row; rows that are options in a group use a panel. The "active/next" row uses `AccentCard` (accent edge, breathing
   glow, accent-colored name); "already passed" rows drop to the `label` text
   tier. This is the reference pattern for any "one of these is current" list
   — reuse it rather than inventing a second selected-state language.
 - **Bottom navigation:** the 4-tab bar in `main.dart` (`_buildBottomNav`) is
-  the one and only navigation chrome — see §8. Don't add a second nav
+  the one and only navigation chrome — see §8. Every tab shows its label
+  under its icon; the selected tab is the app's only filled pill. Don't add a second nav
   paradigm (e.g. a drawer, a top tab bar) without a strong reason.
-- **Snackbars:** `SnackBar` with `shape: RoundedRectangleBorder(radius: 12)`,
-  `SnackBarBehavior.floating`. Keep using this for transient confirmations
-  rather than introducing toast-style overlays.
+- **Confirmations:** `AppToast.success` / `AppToast.error`
+  (`lib/view/AppToast.dart`) — the one confirmation component. It shares the
+  nav bar's fill, 24 radius and hairline outline, since the two are seen
+  stacked. Don't hand-roll a `SnackBar`.
 
 ## 7. Async state handling
 
@@ -247,7 +264,16 @@ Called out throughout this document, collected here for visibility:
 - `'Cairo'` (capitalized) instead of `'cairo'` — still present in
   `QiblaScreen`.
 - Per-widget `textDirection`/`Directionality` overrides standing in for
-  real app-wide RTL configuration.
+  real app-wide RTL configuration. `MaterialApp` now declares
+  `supportedLocales: [ar, en]`, but that resolves to LTR on an
+  English-language device, so screens still pin RTL themselves — once per
+  screen (`SettingsScreen`, `PrayerTimeScreen`) where possible, though older
+  per-widget overrides remain inside them.
+- Type sizes off the §4 scale that predate the scale or sit between its
+  steps: `12.5`/`13`/`13.5` captions in dialogs and the toast, `11`–`11.5`
+  fine print in Settings, `15` Settings row titles, `28` for the city name
+  and the Home card's prayer name. The redesign's new components use only
+  `12`/`14`/`16`/`20`/`24` plus the Home clock and countdown as display type.
 - `_TapScale`, `_noInk`, and the dialog-action helpers are private to
   `PrayerTimeScreen.dart`; if a third screen needs them they should be
   extracted to shared widgets rather than copied.

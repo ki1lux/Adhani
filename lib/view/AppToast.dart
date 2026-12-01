@@ -94,10 +94,11 @@ class _ToastBody extends StatelessWidget {
           // directly above, and against that neighbour the dialog blue read
           // as a different app.
           color: Color.alphaBlend(AppColors.barFill, AppColors.surface),
-          // Matches the card/row family (16) rather than the dialog family
-          // (24) — it's a small floating surface, not a sheet.
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
+          // The nav bar's corners and outline as well as its fill: the two
+          // are seen stacked a few pixels apart, and a 16 radius over a 24
+          // one read as two components from different sets.
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -109,7 +110,9 @@ class _ToastBody extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 color: isError ? AppColors.dangerDeep : AppColors.successDeep,
-                borderRadius: BorderRadius.circular(13),
+                // 12 = the toast's 24 minus its 13 of padding, near enough,
+                // so the badge is concentric with the corner it sits in.
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 isError ? Icons.close_rounded : Icons.check_rounded,

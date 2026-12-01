@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The prominent disclosure Google Play requires before location access.
@@ -63,22 +64,13 @@ class LocationDisclosure extends StatelessWidget {
       child: AlertDialog(
         backgroundColor: AppColors.sheetBottom,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: appDialogShape,
         title: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.location_on_outlined, color: AppColors.accent, size: 40),
             SizedBox(height: 12),
-            Text(
-              'لماذا نحتاج موقعك؟',
-              style: TextStyle(
-                color: AppColors.heading,
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-                fontSize: 19,
-              ),
-              textAlign: TextAlign.center,
-            ),
+            AppDialogTitle('لماذا نحتاج موقعك؟'),
           ],
         ),
         content: const SingleChildScrollView(

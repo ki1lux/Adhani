@@ -8,6 +8,7 @@ import 'package:myadhan/services/app_config.dart';
 import 'package:myadhan/services/app_logger.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -41,14 +42,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// a permanent "no data available".
   Map<String, _AlarmStatus> _alarmStatus = {};
   bool _exactAlarmsAllowed = true;
-
-  // Shared with the rest of the app: rows and dialogs use the same
-  // translucent fill + hairline border as PrayerTimeScreen's cards and
-  // QiblaScreen's bar, instead of this screen's old opaque sheetTop tiles.
-  static final _rowRadius = BorderRadius.circular(16);
-  static final _dialogShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(24),
-  );
 
   @override
   void initState() {
@@ -118,65 +111,84 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _buildHeader(),
                       const SizedBox(height: 24),
 
-                      _sectionLabel('التنبيهات'),
-                      _buildSwitchRow(
-                        _assetIcon('assets/timerIcon.png'),
-                        'إشعار العدّاد الدائم',
-                        _countdownEnabled,
-                        _setCountdownEnabled,
-                        subtitle: 'يعرض الوقت المتبقي للصلاة القادمة',
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/popupIcon.png'),
-                        'حالة التنبيهات',
-                        _showAlarmStatusDialog,
-                      ),
-                      _buildRow(
-                        // No matching custom icon provided for this row.
-                        _matIcon(Icons.build_outlined),
-                        'إصلاح مشاكل التنبيه',
-                        _showTroubleshootDialog,
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/batteryWarningIcon.png'),
-                        'تعطيل تحسين البطارية',
-                        _openBatteryOptimizationSettings,
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/widgetsIcon.png'),
-                        'تحديث الودجت الآن',
-                        _refreshWidget,
+                      // Numbered sections, each one outlined panel. This was
+                      // ten separately bordered tiles under three faint
+                      // captions; ten boxes read as ten unrelated things,
+                      // where three panels read as the three groups they are.
+                      const PillHeading('التنبيهات', number: 1),
+                      const SizedBox(height: 12),
+                      AppPanel(
+                        children: [
+                          _buildSwitchRow(
+                            _assetIcon('assets/timerIcon.png'),
+                            'إشعار العدّاد الدائم',
+                            _countdownEnabled,
+                            _setCountdownEnabled,
+                            subtitle: 'يعرض الوقت المتبقي للصلاة القادمة',
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/popupIcon.png'),
+                            'حالة التنبيهات',
+                            _showAlarmStatusDialog,
+                          ),
+                          _buildRow(
+                            // No matching custom icon provided for this row.
+                            _matIcon(Icons.build_outlined),
+                            'إصلاح مشاكل التنبيه',
+                            _showTroubleshootDialog,
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/batteryWarningIcon.png'),
+                            'تعطيل تحسين البطارية',
+                            _openBatteryOptimizationSettings,
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/widgetsIcon.png'),
+                            'تحديث الودجت الآن',
+                            _refreshWidget,
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 24),
-                      _sectionLabel('مواقيت الصلاة'),
-                      _buildRow(
-                        _assetIcon('assets/calculatorIcon.png'),
-                        'طريقة الحساب',
-                        _showCalculationMethodDialog,
+                      const PillHeading('مواقيت الصلاة', number: 2),
+                      const SizedBox(height: 12),
+                      AppPanel(
+                        children: [
+                          _buildRow(
+                            _assetIcon('assets/calculatorIcon.png'),
+                            'طريقة الحساب',
+                            _showCalculationMethodDialog,
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 24),
-                      _sectionLabel('التطبيق'),
-                      _buildRow(
-                        _assetIcon('assets/shareIcon.png'),
-                        'مشاركة التطبيق',
-                        _shareApp,
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/starIcon.png'),
-                        'تقييم التطبيق',
-                        _rateApp,
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/privacyIcon.png'),
-                        'سياسة الخصوصية',
-                        _openPrivacyPolicy,
-                      ),
-                      _buildRow(
-                        _assetIcon('assets/directoryIcon.png'),
-                        'مصادر البيانات',
-                        _showDataSourcesDialog,
+                      const PillHeading('التطبيق', number: 3),
+                      const SizedBox(height: 12),
+                      AppPanel(
+                        children: [
+                          _buildRow(
+                            _assetIcon('assets/shareIcon.png'),
+                            'مشاركة التطبيق',
+                            _shareApp,
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/starIcon.png'),
+                            'تقييم التطبيق',
+                            _rateApp,
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/privacyIcon.png'),
+                            'سياسة الخصوصية',
+                            _openPrivacyPolicy,
+                          ),
+                          _buildRow(
+                            _assetIcon('assets/directoryIcon.png'),
+                            'مصادر البيانات',
+                            _showDataSourcesDialog,
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 36),
@@ -196,35 +208,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// The screen's title, ruled on both sides. Stretched with tatweel rather
+  /// than letter spacing (which breaks the Arabic joins), and read out as the
+  /// plain word.
   Widget _buildHeader() {
-    return const Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        'الإعدادات',
-        style: TextStyle(
-          fontFamily: 'cairo',
-          fontWeight: FontWeight.bold,
-          fontSize: 18,
-          color: AppColors.body,
-        ),
-      ),
-    );
-  }
-
-  /// Groups the list into readable sections instead of one undifferentiated
-  /// stack of nine identical tiles.
-  Widget _sectionLabel(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 4, bottom: 10),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontFamily: 'cairo',
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: AppColors.faint,
-        ),
-      ),
+    return const Padding(
+      padding: EdgeInsets.only(top: 8),
+      child: HairlineHeading.title('الإعـــدادات', semanticsLabel: 'الإعدادات'),
     );
   }
 
@@ -232,13 +222,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// — so a row can be switched between the two without its glyph's size or
   /// color shifting.
   Widget _matIcon(IconData icon) =>
-      Icon(icon, color: AppColors.secondary, size: 22);
+      Icon(icon, color: AppColors.secondary, size: 20);
 
   /// A row's leading custom icon (DESIGN_IDENTITY.md: solid white PNG
   /// silhouettes — see pubspec.yaml for why these ship as .png, not .svg).
   /// Tinted the same way `Icon()` is, via Image.asset's own color +
   /// colorBlendMode rather than a ColorFilter/SvgPicture.
-  Widget _assetIcon(String assetPath, {double size = 22}) => Image.asset(
+  Widget _assetIcon(String assetPath, {double size = 20}) => Image.asset(
     assetPath,
     width: size,
     height: size,
@@ -246,58 +236,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     colorBlendMode: BlendMode.srcIn,
   );
 
+  /// One tappable line inside an [AppPanel]. The panel owns the surface, the
+  /// border and the rules between rows; a row is only its content and its
+  /// press feedback.
   Widget _buildRow(Widget icon, String title, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppColors.cardFill,
-        borderRadius: _rowRadius,
-        child: InkWell(
-          borderRadius: _rowRadius,
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: _rowRadius,
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Row(
-              children: [
-                icon,
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.body,
-                      fontSize: 15,
-                      fontFamily: 'cairo',
-                      fontWeight: FontWeight.w500,
-                    ),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              IconBadge(child: icon),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.body,
+                    fontSize: 15,
+                    fontFamily: 'cairo',
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                // chevronIcon.png points right (like its source name says);
-                // Icons.chevron_left pointed left because this Row sits
-                // inside a `Directionality(rtl)` ancestor, where the last
-                // child in a Row renders at the visual *left* edge — so a
-                // left-pointing glyph there reads as "continue reading
-                // forward" in RTL. Swapping the raster in without
-                // accounting for that would have flipped every disclosure
-                // arrow in Settings to point the wrong way. `Transform.flip`
-                // mirrors it losslessly since it's a flat solid silhouette,
-                // rather than needing a second, mirrored asset.
-                Transform.flip(
-                  flipX: true,
-                  child: Image.asset(
-                    'assets/chevronIcon.png',
-                    width: 20,
-                    height: 20,
-                    color: AppColors.faint,
-                    colorBlendMode: BlendMode.srcIn,
-                  ),
+              ),
+              // chevronIcon.png points right (like its source name says);
+              // Icons.chevron_left pointed left because this Row sits
+              // inside a `Directionality(rtl)` ancestor, where the last
+              // child in a Row renders at the visual *left* edge — so a
+              // left-pointing glyph there reads as "continue reading
+              // forward" in RTL. Swapping the raster in without
+              // accounting for that would have flipped every disclosure
+              // arrow in Settings to point the wrong way. `Transform.flip`
+              // mirrors it losslessly since it's a flat solid silhouette,
+              // rather than needing a second, mirrored asset.
+              Transform.flip(
+                flipX: true,
+                child: Image.asset(
+                  'assets/chevronIcon.png',
+                  width: 18,
+                  height: 18,
+                  color: AppColors.faint,
+                  colorBlendMode: BlendMode.srcIn,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -311,66 +295,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ValueChanged<bool> onChanged, {
     String? subtitle,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      // One node for the whole row, so a screen reader announces
-      // "إشعار العدّاد الدائم, switch, on" instead of reading the label and
-      // the control as two unrelated things.
-      child: MergeSemantics(
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.cardFill,
-            borderRadius: _rowRadius,
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-          child: Row(
-            children: [
-              icon,
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+    // One node for the whole row, so a screen reader announces
+    // "إشعار العدّاد الدائم, switch, on" instead of reading the label and
+    // the control as two unrelated things.
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 16, 10),
+        child: Row(
+          children: [
+            IconBadge(child: icon),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.body,
+                      fontSize: 15,
+                      fontFamily: 'cairo',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
                     Text(
-                      title,
+                      subtitle,
                       style: const TextStyle(
-                        color: AppColors.body,
-                        fontSize: 15,
+                        color: AppColors.label,
+                        fontSize: 11.5,
                         fontFamily: 'cairo',
-                        fontWeight: FontWeight.w500,
+                        height: 1.4,
                       ),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: AppColors.label,
-                          fontSize: 11.5,
-                          fontFamily: 'cairo',
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                // Accent is reserved for genuine active/selected indicators —
-                // this is one.
-                activeThumbColor: AppColors.accent,
-                activeTrackColor: AppColors.accentFill,
-                inactiveThumbColor: AppColors.faint,
-                inactiveTrackColor: AppColors.cardBorder,
-                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              // Accent is reserved for genuine active/selected indicators —
+              // this is one.
+              activeThumbColor: AppColors.accent,
+              activeTrackColor: AppColors.accentFill,
+              inactiveThumbColor: AppColors.faint,
+              inactiveTrackColor: AppColors.cardBorder,
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            ),
+          ],
         ),
       ),
     );
@@ -454,15 +430,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           (context) => AlertDialog(
             backgroundColor: AppColors.sheetBottom,
             surfaceTintColor: Colors.transparent,
-            shape: _dialogShape,
-            title: const Text(
-              'مصادر البيانات',
-              style: TextStyle(
-                color: AppColors.heading,
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            shape: appDialogShape,
+            title: const AppDialogTitle('مصادر البيانات'),
             content: const SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -504,17 +473,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildCredits() {
     return Column(
       children: [
-        Divider(color: AppColors.cardBorder, height: 1),
-        const SizedBox(height: 20),
-        const Text(
-          'تصميم وتطوير',
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: 13,
-            fontFamily: 'cairo',
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        const HairlineHeading('تصميم وتطوير'),
         const SizedBox(height: 10),
         Semantics(
           label: 'صفحة المطوّر على GitHub',
@@ -663,15 +622,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // Material 3 tints dialog surfaces by default, which made this
           // screen's dialogs a different shade from the rest of the app's.
           surfaceTintColor: Colors.transparent,
-          shape: _dialogShape,
-          title: const Text(
-            'حالة تنبيهات الصلاة',
-            style: TextStyle(
-              color: AppColors.heading,
-              fontFamily: 'cairo',
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          shape: appDialogShape,
+          title: const AppDialogTitle('حالة تنبيهات الصلاة'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -774,15 +726,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return AlertDialog(
           backgroundColor: AppColors.sheetBottom,
           surfaceTintColor: Colors.transparent,
-          shape: _dialogShape,
-          title: const Text(
-            'استكشاف الأخطاء وإصلاحها',
-            style: TextStyle(
-              color: AppColors.heading,
-              fontFamily: 'cairo',
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          shape: appDialogShape,
+          title: const AppDialogTitle('استكشاف الأخطاء وإصلاحها'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -921,16 +866,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           (context) => AlertDialog(
             backgroundColor: AppColors.sheetBottom,
             surfaceTintColor: Colors.transparent,
-            shape: _dialogShape,
-            title: const Text(
-              'تعطيل تحسين البطارية',
-              style: TextStyle(
-                color: AppColors.heading,
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
+            shape: appDialogShape,
+            title: const AppDialogTitle('تعطيل تحسين البطارية'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1080,17 +1017,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 (context, setDialogState) => AlertDialog(
                   backgroundColor: AppColors.sheetBottom,
                   surfaceTintColor: Colors.transparent,
-                  shape: _dialogShape,
-                  title: const Text(
-                    'طريقة الحساب',
-                    style: TextStyle(
-                      color: AppColors.heading,
-                      fontFamily: 'cairo',
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  shape: appDialogShape,
+                  title: const AppDialogTitle('طريقة الحساب'),
                   content: SizedBox(
                     width: double.maxFinite,
                     height: 400,
