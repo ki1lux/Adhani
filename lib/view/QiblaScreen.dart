@@ -23,6 +23,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 const double _kaabaLat = 21.4225;
 const double _kaabaLon = 39.8262;
 
+/// Which way, and how far, the user has to turn to face the Kaaba.
+///
+/// [qiblah] is flutter_qiblah's angle from where the phone points round to the
+/// Kaaba, measured **anticlockwise**: the plugin computes it as
+/// `heading + (360 − bearing)`, and both its own example and this screen draw
+/// the Kaaba marker rotated by `−qiblah`. The clockwise turn is therefore
+/// `360 − qiblah`, and under 180° that is a turn to the right.
+///
+/// This used to read `qiblah` itself as the clockwise angle, so the
+/// instruction was mirrored: in Algiers, facing 38°, the marker sat 67° to the
+/// right while the text said «أدر يسارًا 67°».
+@visibleForTesting
+({bool turnRight, int degrees}) qiblaTurn(double qiblah) {
+  // Dart's `%` is never negative for a positive divisor.
+  final clockwise = (360 - qiblah) % 360;
+  final turnRight = clockwise <= 180;
+  return (
+    turnRight: turnRight,
+    degrees: (turnRight ? clockwise : 360 - clockwise).round(),
+  );
+}
+
 class QiblaScreen extends StatefulWidget {
   final bool isActive;
 
@@ -884,7 +906,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         normalizedQiblah,
                       ),
                     ),
-                    _buildFooter(displayQibla: normalizedQiblah),
+                    _buildFooter(qiblaBearing: _qiblahDirection!.offset),
                     const SizedBox(height: 28),
                   ],
                 );
@@ -1119,12 +1141,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// shrinks on small screens so its geometry stays intact, while this is
   /// just a line of text.
   Widget _buildInstruction(bool isPointingToQibla, double normalizedQiblah) {
-    // Shortest-turn instruction: turn right if the bearing is in the near
-    // half of the circle, left otherwise — mirrors how the arc/marker
-    // already animate via the shortest-turn logic above.
-    final turnRight = normalizedQiblah <= 180;
-    final degrees =
-        (turnRight ? normalizedQiblah : 360 - normalizedQiblah).round();
+    // Shortest turn, in the same direction the marker and the arc show it.
+    final (:turnRight, :degrees) = qiblaTurn(normalizedQiblah);
 
     return SizedBox(
       // Fixed height: the instruction swaps text between states, and a
@@ -1300,8 +1318,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
   /// one piece instead of two. The fabricated "compass accuracy" card stays
   /// gone: nothing in flutter_qiblah's `QiblahDirection` reports sensor
   /// accuracy to back it up.
-  Widget _buildFooter({required double displayQibla}) {
-    final bearing = (((displayQibla % 360) + 360) % 360).round();
+  ///
+  /// [qiblaBearing] is the Qibla's bearing from true north, which is what
+  /// «القبلة 105°» means. It used to be the plugin's relative `qiblah` angle —
+  /// a number that changed as the phone turned, and that in Algiers read 293°
+  /// against the no-compass screen's correct 105°.
+  Widget _buildFooter({required double qiblaBearing}) {
+    final bearing = (qiblaBearing % 360).round() % 360;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
