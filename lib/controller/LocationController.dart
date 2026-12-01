@@ -11,17 +11,18 @@ class LocationController {
       return Future.error('Location service are disabled.');
     }
 
+    // Checked, never requested. Play requires the prominent disclosure
+    // (LocationDisclosure) to come *before* the system prompt, and only the
+    // flows that show it may ask: main.dart's start-up and the "use GPS"
+    // button. This method runs on every prayer-time refresh — including the
+    // one fired when the app resumes, which is what happens the moment the
+    // notification-permission dialog closes on first launch. Requesting here
+    // put the system location prompt on screen ahead of the disclosure, and
+    // re-prompted on every resume a user who had answered "not now".
     permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are dendied.');
-      }
-    }
-    if (permission == LocationPermission.deniedForever) {
-      return Future.error(
-        'Location permissions are permanently denied, we cannot request permissions.',
-      );
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return Future.error('Location permission not granted.');
     }
 
     return await Geolocator.getCurrentPosition(
