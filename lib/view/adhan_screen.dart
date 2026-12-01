@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:myadhan/model/PrayerTimeModel.dart';
 import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
@@ -86,6 +87,16 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The city tag was read once, in initState. Choosing a new city on the
+    // prayer-times tab updated the times here but left the old name beside
+    // them until the app was restarted — Algiers' prayer times captioned
+    // "Mountain View". Every flow that changes the city stores the new name
+    // before it asks for times, so the schedule arriving is the moment to
+    // re-read it.
+    ref.listen<AsyncValue<PrayerTimeModel>>(prayerTimesProvider, (_, next) {
+      if (next is AsyncData) _loadCachedLocation();
+    });
+
     final screenSize = MediaQuery.sizeOf(context);
     final statusBarHeight = MediaQuery.paddingOf(context).top;
     // ClockPainter maps `size` directly to visible diameter (see
