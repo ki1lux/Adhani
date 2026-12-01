@@ -1,78 +1,109 @@
 # Play Store Release Checklist — Adhani
 
 **App:** Adhani (أذاني) · `com.ki1lux.adhani` · v1.0.0 (versionCode 1)
-**Status of this checklist:** everything under "Done in code" is finished and
-verified by a release build. Everything under "You must do" needs a human — a
-Play Console form, a private key, or a design asset.
+**Build this checklist describes:** the `feature/offline-prayer-calculation`
+branch — prayer times computed on-device, no prayer-time API. (`main` is the
+older Aladhan-API version; `PLAY_STORE_AUDIT.md` was written for it.)
+**Last verified:** 1 December 2026, against a fresh release build.
+
+Everything under "Done" was checked in a release build. Everything under "You
+must do" needs you: a private key, a Play Console form, or a real phone.
 
 ---
 
-## ✅ Done in code (no action needed)
+## ✅ Done — verified on the release build
 
-### Build & release configuration
+### The bundle
 
-- [x] `applicationId` changed from `com.example.myadhan` → **`com.ki1lux.adhani`**
-      (Play rejects any `com.example.*` package outright)
-- [x] Kotlin package + namespace renamed to match; all 11 native source files,
-      broadcast actions and ProGuard rules updated together
-- [x] Release build **no longer signed with the debug key** — reads
-      `android/key.properties`, warns loudly and refuses to pretend otherwise
-      when that file is missing
-- [x] `key.properties`, `*.jks`, `*.keystore` and `local.properties` gitignored
-- [x] `targetSdk = 36`, `compileSdk = 36`, `minSdk = 24` pinned explicitly
-- [x] AGP 8.11.1 + Gradle 8.13 (the previous 8.7.0 didn't officially support
-      compileSdk 36)
-- [x] R8 + resource shrinking on, with keep rules verified against a real
-      release build (WorkManager, notification models, widget provider)
-- [x] Release build, `bundleRelease`, `lintVitalRelease`, `flutter analyze` and
-      `flutter test` all pass clean
+| Check | Result |
+|---|---|
+| `flutter build appbundle --release` | Builds (72.7 MB `.aab`; each device downloads only its own ABI slice) |
+| `targetSdk` | 36 — Play's requirement for new apps since 31 Aug 2026 |
+| 16 KB page size (required since Nov 2025) | Every `.so` in the bundle has 16 KB-or-larger LOAD alignment |
+| Native debug symbols | Bundled (`libflutter.so.sym`) — no "missing debug symbols" warning |
+| R8 mapping file | Bundled — crash reports deobfuscate in the Play Console |
+| Merged permissions | 12, none restricted: no background location, no full-screen intent, no `USE_EXACT_ALARM`, no ad ID |
+| Exported components | Only the launcher activity, the system-sent receivers and the widget; plugin ones are guarded by system permissions |
+| `flutter analyze` / `flutter test` | Clean / all passing |
 
-### Permissions (Play's most common rejection cause)
+**Fixed in this pass — the release build did not build at all before it.** R8
+stopped on `kotlinx.serialization.Serializable`, an optional dependency of
+`kotlinx-datetime` (pulled in by the on-device calculation). A `-dontwarn` in
+`android/app/proguard-rules.pro` fixes it; nothing at runtime needs the class.
 
-- [x] **Removed `ACCESS_BACKGROUND_LOCATION`** — never used, and it requires a
-      Play declaration form plus a demo video
-- [x] **Removed `USE_FULL_SCREEN_INTENT`** — never used; restricted to
-      alarm/calling apps on Android 14+
-- [x] **Removed `ACCESS_NOTIFICATION_POLICY`** — never used
-- [x] Removed the `org.apache.http.legacy` `<uses-library>` and the invalid
-      `android:exported` on `<application>`
-- [x] Final merged manifest audited: 12 permissions, every one exercised by code
-- [x] `android.hardware.sensor.compass` changed from `required="true"` to
-      `required="false"` — it was excluding every compass-less device from the
-      listing, for a feature the app already degrades gracefully without
+### Smoke-tested on an emulator (Android 15, release build)
 
-### Privacy & security
+- Launches, all four tabs render, nothing in the crash buffer.
+- Countdown notification runs as a `specialUse` foreground service.
+- Adhan alarms are armed as exact alarms and fire on time (clock moved forward
+  to the alarm); the Adhan plays as a `mediaPlayback` foreground service.
+- **Power button stops the Adhan** — both with the screen on (screen-off press)
+  and with the screen off (screen-on press). A screen that was dark when the
+  Adhan began is not woken by it.
 
-- [x] **Prominent location disclosure** added before the runtime permission
-      prompt, naming the two services coordinates are sent to (Play's User Data
-      policy requires this; its absence is a top-5 first-submission rejection)
-- [x] Privacy-policy link added inside the app (Settings → سياسة الخصوصية)
-- [x] `PRIVACY_POLICY.md` written and ready to publish
-- [x] Data-sources disclosure screen added (Settings → مصادر البيانات)
-- [x] No hardcoded secrets, API keys or tokens anywhere (both APIs are keyless)
-- [x] All network traffic is HTTPS; no cleartext permitted
-- [x] 31 `print()` calls (coordinates, prayer schedules) replaced with a
-      debug-only logger — they were shipping to logcat in release
-- [x] ~90 Kotlin `Log.d/v/i` calls stripped from release by an R8
-      `-assumenosideeffects` rule
-- [x] `android:allowBackup="false"` — no stale alarm state restored onto a new
-      device
+### Policy and privacy fixes made in this pass
 
-### Store-listing plumbing
+- **In-app location disclosure** now names both places coordinates can go:
+  OpenStreetMap, and Android's own geocoder (Google) as its fallback. It used to
+  name only OpenStreetMap. Play's User Data policy reviews exactly this text.
+- **Data-sources dialog** no longer says coordinates are sent "only when you
+  search" — the city-name lookup runs automatically.
+- **`PRIVACY_POLICY.md` rewritten** for on-device calculation. It still said
+  coordinates were sent to Aladhan to calculate prayer times and that a month
+  of times was cached; neither is true on this branch.
+- **City search no longer queries OpenStreetMap while you type.** Nominatim's
+  usage policy lists client-side autocomplete among uses that are "strictly
+  forbidden and will get you banned" — and a ban would break city names for
+  every install at once. It now searches on the keyboard's search key or the
+  magnifier, encodes the query properly, and shows "© مساهمو OpenStreetMap"
+  under the results.
 
-- [x] `pubspec.yaml` description replaced ("A new Flutter project.")
-- [x] Adaptive launcher icon (+ themed monochrome) added for Android 8+
-- [x] App label and widget label moved to `strings.xml`
-- [x] Widget picker description + preview layout added
-- [x] "Share app" and "Rate app" rows now work (both were `() {}`)
-- [x] In-app version string reads from a single constant instead of a
-      hardcoded `1.0`
+### Bugs found and fixed in this pass
+
+- **Qibla instruction pointed the wrong way.** It read the plugin's
+  anticlockwise angle as clockwise, so facing 38° in Algiers it said
+  «أدر يسارًا 67°» while the Kaaba marker sat 67° to the *right*. Fixed and
+  covered by `test/qibla_turn_test.dart`.
+- **Qibla footer showed a meaningless angle** («القبلة 293°» in Algiers, changing
+  as the phone turned). It now shows the real bearing from north (105°),
+  matching the no-compass screen.
+- **Adhan could pass in silence without exact-alarm permission.** Android 14+
+  denies exact alarms to new installs by default; the inexact fallback alarm
+  can't start a foreground service from the background, and the failure was
+  only logged. It now falls back to the vibrate-mode alert (buzz +
+  notification).
+- "Rate the app" now opens the Play app directly (`market://` added to
+  `<queries>`); the sound dialog's title is spelled «إشعار», not «اشعار».
+
+### Store listing — ready to upload
+
+All under `fastlane/metadata/android/` (the layout `fastlane supply` uploads
+from, and readable as plain files without it):
+
+| Asset | File | Spec |
+|---|---|---|
+| App icon | `ar/images/icon.png` | 512×512, full-bleed square (Play applies its own mask) |
+| Feature graphic | `ar/images/featureGraphic.png` | 1024×500, 24-bit, no alpha |
+| Phone screenshots | `ar/images/phoneScreenshots/1_ar.png` … `5_ar.png` | 5 × 1080×1920 (9:16), 24-bit — meets the "4+ at 1080px" bar for promotion |
+| Title | `ar/title.txt`, `en-US/title.txt` | 29 and 28 of 30 chars |
+| Short description | `ar/short_description.txt`, `en-US/…` | 69 and 71 of 80 |
+| Full description | `ar/full_description.txt`, `en-US/…` | 1,143 and 1,548 of 4,000 |
+| Release notes | `ar/changelogs/1.txt`, `en-US/…` | for versionCode 1 |
+
+The screenshots are the real screens rendered by `test/visual/store_assets.dart`,
+with prayer times from the app's own calculation for Algiers. Every feature line
+in the descriptions was checked against the code. Make Arabic the listing's
+default language; the English text is optional.
 
 ---
 
-## 📋 You must do (Play Console / your machine)
+## 📋 You must do
 
 ### 1. Signing key — **blocking**
+
+The bundle in `build/` is signed with the **debug key** (`CN=Android Debug`);
+Play rejects it. New apps always use Play App Signing, so the key you create is
+only the *upload* key — if you ever lose it, Google can reset it.
 
 ```bash
 keytool -genkey -v -keystore ~/adhani-upload.jks \
@@ -82,134 +113,144 @@ cp android/key.properties.example android/key.properties
 flutter build appbundle --release
 ```
 
-- [ ] Generate the upload keystore (above)
-- [ ] Fill in `android/key.properties` — **never commit it**
-- [ ] Back the keystore up somewhere you will still have in five years; losing
-      it means losing the ability to update the app
-- [ ] Enrol in **Play App Signing** (Play Console → Setup → App signing) so
-      Google holds the app signing key and yours is only the upload key
-- [ ] Confirm the build prints no "signing with the DEBUG key" warning
+- [ ] Generate the keystore and fill in `android/key.properties` — **never commit it**
+- [ ] Back the `.jks` and its passwords up somewhere outside this machine
+- [ ] Confirm the build no longer prints "signing the RELEASE build with the DEBUG key"
 
-### 2. Privacy policy URL — **blocking**
+### 2. Publish this branch's privacy policy — **blocking**
 
-- [ ] Push `PRIVACY_POLICY.md` and make the repo public, or host it elsewhere
-- [ ] Confirm the URL loads in a browser while signed out
-- [ ] If you host it elsewhere, update `AppConfig.privacyPolicyUrl` in
-      `lib/services/app_config.dart`
-- [ ] Enter the URL in Play Console → App content → Privacy policy
+The app and the listing link to
+`https://github.com/ki1lux/Adhani/blob/main/PRIVACY_POLICY.md`. That URL loads
+(HTTP 200), but it serves **`main`**, whose policy describes the Aladhan
+version. This branch isn't pushed yet.
 
-### 3. Data Safety form — **blocking**
+- [ ] Merge this branch into `main` and push, so the URL serves the updated policy
+- [ ] Open the URL signed out and check it says prayer times are calculated on the device
+- [ ] Enter the same URL in Play Console → App content → Privacy policy
 
-Answer it to match `PRIVACY_POLICY.md` exactly. A mismatch is an automatic
-rejection. Based on what the code actually does:
+### 3. Data safety form — **blocking**
+
+Must agree with the policy and the app's network traffic. Answers for this
+build:
 
 | Question | Answer |
 |---|---|
-| Does your app collect or share user data? | **Yes** |
-| Data type | **Location → Approximate location** and **Precise location** |
-| Collected or shared? | **Collected and shared** (sent to Aladhan and Nominatim) |
-| Is it processed ephemerally? | **Yes** — sent per request, not stored on any server you operate |
-| Is collection required? | **No** — the app works with a manually chosen city |
-| Purpose | **App functionality** only |
-| Encrypted in transit? | **Yes** (HTTPS) |
-| Can users request deletion? | **Not applicable** — no server-side data; uninstalling removes everything |
-| Any other data types | **None** — no personal info, no identifiers, no analytics, no ads |
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Is all data encrypted in transit? | **Yes** (HTTPS only) |
+| Account creation | **My app does not allow users to create an account** |
+| **Location → Approximate** and **Precise** | Collected: **Yes**. Shared: **Yes** (OpenStreetMap; Google via Android's geocoder) |
+| …processed ephemerally? | **No** — the services that receive it keep their own logs; "ephemeral" would be a claim about them you can't make |
+| …required or optional? | **Optional** — the app works with a manually chosen city |
+| …purpose | **App functionality** only |
+| **App activity → In-app search history** | Collected: **Yes** (a typed city name goes to OpenStreetMap). Shared: **No** — the user starts the search and expects the lookup. Optional; app functionality |
+| Everything else | **Not collected** — no personal info, identifiers, analytics, crash logs or ads |
 
-### 4. Foreground service declarations — **blocking**
+### 4. Foreground-service declarations — **blocking**
 
-Play Console → App content → **Foreground service permissions**. Two entries:
+Play Console → App content → **Foreground service permissions**. Each needs a
+short description and a video link (an unlisted YouTube clip is fine).
 
-- [ ] **`FOREGROUND_SERVICE_SPECIAL_USE`** (the countdown notification). This
-      is the single highest-risk item in the submission — see the Risk
-      Assessment in `PLAY_STORE_AUDIT.md`. Suggested justification:
+- [ ] **`FOREGROUND_SERVICE_SPECIAL_USE`** — the countdown notification. The
+      highest-risk item in the submission (see `PLAY_STORE_AUDIT.md`, Risk 1).
+      Suggested text:
 
   > The app shows an ongoing notification with a live countdown to the next
   > prayer time. It must stay accurate while the app is closed and the device
   > is idle, and no standard foreground service type describes a user-visible
-  > timer. The user can disable this notification entirely in the app's
-  > settings, and the service does not run when they do.
+  > timer. The user can turn this notification off in the app's settings, and
+  > the service does not run when they do.
 
-- [ ] **`FOREGROUND_SERVICE_MEDIA_PLAYBACK`** (the Adhan). Suggested
-      justification:
+- [ ] **`FOREGROUND_SERVICE_MEDIA_PLAYBACK`** — the Adhan. Suggested text:
 
-  > Plays the recorded call to prayer at the scheduled prayer time on the alarm
-  > audio stream. Playback is user-initiated by their configured prayer
-  > schedule, is visible as a notification with a stop control, and stops when
-  > the recording finishes.
+  > Plays the recorded call to prayer at the prayer time the user scheduled, on
+  > the alarm audio stream. It is shown as a notification with a stop control,
+  > can be stopped with the volume or power buttons, and stops when the
+  > recording ends.
 
-- [ ] Record a short screen capture of each in use — Play often asks
+- [ ] Record one short clip of each: the countdown in the notification shade,
+      and an Adhan playing and being stopped.
 
 ### 5. Other App content declarations
 
-- [ ] **Target audience & content**: general audience, not child-directed
-- [ ] **Ads**: No — the app contains no ads
-- [ ] **Content rating questionnaire**: expect Everyone / PEGI 3
-- [ ] **News app**: No
-- [ ] **Government app**: No
-- [ ] **Financial features**: None
-- [ ] **Data deletion**: no account, so declare "no account creation"
-- [ ] **App access**: no login required — say so, or reviewers will ask for
-      credentials and reject for lack of access
+- [ ] **App access**: all functionality available without special access (no login)
+- [ ] **Ads**: No
+- [ ] **Advertising ID**: No (the app doesn't declare `AD_ID`)
+- [ ] **Content rating**: category "All Other App Types"; every content
+      question is No → expect Everyone / PEGI 3
+- [ ] **Target audience**: 13+ age groups. Including under-13 puts the app
+      under the Families policy and its extra review, for no benefit here
+- [ ] **News app**: No · **Government app**: No · **Financial features**: None ·
+      **Health**: None
+- [ ] **Store settings**: category **Lifestyle**; contact email
+      `khalilbenfiala001@gmail.com`
 
-### 6. Store listing assets
+### 6. Store listing
 
-| Asset | Requirement | Status |
-|---|---|---|
-| App icon | 512×512 PNG, 32-bit, no alpha | ⬜ Export from `assets/mainIcon.png` |
-| Feature graphic | 1024×500 PNG/JPG, no alpha | ⬜ Not in repo — must be designed |
-| Phone screenshots | 2–8, min 320px, 16:9 or 9:16 | ⬜ Not in repo |
-| 7" tablet screenshots | Optional but improves ranking | ⬜ |
-| 10" tablet screenshots | Optional | ⬜ |
-| Short description | ≤ 80 chars | ⬜ |
-| Full description | ≤ 4000 chars | ⬜ |
-| Promo video | Optional | ⬜ |
+- [ ] Upload the files from `fastlane/metadata/android/` (table above), Arabic as
+      the default language
+- [ ] To regenerate the artwork after a UI change:
 
-Suggested screenshots (one per screen, all four already look finished):
-home with the analog clock and next-prayer card · the prayer times list ·
-the Qibla compass · the home-screen widget on a launcher.
+  ```bash
+  TZ=Africa/Algiers STORE_DIR=/tmp/adhani-store \
+    flutter test test/visual/store_assets.dart   # exits non-zero; check the "wrote" lines
+  python3 - <<'EOF'
+  from PIL import Image
+  import glob
+  for src in glob.glob('/tmp/adhani-store/**/*.png', recursive=True):
+      im = Image.open(src).convert('RGBA')
+      bg = Image.new('RGBA', im.size, (5, 19, 31, 255))
+      name = src.replace('/tmp/adhani-store/', '').replace('.png', '_ar.png') \
+          if 'phoneScreenshots' in src else src.replace('/tmp/adhani-store/', '')
+      Image.alpha_composite(bg, im).convert('RGB').save(
+          f'fastlane/metadata/android/ar/images/{name}', optimize=True)
+  EOF
+  ```
 
-Suggested short description:
-> مواقيت الصلاة والأذان واتجاه القبلة — تعمل بدون إنترنت
+### 7. Closed test before production — **blocking for new personal accounts**
 
-### 7. Device testing — **do not skip**
+If your developer account is a **personal** account created after
+13 November 2023, Play won't let you apply for production until a closed test
+has run with **at least 12 testers opted in for 14 continuous days**.
+Organisation accounts are exempt.
 
-CLAUDE.md is explicit that native background behaviour must be tested on
-physical hardware. Verify on a real device, not an emulator:
+- [ ] Create a closed-testing track and upload the signed `.aab` to it
+- [ ] Get 12+ testers to opt in through the link and keep the app installed for 14 days
+- [ ] Then apply for production access (Dashboard), answering the questions about the test
 
-- [ ] Adhan sounds at the correct minute with the app **killed**
-- [ ] Adhan sounds with the device in **Doze** (leave it idle overnight, or
-      `adb shell dumpsys deviceidle force-idle`)
-- [ ] Alarms survive a **reboot** (BootReceiver)
+### 8. Physical-device testing — **do not skip**
+
+The emulator run above covers the release build and the alarm path, but
+CLAUDE.md is right that emulators don't reproduce Doze or OEM battery killers.
+On a real phone:
+
+- [ ] Adhan sounds on time with the app **killed**, and in **Doze** (leave the
+      phone idle, or `adb shell dumpsys deviceidle force-idle`)
+- [ ] Power button stops it with the screen on and with the screen off
+- [ ] Alarms survive a **reboot**
 - [ ] Home-screen widget rolls over to the next prayer on time
-- [ ] Countdown notification updates, and **stops when switched off** in
-      Settings — this is the new behaviour Play will look for
-- [ ] Denying the location permission still shows prayer times (manual city)
-- [ ] Denying the exact-alarm permission still fires the Adhan (a few minutes
-      late — this is the new inexact fallback)
-- [ ] Airplane mode on a cold start still shows cached times
-- [ ] **Test outside UTC+1** (change the device timezone) — the pre-prayer
-      reminder used to be hardcoded to Africa/Algiers
-- [ ] Screen reader (TalkBack) walk-through of all four tabs
-- [ ] Largest system font size on the smallest screen you have
+- [ ] Countdown notification stops when switched off in Settings
+- [ ] **Deny "Alarms & reminders"**, turn the countdown off, and check that a
+      prayer still produces at least a vibration and a notification
+- [ ] Deny location: prayer times still appear for a hand-picked city
+- [ ] City search: results appear only after pressing search, not while typing
+- [ ] Qibla: the instruction turns you toward the Kaaba marker, not away from it
+- [ ] TalkBack walk-through of all four tabs; largest font size on a small phone
 
-### 8. Release rollout
+### 9. Release
 
-- [ ] Upload the `.aab` (not the `.apk`) to **internal testing** first
-- [ ] Read the **pre-launch report** — it runs the app on real devices and
-      surfaces crashes, ANRs and accessibility findings before users do
-- [ ] Then promote to closed → open → production, or straight to a staged
-      production rollout (start at 10–20%)
+- [ ] Every later upload needs a higher versionCode — bump `version:` in
+      `pubspec.yaml` (e.g. `1.0.1+2`) and `AppConfig.version` together
+- [ ] Read the **pre-launch report** on the closed-test build before applying
+      for production
+- [ ] Start production with a staged rollout (10–20%)
 
 ---
 
 ## Optional polish (not blocking)
 
-- [ ] Re-run `dart run flutter_native_splash:create` — the Android 12+ splash
-      currently shows the background colour with no icon, because the generated
-      `windowSplashScreenAnimatedIcon` is transparent
-- [ ] Delete `assets/audio/adhan1.mp3`, `adhan2.mp3`, `adhan3.mp3` and
-      `assets/Vector1.svg` from the repo — they are no longer bundled (the
-      preview now plays the `res/raw/` copies), so they are ~7.7 MB of dead
-      weight in the working tree only
-- [ ] `assets/Vector.svg` is 740 KB for a repeating background pattern; running
-      it through an SVG optimiser would cut the download further
+- [ ] The Android 12+ launch splash is plain navy (its icon resource is
+      transparent). Adding the icon there would make it jump when Flutter's own
+      animated splash takes over, so leaving it is a reasonable choice.
+- [ ] Delete `assets/audio/adhan1-3.mp3` and `assets/Vector1.svg` from the repo —
+      not bundled, ~7.7 MB of dead weight in the working tree only.
+- [ ] `assets/Vector.svg` is 740 KB; an SVG optimiser would shrink the download.

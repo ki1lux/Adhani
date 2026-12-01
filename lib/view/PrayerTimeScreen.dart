@@ -891,14 +891,36 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
     );
   }
 
+  /// Turns a Nominatim `/search` response into the dialog's suggestion rows.
+  static List<Map<String, dynamic>> _parseCitySearch(String body) {
+    final List<dynamic> data = json.decode(body);
+    return data.map((item) {
+      final address = item['address'] as Map<String, dynamic>? ?? {};
+      final city =
+          address['city'] as String? ??
+          address['town'] as String? ??
+          address['village'] as String? ??
+          address['state'] as String? ??
+          (item['display_name'] as String).split(',').first.trim();
+      return <String, dynamic>{
+        'city': city,
+        'country': address['country'] as String? ?? '',
+        'lat': double.parse(item['lat'] as String),
+        'lon': double.parse(item['lon'] as String),
+      };
+    }).toList();
+  }
+
   void _showLocationDialog() {
     final cityController = TextEditingController();
     List<Map<String, dynamic>> suggestions = [];
     bool isSearching = false;
-    // Without this, every keystroke fired its own Nominatim request and
-    // rebuild — visibly stuttery while typing, and prone to out-of-order
-    // responses overwriting newer ones.
-    Timer? debounceTimer;
+
+    /// The text the current [suggestions] answer. Submitting the same text
+    /// again reuses them instead of sending Nominatim an identical request —
+    /// repeated identical queries are one of the things its usage policy
+    /// blocks clients for.
+    String? searchedQuery;
 
     showGeneralDialog(
       context: context,
@@ -911,293 +933,309 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
           (context, animation, secondaryAnimation) => _noInk(
             context,
             StatefulBuilder(
-              builder:
-                  (context, setDialogState) => AlertDialog(
-                    backgroundColor: AppColors.sheetBottom,
-                    // Material 3 applies a default tinted overlay on dialogs
-                    // unless explicitly disabled — without this, the same
-                    // background color can render slightly differently
-                    // depending on context, which is why the two dialogs
-                    // didn't actually match despite using the same hex.
-                    surfaceTintColor: Colors.transparent,
-                    shape: appDialogShape,
-                    title: const AppDialogTitle('تغيير الموقع'),
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
-                        ),
-                        child: SizedBox(
-                          width: double.maxFinite,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(height: 24),
-                                TextField(
-                                  controller: cityController,
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(color: AppColors.body),
-                                  decoration: InputDecoration(
-                                    hintText: 'أدخل اسم المدينة (بالإنجليزية)',
-                                    hintStyle: const TextStyle(
-                                      color: AppColors.secondary,
-                                      fontFamily: 'cairo',
-                                      fontSize: 16,
-                                    ),
-                                    suffixIcon:
-                                        isSearching
-                                            ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: Padding(
-                                                padding: EdgeInsets.all(12),
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 1,
-                                                      color:
-                                                          AppColors.secondary,
-                                                    ),
-                                              ),
-                                            )
-                                            : null,
-                                    enabledBorder: const UnderlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: AppColors.label,
-                                      ),
-                                    ),
-                                    focusedBorder: const UnderlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: AppColors.body,
-                                      ),
-                                    ),
-                                  ),
-                                  onChanged: (value) {
-                                    debounceTimer?.cancel();
-                                    if (value.length < 3) {
-                                      setDialogState(() => suggestions = []);
-                                      return;
-                                    }
-                                    debounceTimer = Timer(
-                                      const Duration(milliseconds: 400),
-                                      () async {
-                                        setDialogState(
-                                          () => isSearching = true,
-                                        );
-                                        try {
-                                          // Use Nominatim API for better city suggestions
-                                          final uri = Uri.parse(
-                                            'https://nominatim.openstreetmap.org/search?q=$value&format=json&limit=5&addressdetails=1&accept-language=ar',
-                                          );
-                                          final response = await http
-                                              .get(
-                                                uri,
-                                                headers: _nominatimHeaders,
-                                              )
-                                              .timeout(_geocodeTimeout);
-                                          if (!context.mounted) return;
-                                          if (response.statusCode == 200) {
-                                            final List<dynamic> data = json
-                                                .decode(response.body);
-                                            final List<Map<String, dynamic>>
-                                            results =
-                                                data.map((item) {
-                                                  final address =
-                                                      item['address']
-                                                          as Map<
-                                                            String,
-                                                            dynamic
-                                                          >? ??
-                                                      {};
-                                                  final city =
-                                                      address['city']
-                                                          as String? ??
-                                                      address['town']
-                                                          as String? ??
-                                                      address['village']
-                                                          as String? ??
-                                                      address['state']
-                                                          as String? ??
-                                                      (item['display_name']
-                                                              as String)
-                                                          .split(',')
-                                                          .first
-                                                          .trim();
-                                                  final country =
-                                                      address['country']
-                                                          as String? ??
-                                                      '';
-                                                  return {
-                                                    'city': city,
-                                                    'country': country,
-                                                    'lat': double.parse(
-                                                      item['lat'] as String,
-                                                    ),
-                                                    'lon': double.parse(
-                                                      item['lon'] as String,
-                                                    ),
-                                                  };
-                                                }).toList();
-                                            setDialogState(() {
-                                              suggestions = results;
-                                              isSearching = false;
-                                            });
-                                          } else {
-                                            setDialogState(() {
-                                              suggestions = [];
-                                              isSearching = false;
-                                            });
-                                          }
-                                        } catch (e) {
-                                          if (!context.mounted) return;
-                                          setDialogState(() {
-                                            suggestions = [];
-                                            isSearching = false;
-                                          });
-                                          // An empty list used to be the only
-                                          // signal here, so "we can't reach the
-                                          // search service" looked exactly like
-                                          // "no city by that name" — and the user
-                                          // retyped their own city over and over.
-                                          AppToast.error(
-                                            context,
-                                            'تعذّر البحث عن المدينة',
-                                            detail:
-                                                'تحقّق من اتصالك بالشبكة ثم أعد المحاولة',
-                                          );
-                                          logWarning('City search failed', e);
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-                                if (suggestions.isNotEmpty) ...[
-                                  const SizedBox(height: 18),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxHeight: 200,
-                                    ),
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      itemCount: suggestions.length,
-                                      itemBuilder: (context, index) {
-                                        final loc = suggestions[index];
-                                        final cityName = loc['city'] as String;
-                                        final countryName =
-                                            loc['country'] as String;
-                                        return _TapScale(
-                                          onTap: () async {
-                                            Navigator.pop(context);
-                                            final lat = loc['lat'] as double;
-                                            final lon = loc['lon'] as double;
-                                            // Save location and names
-                                            final prefs =
-                                                await SharedPreferences.getInstance();
-                                            await prefs.setDouble(
-                                              'last_latitude',
-                                              lat,
-                                            );
-                                            await prefs.setDouble(
-                                              'last_longitude',
-                                              lon,
-                                            );
-                                            await prefs.setString(
-                                              'country_name',
-                                              countryName,
-                                            );
-                                            await prefs.setString(
-                                              'city_name',
-                                              cityName,
-                                            );
+              builder: (context, setDialogState) {
+                /// Looks the typed city up when the user asks — the keyboard's
+                /// search key or the magnifier — and never while they type.
+                ///
+                /// This used to send a request at every 400ms pause in typing.
+                /// Nominatim's usage policy lists exactly that, client-side
+                /// autocomplete, among the uses that are "strictly forbidden and
+                /// will get you banned" — and a ban would take city names away
+                /// from every install of the app at once.
+                Future<void> search() async {
+                  final query = cityController.text.trim();
+                  if (query.length < 2 || isSearching) return;
+                  if (query == searchedQuery) return;
 
-                                            _updateLocation(
-                                              countryName,
-                                              cityName,
-                                            );
-                                            ref
-                                                .read(
-                                                  prayerTimesProvider.notifier,
-                                                )
-                                                .fetchPrayerTimes(
-                                                  lat: lat,
-                                                  lng: lon,
-                                                );
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 10,
+                  // Lowers the keyboard so the results aren't hidden under it.
+                  FocusScope.of(context).unfocus();
+                  setDialogState(() => isSearching = true);
+                  try {
+                    // Uri.https encodes the query. Interpolated into a string,
+                    // a city typed with "&" or "#" in it truncated the request.
+                    final uri =
+                        Uri.https('nominatim.openstreetmap.org', '/search', {
+                          'q': query,
+                          'format': 'json',
+                          'limit': '5',
+                          'addressdetails': '1',
+                          'accept-language': 'ar',
+                        });
+                    final response = await http
+                        .get(uri, headers: _nominatimHeaders)
+                        .timeout(_geocodeTimeout);
+                    if (response.statusCode != 200) {
+                      throw http.ClientException(
+                        'Nominatim returned ${response.statusCode}',
+                        uri,
+                      );
+                    }
+                    final results = _parseCitySearch(response.body);
+                    if (!context.mounted) return;
+                    setDialogState(() {
+                      suggestions = results;
+                      searchedQuery = query;
+                      isSearching = false;
+                    });
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    setDialogState(() {
+                      suggestions = [];
+                      searchedQuery = null;
+                      isSearching = false;
+                    });
+                    // An empty list used to be the only signal here, so "we
+                    // can't reach the search service" looked exactly like "no
+                    // city by that name" — and the user retyped their own city
+                    // over and over.
+                    AppToast.error(
+                      context,
+                      'تعذّر البحث عن المدينة',
+                      detail: 'تحقّق من اتصالك بالشبكة ثم أعد المحاولة',
+                    );
+                    logWarning('City search failed', e);
+                  }
+                }
+
+                final searchedNothing =
+                    searchedQuery != null &&
+                    suggestions.isEmpty &&
+                    !isSearching;
+
+                return AlertDialog(
+                  backgroundColor: AppColors.sheetBottom,
+                  // Material 3 applies a default tinted overlay on dialogs
+                  // unless explicitly disabled — without this, the same
+                  // background color can render slightly differently
+                  // depending on context, which is why the two dialogs
+                  // didn't actually match despite using the same hex.
+                  surfaceTintColor: Colors.transparent,
+                  shape: appDialogShape,
+                  title: const AppDialogTitle('تغيير الموقع'),
+                  content: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: SizedBox(
+                        width: double.maxFinite,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(height: 24),
+                              TextField(
+                                controller: cityController,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(color: AppColors.body),
+                                // The keyboard's action key says "search" and
+                                // runs it — the one way, with the magnifier
+                                // below, that a request is sent.
+                                textInputAction: TextInputAction.search,
+                                onSubmitted: (_) => search(),
+                                // Results answer the text they were searched
+                                // for; once that text is edited they don't.
+                                onChanged: (value) {
+                                  if (searchedQuery != null &&
+                                      value.trim() != searchedQuery) {
+                                    setDialogState(() {
+                                      suggestions = [];
+                                      searchedQuery = null;
+                                    });
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: 'أدخل اسم المدينة (بالإنجليزية)',
+                                  hintStyle: const TextStyle(
+                                    color: AppColors.secondary,
+                                    fontFamily: 'cairo',
+                                    fontSize: 16,
+                                  ),
+                                  suffixIcon:
+                                      isSearching
+                                          ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: Padding(
+                                              padding: EdgeInsets.all(12),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 1,
+                                                color: AppColors.secondary,
+                                              ),
                                             ),
-                                            child: Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/locationIcon.png',
-                                                  width: 20,
-                                                  height: 20,
-                                                  color: AppColors.secondary,
-                                                  colorBlendMode:
-                                                      BlendMode.srcIn,
-                                                ),
-                                                const SizedBox(width: 10),
-                                                Expanded(
-                                                  child: Text(
-                                                    '$cityName، $countryName',
-                                                    style: const TextStyle(
-                                                      color: AppColors.body,
-                                                      fontFamily: 'cairo',
-                                                      fontSize: 14,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
+                                          )
+                                          : IconButton(
+                                            onPressed: search,
+                                            tooltip: 'ابحث عن المدينة',
+                                            icon: const Icon(
+                                              Icons.search,
+                                              color: AppColors.secondary,
                                             ),
                                           ),
-                                        );
-                                      },
+                                  enabledBorder: const UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: AppColors.label,
                                     ),
                                   ),
-                                ],
-                                const SizedBox(height: 24),
-                                _dialogPrimaryButton(
-                                  label: 'استخدم GPS',
-                                  icon: Icons.my_location,
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    _loadLocation();
-                                  },
+                                  focusedBorder: const UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: AppColors.body,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (searchedNothing) ...[
+                                const SizedBox(height: 14),
+                                const Text(
+                                  'لم نعثر على مدينة بهذا الاسم. جرّب كتابتها '
+                                  'بالإنجليزية، أو اضغط «بحث».',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontFamily: 'cairo',
+                                    fontSize: 14,
+                                    height: 1.6,
+                                  ),
                                 ),
                               ],
-                            ),
+                              if (suggestions.isNotEmpty) ...[
+                                const SizedBox(height: 18),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 200,
+                                  ),
+                                  child: ListView.builder(
+                                    shrinkWrap: true,
+                                    itemCount: suggestions.length,
+                                    itemBuilder: (context, index) {
+                                      final loc = suggestions[index];
+                                      final cityName = loc['city'] as String;
+                                      final countryName =
+                                          loc['country'] as String;
+                                      return _TapScale(
+                                        onTap: () async {
+                                          Navigator.pop(context);
+                                          final lat = loc['lat'] as double;
+                                          final lon = loc['lon'] as double;
+                                          // Save location and names
+                                          final prefs =
+                                              await SharedPreferences.getInstance();
+                                          await prefs.setDouble(
+                                            'last_latitude',
+                                            lat,
+                                          );
+                                          await prefs.setDouble(
+                                            'last_longitude',
+                                            lon,
+                                          );
+                                          await prefs.setString(
+                                            'country_name',
+                                            countryName,
+                                          );
+                                          await prefs.setString(
+                                            'city_name',
+                                            cityName,
+                                          );
+
+                                          _updateLocation(
+                                            countryName,
+                                            cityName,
+                                          );
+                                          ref
+                                              .read(
+                                                prayerTimesProvider.notifier,
+                                              )
+                                              .fetchPrayerTimes(
+                                                lat: lat,
+                                                lng: lon,
+                                              );
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 10,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/locationIcon.png',
+                                                width: 20,
+                                                height: 20,
+                                                color: AppColors.secondary,
+                                                colorBlendMode: BlendMode.srcIn,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  '$cityName، $countryName',
+                                                  style: const TextStyle(
+                                                    color: AppColors.body,
+                                                    fontFamily: 'cairo',
+                                                    fontSize: 14,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                // ODbL attribution, shown where the data is.
+                                const SizedBox(height: 6),
+                                const Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    '© مساهمو OpenStreetMap',
+                                    style: TextStyle(
+                                      color: AppColors.label,
+                                      fontFamily: 'cairo',
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 24),
+                              _dialogPrimaryButton(
+                                label: 'استخدم GPS',
+                                icon: Icons.my_location,
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _loadLocation();
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    actions: [
-                      _dialogTextAction(
-                        label: 'إلغاء',
-                        onTap: () => Navigator.pop(context),
-                      ),
-                      _dialogTextAction(
-                        label: 'بحث',
-                        color: AppColors.body,
-                        weight: FontWeight.w600,
-                        onTap: () async {
-                          final city = cityController.text.trim();
-                          if (city.isNotEmpty) {
-                            Navigator.pop(context);
-                            await _searchAndSetLocation(city);
-                          }
-                        },
-                      ),
-                    ],
                   ),
+                  actions: [
+                    _dialogTextAction(
+                      label: 'إلغاء',
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    _dialogTextAction(
+                      label: 'بحث',
+                      color: AppColors.body,
+                      weight: FontWeight.w600,
+                      onTap: () async {
+                        final city = cityController.text.trim();
+                        if (city.isNotEmpty) {
+                          Navigator.pop(context);
+                          await _searchAndSetLocation(city);
+                        }
+                      },
+                    ),
+                  ],
+                );
+              },
             ),
           ),
     ).then((_) {
-      debounceTimer?.cancel();
       // A TextEditingController holds a listener list and a change
       // notification chain; one leaked per visit to this dialog.
       cityController.dispose();
@@ -1362,7 +1400,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
                     // didn't actually match despite using the same hex.
                     surfaceTintColor: Colors.transparent,
                     shape: appDialogShape,
-                    title: AppDialogTitle('اشعار $prayerName'),
+                    title: AppDialogTitle('إشعار $prayerName'),
                     content: Directionality(
                       textDirection: TextDirection.rtl,
                       // Bounded + scrollable: the list below grew from 3 rows to

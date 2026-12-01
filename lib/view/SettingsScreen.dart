@@ -440,10 +440,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Text(
                     'مواقيت الصلاة والتاريخ الهجري: تُحسب داخل الجهاز '
                     '(مكتبة Adhan)\n'
-                    'أسماء المدن: OpenStreetMap Nominatim\n\n'
+                    'أسماء المدن: OpenStreetMap Nominatim، وخدمة العناوين في '
+                    'نظام أندرويد (Google) عند تعذّرها\n\n'
                     'لا تغادر إحداثياتك الجهاز لحساب المواقيت. تُرسَل إلى '
-                    'OpenStreetMap عند البحث عن اسم مدينتك فقط. لا يجمع '
-                    'التطبيق أي بيانات أخرى ولا يحتفظ بها على أي خادم.',
+                    'هاتين الخدمتين لمعرفة اسم مدينتك فقط، ومعها اسم المدينة '
+                    'الذي تبحث عنه. لا يجمع التطبيق أي بيانات أخرى ولا يحتفظ '
+                    'بها على أي خادم.',
                     style: TextStyle(
                       color: AppColors.secondary,
                       fontFamily: 'cairo',

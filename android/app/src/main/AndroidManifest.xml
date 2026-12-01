@@ -188,6 +188,13 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- "Rate the app" asks canLaunchUrl("market://…") first, to open the
+             Play app straight on the listing. Without this the answer was
+             always "no" on Android 11+, so it always took the web fallback. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="text/plain" />
