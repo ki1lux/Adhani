@@ -182,14 +182,12 @@ Adhani/
 
 ## Screenshots
 
-| Home | Prayer Times | Qibla Compass | Settings |
-|:---:|:---:|:---:|
-| <img width="1170" height="2532" alt="Simulator Screenshot - iPhone 16e - 2026-08-16 at 18 37 28" src="https://github.com/user-attachments/assets/21bac3e7-0608-4ad5-a0bc-29e99fb183d8" />
- | 
-<img width="1170" height="2532" alt="Simulator Screenshot - iPhone 16e - 2026-08-16 at 18 37 33" src="https://github.com/user-attachments/assets/508fce37-3aa6-472e-82e3-19683bf05c2c" />
- | <img width="1170" height="2532" alt="Simulator Screenshot - iPhone 16e - 2026-08-16 at 18 37 45" src="https://github.com/user-attachments/assets/7da9ba53-9a0f-45ea-a367-7d5a192023a5" />
+| Home | Prayer times | Qibla | Adhan recording |
+|:---:|:---:|:---:|:---:|
+| <img src="fastlane/metadata/android/ar/images/phoneScreenshots/1_ar.png" width="200" alt="Home: the next prayer's countdown and the day's five times"> | <img src="fastlane/metadata/android/ar/images/phoneScreenshots/2_ar.png" width="200" alt="The day's prayer times"> | <img src="fastlane/metadata/android/ar/images/phoneScreenshots/3_ar.png" width="200" alt="Qibla compass telling you which way to turn"> | <img src="fastlane/metadata/android/ar/images/phoneScreenshots/4_ar.png" width="200" alt="Choosing the Adhan recording for a prayer"> |
 
- | <img width="1170" height="2532" alt="Simulator Screenshot - iPhone 16e - 2026-08-16 at 18 38 18" src="https://github.com/user-attachments/assets/504fe62a-8975-4437-88e1-335cef210052" /> |
+These are the Play Store screenshots. `test/visual/store_assets.dart`
+regenerates them from the real screens — see `PLAY_STORE_CHECKLIST.md` §6.
 
 ## Getting Started
 
