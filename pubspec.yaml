@@ -1,5 +1,5 @@
 name: myadhan
-description: "أذاني — مواقيت الصلاة والأذان واتجاه القبلة، تعمل دون اتصال."
+description: "أذاني — مواقيت الصلاة والأذان واتجاه القبلة، تُحسب على الجهاز وتعمل دون اتصال."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -40,15 +40,30 @@ dependencies:
   flutter_svg: ^2.1.0
   geocoding: ^4.0.0
   flutter_qiblah: ^3.1.0+1
+  # Already pulled in transitively by flutter_qiblah, declared explicitly
+  # because QiblaScreen subscribes to it directly. flutter_qiblah reads
+  # CompassEvent but keeps only the heading — it discards `accuracy`, which is
+  # the one signal that says whether the magnetometer is calibrated at all.
+  flutter_compass_v2: ^1.0.3
   permission_handler: ^11.0.1
   url_launcher: ^6.2.5
   shared_preferences: ^2.5.3
   flutter_local_notifications: ^19.4.1
   timezone: ^0.10.0
   flutter_riverpod: ^2.4.0
+  # City search / reverse geocoding only. No prayer-time request is made
+  # by this app; those are computed on-device by adhan_dart below.
   http: ^1.1.0
   audioplayers: ^6.1.0
-  connectivity_plus: ^6.1.0
+  # Prayer times are computed on-device — there is no prayer-time API call in
+  # this app. adhan_dart is the Dart port of the Batoul Apps Adhan library;
+  # its Kotlin sibling (com.batoulapps.adhan:adhan2) does the same job
+  # natively, and the two were measured agreeing to the minute on 99.944% of
+  # 12,432 samples. See docs/offline-calculation-validation.md.
+  adhan_dart: ^2.0.1
+  # Umm al-Qura Hijri conversion. Reproduced the Aladhan dates the app used to
+  # display on 365 of 365 days, so nobody's calendar shifted.
+  hijri: ^3.0.1
   
 
 dev_dependencies:

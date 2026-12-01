@@ -5,8 +5,8 @@ import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AnalogClockView.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:myadhan/view/NextPrayerCard.dart';
-import 'package:myadhan/view/OfflineBanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +18,6 @@ class AdhanScreen extends ConsumerStatefulWidget {
 }
 
 class _AdhanScreenState extends ConsumerState<AdhanScreen> {
-  static const _contentColor = AppColors.heading;
   static const _mutedColor = AppColors.secondary;
 
   String _cachedHijri = '';
@@ -164,16 +163,24 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                             children: [
                               SizedBox(height: topSpacing),
                               _buildTimeDateRow(context),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 28),
+                              // The rule names what it introduces, rather
+                              // than the card repeating its own title inside
+                              // itself. Stretched with tatweel — letter
+                              // spacing would break the Arabic joins — and
+                              // read out plainly.
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20),
+                                child: HairlineHeading(
+                                  'الصـــلاة القادمـــة',
+                                  semanticsLabel: 'الصلاة القادمة',
+                                ),
+                              ),
+                              const SizedBox(height: 16),
                               const Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 20),
                                 child: NextPrayerCard(),
                               ),
-                              const SizedBox(height: 16),
-                              _buildLocationRow(),
-                              // The countdown above is driven by cached times
-                              // when we're offline; this is what says so.
-                              const OfflineBanner(),
                               // Clears the floating bottom nav bar
                               // (MainScreen's Scaffold uses extendBody: true).
                               const SizedBox(height: 100),
@@ -210,61 +217,52 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
           },
         );
 
+    final location = [_city, _country].where((s) => s.isNotEmpty).join('، ');
+
     return Column(
       children: [
         ValueListenableBuilder<DateTime>(
           valueListenable: _now,
           builder:
-              (context, now, _) => Text(
+              (context, now, _) => SilverText(
                 _timeFormat.format(now),
                 textDirection: TextDirection.ltr,
                 style: const TextStyle(
                   fontFamily: 'cairo',
-                  color: _contentColor,
-                  fontSize: 32,
+                  fontSize: 40,
+                  height: 1.2,
                   fontWeight: FontWeight.bold,
                 ),
               ),
         ),
-        if (hijri.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            hijri,
-            style: const TextStyle(
-              fontFamily: 'cairo',
-              color: _mutedColor,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+        // The date and the place are facts *about* this screen, not its
+        // content — so they sit in tags under the time instead of as two
+        // loose lines of text, one above the card and one stranded below it.
+        if (hijri.isNotEmpty || location.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (hijri.isNotEmpty) TagChip(hijri),
+                if (location.isNotEmpty)
+                  TagChip(
+                    location,
+                    icon: Image.asset(
+                      'assets/locationIcon.png',
+                      width: 13,
+                      height: 13,
+                      color: _mutedColor,
+                      colorBlendMode: BlendMode.srcIn,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
-      ],
-    );
-  }
-
-  Widget _buildLocationRow() {
-    if (_city.isEmpty && _country.isEmpty) return const SizedBox.shrink();
-    final label = [_city, _country].where((s) => s.isNotEmpty).join('، ');
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/locationIcon.png',
-          width: 14,
-          height: 14,
-          color: _mutedColor,
-          colorBlendMode: BlendMode.srcIn,
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontFamily: 'cairo',
-            color: _mutedColor,
-            fontSize: 13,
-          ),
-        ),
       ],
     );
   }

@@ -15,11 +15,11 @@ import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AppErrorView.dart';
+import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:myadhan/view/AppShimmer.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/AccentCard.dart';
 import 'package:myadhan/view/CountDown.dart';
-import 'package:myadhan/view/OfflineBanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The same asymmetric shape on every prayer row (not just the next one) —
@@ -122,14 +122,6 @@ Widget _noInk(BuildContext context, Widget child) {
     child: child,
   );
 }
-
-/// Dialog shape/background shared by both dialogs on this screen — was
-/// previously only the background color; different primary-action styling
-/// (a bright white pill on one, plain text on the other) made the two
-/// dialogs feel like they belonged to different apps.
-const _dialogShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(24)),
-);
 
 /// Lowest-emphasis dialog action (e.g. "إلغاء").
 Widget _dialogTextAction({
@@ -514,7 +506,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
   /// A skeleton of the real list rather than a centred spinner.
   ///
   /// This wait isn't instant — the provider starts in `loading` and has to
-  /// resolve GPS, reverse-geocode it and hit the Aladhan API before any row
+  /// resolve GPS and reverse-geocode it before any row
   /// exists — so showing the shape of what's coming beats a spinner that
   /// says nothing about it. Metrics deliberately mirror `_buildSuccessState`
   /// (same top spacing, same 16/20 gaps, same row height, same `_rowRadius`,
@@ -533,96 +525,125 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
         // appeared behind the loaded list.
         body: AppBackground(
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final topSpacing = (constraints.maxHeight * 0.04).clamp(
-                  16.0,
-                  36.0,
-                );
-                return AppShimmer(
-                  child: Column(
-                    children: [
-                      SizedBox(height: topSpacing),
-                      // Mirrors _buildLocationHeader's own structure — same
-                      // 20 outer / 4x8 inner padding, same RTL direction, so
-                      // the pin lands on the right and the city/country
-                      // column starts exactly where the real text does.
-                      // (It used to be a centred Row, which is why the
-                      // placeholders jumped sideways on load.)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 8,
-                            ),
-                            child: Row(
-                              children: [
-                                // The 32px location pin.
-                                const ShimmerBox(
-                                  width: 32,
-                                  height: 32,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(10),
-                                  ),
+            // Arabic-first, set once for the screen — as SettingsScreen does —
+            // rather than per widget. On an English-language device the app
+            // resolves to an LTR locale, and without this the date tags and
+            // the skeleton's placeholders would start from the wrong edge.
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final topSpacing = (constraints.maxHeight * 0.04).clamp(
+                    16.0,
+                    36.0,
+                  );
+                  return AppShimmer(
+                    // Scrollable in name only. The real list scrolls, so on a
+                    // short phone its last row simply runs under the nav bar;
+                    // a bare Column of the same height overflows instead, and
+                    // paints a striped warning across a loading state. Locked,
+                    // because there is nothing here to scroll to.
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Column(
+                        children: [
+                          SizedBox(height: topSpacing),
+                          // Mirrors _buildLocationHeader's own structure — same
+                          // 20 outer / 4x8 inner padding, same RTL direction, so
+                          // the pin lands on the right and the city/country
+                          // column starts exactly where the real text does.
+                          // (It used to be a centred Row, which is why the
+                          // placeholders jumped sideways on load.)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 8,
                                 ),
-                                const SizedBox(width: 10),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: const [
-                                    Row(
+                                child: Row(
+                                  children: [
+                                    // The 32px location pin.
+                                    const ShimmerBox(
+                                      width: 32,
+                                      height: 32,
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(10),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        // City — 28sp bold.
-                                        ShimmerBox(width: 140, height: 26),
-                                        SizedBox(width: 8),
-                                        // The 17px edit affordance.
-                                        ShimmerBox(
-                                          width: 17,
-                                          height: 17,
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(5),
-                                          ),
+                                      children: const [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            // City — 28sp bold.
+                                            ShimmerBox(width: 140, height: 26),
+                                            SizedBox(width: 8),
+                                            // The 17px edit affordance.
+                                            ShimmerBox(
+                                              width: 17,
+                                              height: 17,
+                                              borderRadius: BorderRadius.all(
+                                                Radius.circular(5),
+                                              ),
+                                            ),
+                                          ],
                                         ),
+                                        SizedBox(height: 6),
+                                        // Country — 16sp.
+                                        ShimmerBox(width: 96, height: 15),
                                       ],
                                     ),
-                                    SizedBox(height: 6),
-                                    // Country — 16sp.
-                                    ShimmerBox(width: 96, height: 15),
                                   ],
                                 ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          // The two date tags — same 24 inset, same start edge,
+                          // same 30px height as a real TagChip.
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24),
+                            child: Row(
+                              children: [
+                                ShimmerBox(width: 124, height: 30),
+                                SizedBox(width: 8),
+                                ShimmerBox(width: 132, height: 30),
                               ],
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildDivider(),
-                      const SizedBox(height: 20),
-                      ...List.generate(
-                        5,
-                        // 80, not 72: the row's 48px mute-icon touch target
-                        // plus its 16px vertical padding top and bottom is
-                        // what actually sets the height.
-                        (_) => const Padding(
-                          padding: EdgeInsets.only(
-                            bottom: 16,
-                            right: 12,
-                            left: 12,
+                          const SizedBox(height: 20),
+                          _buildListHeading(),
+                          const SizedBox(height: 16),
+                          ...List.generate(
+                            5,
+                            // 80, not 72: the row's 48px mute-icon touch target
+                            // plus its 16px vertical padding top and bottom is
+                            // what actually sets the height.
+                            (_) => const Padding(
+                              padding: EdgeInsets.only(
+                                bottom: 16,
+                                right: 12,
+                                left: 12,
+                              ),
+                              child: ShimmerBox(
+                                height: 80,
+                                borderRadius: _rowRadius,
+                              ),
+                            ),
                           ),
-                          child: ShimmerBox(
-                            height: 80,
-                            borderRadius: _rowRadius,
-                          ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              },
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -656,40 +677,47 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
         // the shared navy glow gradient and diagonal pattern overlay.
         body: AppBackground(
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Same reasoning as the Home screen: give some of the
-                // leftover space to the top instead of dumping all of it
-                // below the last row — capped so it doesn't overcorrect
-                // into an odd gap on very tall screens/tablets.
-                final topSpacing = (constraints.maxHeight * 0.04).clamp(
-                  16.0,
-                  36.0,
-                );
-                return SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      SizedBox(height: topSpacing),
-                      _buildLocationHeader(),
-                      // Says these times came from the cache, without
-                      // hiding them. Collapses to nothing when we're synced.
-                      const OfflineBanner(),
-                      const SizedBox(height: 16),
-                      _buildDivider(),
-                      const SizedBox(height: 20),
-                      ...prayers.asMap().entries.map(
-                        (e) => _buildPrayerCard(
-                          e.value.name,
-                          e.value.time,
-                          e.key == nextIndex,
-                          e.key < nextIndex,
+            // Arabic-first, set once for the screen — as SettingsScreen does —
+            // rather than per widget. On an English-language device the app
+            // resolves to an LTR locale, and without this the date tags and
+            // the skeleton's placeholders would start from the wrong edge.
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Same reasoning as the Home screen: give some of the
+                  // leftover space to the top instead of dumping all of it
+                  // below the last row — capped so it doesn't overcorrect
+                  // into an odd gap on very tall screens/tablets.
+                  final topSpacing = (constraints.maxHeight * 0.04).clamp(
+                    16.0,
+                    36.0,
+                  );
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        SizedBox(height: topSpacing),
+                        _buildLocationHeader(),
+                        const SizedBox(height: 8),
+                        _buildDateChips(data),
+                        const SizedBox(height: 20),
+                        _buildListHeading(),
+                        const SizedBox(height: 16),
+                        ...prayers.asMap().entries.map(
+                          (e) => _buildPrayerCard(
+                            e.key + 1,
+                            e.value.name,
+                            e.value.time,
+                            e.key == nextIndex,
+                            e.key < nextIndex,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
-                );
-              },
+                        const SizedBox(height: 12),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -811,32 +839,88 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
     );
   }
 
-  // A soft, edge-faded hairline rather than a hard full-width rule — reads
-  // as a quiet section break instead of a heavy structural divider.
-  Widget _buildDivider() {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.transparent,
-            AppColors.cardBorder,
-            Colors.transparent,
+  /// The rule between the header and the list, naming what follows it.
+  ///
+  /// "مواقيت الصلاة", not "مواقيت اليوم": after Isha + 35m the provider swaps
+  /// in tomorrow's schedule, and a heading that said "today" would then be
+  /// wrong for the rest of the night. Stretched with tatweel rather than
+  /// letter spacing, which breaks the Arabic joins.
+  Widget _buildListHeading() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      child: HairlineHeading(
+        'مواقيـــت الصـــلاة',
+        semanticsLabel: 'مواقيت الصلاة',
+      ),
+    );
+  }
+
+  /// Built once — see adhan_screen's `_timeFormat` for what constructing a
+  /// `DateFormat` per rebuild costs.
+  ///
+  /// Names only, never the day number. `DateFormat('d', 'ar')` prints
+  /// Arabic-Indic digits (١٦) whenever the app is running under its Arabic
+  /// locale — which is every device not set to English — while every other
+  /// number in the app is in Western digits. So the formatters supply the
+  /// weekday and the month, and the day is interpolated as a plain int.
+  static final _weekdayName = intl.DateFormat('EEEE', 'ar');
+  static final _monthName = intl.DateFormat('MMMM', 'ar');
+
+  static String _gregorianLabel(DateTime date) =>
+      '${_weekdayName.format(date)} ${date.day} ${_monthName.format(date)}';
+
+  /// Which day these times are for, in both calendars.
+  ///
+  /// The Gregorian date is read off the schedule itself rather than off the
+  /// clock, for the same reason as the heading above: late at night the list
+  /// is tomorrow's, and the tag should say so instead of contradicting it.
+  Widget _buildDateChips(PrayerTimeModel data) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TagChip(_gregorianLabel(data.fajer)),
+            if (data.dateOnHijri.isNotEmpty) TagChip(data.dateOnHijri),
           ],
         ),
       ),
     );
   }
 
+  /// Turns a Nominatim `/search` response into the dialog's suggestion rows.
+  static List<Map<String, dynamic>> _parseCitySearch(String body) {
+    final List<dynamic> data = json.decode(body);
+    return data.map((item) {
+      final address = item['address'] as Map<String, dynamic>? ?? {};
+      final city =
+          address['city'] as String? ??
+          address['town'] as String? ??
+          address['village'] as String? ??
+          address['state'] as String? ??
+          (item['display_name'] as String).split(',').first.trim();
+      return <String, dynamic>{
+        'city': city,
+        'country': address['country'] as String? ?? '',
+        'lat': double.parse(item['lat'] as String),
+        'lon': double.parse(item['lon'] as String),
+      };
+    }).toList();
+  }
+
   void _showLocationDialog() {
     final cityController = TextEditingController();
     List<Map<String, dynamic>> suggestions = [];
     bool isSearching = false;
-    // Without this, every keystroke fired its own Nominatim request and
-    // rebuild — visibly stuttery while typing, and prone to out-of-order
-    // responses overwriting newer ones.
-    Timer? debounceTimer;
+
+    /// The text the current [suggestions] answer. Submitting the same text
+    /// again reuses them instead of sending Nominatim an identical request —
+    /// repeated identical queries are one of the things its usage policy
+    /// blocks clients for.
+    String? searchedQuery;
 
     showGeneralDialog(
       context: context,
@@ -849,302 +933,309 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
           (context, animation, secondaryAnimation) => _noInk(
             context,
             StatefulBuilder(
-              builder:
-                  (context, setDialogState) => AlertDialog(
-                    backgroundColor: AppColors.sheetBottom,
-                    // Material 3 applies a default tinted overlay on dialogs
-                    // unless explicitly disabled — without this, the same
-                    // background color can render slightly differently
-                    // depending on context, which is why the two dialogs
-                    // didn't actually match despite using the same hex.
-                    surfaceTintColor: Colors.transparent,
-                    shape: _dialogShape,
-                    title: const Text(
-                      'تغيير الموقع',
-                      style: TextStyle(
-                        color: AppColors.body,
-                        fontFamily: 'cairo',
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
-                        ),
-                        child: SizedBox(
-                          width: double.maxFinite,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(height: 24),
-                                TextField(
-                                  controller: cityController,
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(color: AppColors.body),
-                                  decoration: InputDecoration(
-                                    hintText: 'أدخل اسم المدينة (بالإنجليزية)',
-                                    hintStyle: const TextStyle(
-                                      color: AppColors.secondary,
-                                      fontFamily: 'cairo',
-                                      fontSize: 16,
-                                    ),
-                                    suffixIcon:
-                                        isSearching
-                                            ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: Padding(
-                                                padding: EdgeInsets.all(12),
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 1,
-                                                      color:
-                                                          AppColors.secondary,
-                                                    ),
-                                              ),
-                                            )
-                                            : null,
-                                    enabledBorder: const UnderlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: AppColors.label,
-                                      ),
-                                    ),
-                                    focusedBorder: const UnderlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: AppColors.body,
-                                      ),
-                                    ),
-                                  ),
-                                  onChanged: (value) {
-                                    debounceTimer?.cancel();
-                                    if (value.length < 3) {
-                                      setDialogState(() => suggestions = []);
-                                      return;
-                                    }
-                                    debounceTimer = Timer(
-                                      const Duration(milliseconds: 400),
-                                      () async {
-                                        setDialogState(
-                                          () => isSearching = true,
-                                        );
-                                        try {
-                                          // Use Nominatim API for better city suggestions
-                                          final uri = Uri.parse(
-                                            'https://nominatim.openstreetmap.org/search?q=$value&format=json&limit=5&addressdetails=1&accept-language=ar',
-                                          );
-                                          final response = await http
-                                              .get(
-                                                uri,
-                                                headers: _nominatimHeaders,
-                                              )
-                                              .timeout(_geocodeTimeout);
-                                          if (!context.mounted) return;
-                                          if (response.statusCode == 200) {
-                                            final List<dynamic> data = json
-                                                .decode(response.body);
-                                            final List<Map<String, dynamic>>
-                                            results =
-                                                data.map((item) {
-                                                  final address =
-                                                      item['address']
-                                                          as Map<
-                                                            String,
-                                                            dynamic
-                                                          >? ??
-                                                      {};
-                                                  final city =
-                                                      address['city']
-                                                          as String? ??
-                                                      address['town']
-                                                          as String? ??
-                                                      address['village']
-                                                          as String? ??
-                                                      address['state']
-                                                          as String? ??
-                                                      (item['display_name']
-                                                              as String)
-                                                          .split(',')
-                                                          .first
-                                                          .trim();
-                                                  final country =
-                                                      address['country']
-                                                          as String? ??
-                                                      '';
-                                                  return {
-                                                    'city': city,
-                                                    'country': country,
-                                                    'lat': double.parse(
-                                                      item['lat'] as String,
-                                                    ),
-                                                    'lon': double.parse(
-                                                      item['lon'] as String,
-                                                    ),
-                                                  };
-                                                }).toList();
-                                            setDialogState(() {
-                                              suggestions = results;
-                                              isSearching = false;
-                                            });
-                                          } else {
-                                            setDialogState(() {
-                                              suggestions = [];
-                                              isSearching = false;
-                                            });
-                                          }
-                                        } catch (e) {
-                                          if (!context.mounted) return;
-                                          setDialogState(() {
-                                            suggestions = [];
-                                            isSearching = false;
-                                          });
-                                          // An empty list used to be the only
-                                          // signal here, so "we can't reach the
-                                          // search service" looked exactly like
-                                          // "no city by that name" — and the user
-                                          // retyped their own city over and over.
-                                          AppToast.error(
-                                            context,
-                                            'تعذّر البحث عن المدينة',
-                                            detail:
-                                                'تحقّق من اتصالك بالشبكة ثم أعد المحاولة',
-                                          );
-                                          logWarning('City search failed', e);
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-                                if (suggestions.isNotEmpty) ...[
-                                  const SizedBox(height: 18),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxHeight: 200,
-                                    ),
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      itemCount: suggestions.length,
-                                      itemBuilder: (context, index) {
-                                        final loc = suggestions[index];
-                                        final cityName = loc['city'] as String;
-                                        final countryName =
-                                            loc['country'] as String;
-                                        return _TapScale(
-                                          onTap: () async {
-                                            Navigator.pop(context);
-                                            final lat = loc['lat'] as double;
-                                            final lon = loc['lon'] as double;
-                                            // Save location and names
-                                            final prefs =
-                                                await SharedPreferences.getInstance();
-                                            await prefs.setDouble(
-                                              'last_latitude',
-                                              lat,
-                                            );
-                                            await prefs.setDouble(
-                                              'last_longitude',
-                                              lon,
-                                            );
-                                            await prefs.setString(
-                                              'country_name',
-                                              countryName,
-                                            );
-                                            await prefs.setString(
-                                              'city_name',
-                                              cityName,
-                                            );
+              builder: (context, setDialogState) {
+                /// Looks the typed city up when the user asks — the keyboard's
+                /// search key or the magnifier — and never while they type.
+                ///
+                /// This used to send a request at every 400ms pause in typing.
+                /// Nominatim's usage policy lists exactly that, client-side
+                /// autocomplete, among the uses that are "strictly forbidden and
+                /// will get you banned" — and a ban would take city names away
+                /// from every install of the app at once.
+                Future<void> search() async {
+                  final query = cityController.text.trim();
+                  if (query.length < 2 || isSearching) return;
+                  if (query == searchedQuery) return;
 
-                                            _updateLocation(
-                                              countryName,
-                                              cityName,
-                                            );
-                                            ref
-                                                .read(
-                                                  prayerTimesProvider.notifier,
-                                                )
-                                                .fetchPrayerTimes(
-                                                  lat: lat,
-                                                  lng: lon,
-                                                );
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 10,
+                  // Lowers the keyboard so the results aren't hidden under it.
+                  FocusScope.of(context).unfocus();
+                  setDialogState(() => isSearching = true);
+                  try {
+                    // Uri.https encodes the query. Interpolated into a string,
+                    // a city typed with "&" or "#" in it truncated the request.
+                    final uri =
+                        Uri.https('nominatim.openstreetmap.org', '/search', {
+                          'q': query,
+                          'format': 'json',
+                          'limit': '5',
+                          'addressdetails': '1',
+                          'accept-language': 'ar',
+                        });
+                    final response = await http
+                        .get(uri, headers: _nominatimHeaders)
+                        .timeout(_geocodeTimeout);
+                    if (response.statusCode != 200) {
+                      throw http.ClientException(
+                        'Nominatim returned ${response.statusCode}',
+                        uri,
+                      );
+                    }
+                    final results = _parseCitySearch(response.body);
+                    if (!context.mounted) return;
+                    setDialogState(() {
+                      suggestions = results;
+                      searchedQuery = query;
+                      isSearching = false;
+                    });
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    setDialogState(() {
+                      suggestions = [];
+                      searchedQuery = null;
+                      isSearching = false;
+                    });
+                    // An empty list used to be the only signal here, so "we
+                    // can't reach the search service" looked exactly like "no
+                    // city by that name" — and the user retyped their own city
+                    // over and over.
+                    AppToast.error(
+                      context,
+                      'تعذّر البحث عن المدينة',
+                      detail: 'تحقّق من اتصالك بالشبكة ثم أعد المحاولة',
+                    );
+                    logWarning('City search failed', e);
+                  }
+                }
+
+                final searchedNothing =
+                    searchedQuery != null &&
+                    suggestions.isEmpty &&
+                    !isSearching;
+
+                return AlertDialog(
+                  backgroundColor: AppColors.sheetBottom,
+                  // Material 3 applies a default tinted overlay on dialogs
+                  // unless explicitly disabled — without this, the same
+                  // background color can render slightly differently
+                  // depending on context, which is why the two dialogs
+                  // didn't actually match despite using the same hex.
+                  surfaceTintColor: Colors.transparent,
+                  shape: appDialogShape,
+                  title: const AppDialogTitle('تغيير الموقع'),
+                  content: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: SizedBox(
+                        width: double.maxFinite,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(height: 24),
+                              TextField(
+                                controller: cityController,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(color: AppColors.body),
+                                // The keyboard's action key says "search" and
+                                // runs it — the one way, with the magnifier
+                                // below, that a request is sent.
+                                textInputAction: TextInputAction.search,
+                                onSubmitted: (_) => search(),
+                                // Results answer the text they were searched
+                                // for; once that text is edited they don't.
+                                onChanged: (value) {
+                                  if (searchedQuery != null &&
+                                      value.trim() != searchedQuery) {
+                                    setDialogState(() {
+                                      suggestions = [];
+                                      searchedQuery = null;
+                                    });
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: 'أدخل اسم المدينة (بالإنجليزية)',
+                                  hintStyle: const TextStyle(
+                                    color: AppColors.secondary,
+                                    fontFamily: 'cairo',
+                                    fontSize: 16,
+                                  ),
+                                  suffixIcon:
+                                      isSearching
+                                          ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: Padding(
+                                              padding: EdgeInsets.all(12),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 1,
+                                                color: AppColors.secondary,
+                                              ),
                                             ),
-                                            child: Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/locationIcon.png',
-                                                  width: 20,
-                                                  height: 20,
-                                                  color: AppColors.secondary,
-                                                  colorBlendMode:
-                                                      BlendMode.srcIn,
-                                                ),
-                                                const SizedBox(width: 10),
-                                                Expanded(
-                                                  child: Text(
-                                                    '$cityName، $countryName',
-                                                    style: const TextStyle(
-                                                      color: AppColors.body,
-                                                      fontFamily: 'cairo',
-                                                      fontSize: 14,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
+                                          )
+                                          : IconButton(
+                                            onPressed: search,
+                                            tooltip: 'ابحث عن المدينة',
+                                            icon: const Icon(
+                                              Icons.search,
+                                              color: AppColors.secondary,
                                             ),
                                           ),
-                                        );
-                                      },
+                                  enabledBorder: const UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: AppColors.label,
                                     ),
                                   ),
-                                ],
-                                const SizedBox(height: 24),
-                                _dialogPrimaryButton(
-                                  label: 'استخدم GPS',
-                                  icon: Icons.my_location,
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    _loadLocation();
-                                  },
+                                  focusedBorder: const UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: AppColors.body,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (searchedNothing) ...[
+                                const SizedBox(height: 14),
+                                const Text(
+                                  'لم نعثر على مدينة بهذا الاسم. جرّب كتابتها '
+                                  'بالإنجليزية، أو اضغط «بحث».',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontFamily: 'cairo',
+                                    fontSize: 14,
+                                    height: 1.6,
+                                  ),
                                 ),
                               ],
-                            ),
+                              if (suggestions.isNotEmpty) ...[
+                                const SizedBox(height: 18),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 200,
+                                  ),
+                                  child: ListView.builder(
+                                    shrinkWrap: true,
+                                    itemCount: suggestions.length,
+                                    itemBuilder: (context, index) {
+                                      final loc = suggestions[index];
+                                      final cityName = loc['city'] as String;
+                                      final countryName =
+                                          loc['country'] as String;
+                                      return _TapScale(
+                                        onTap: () async {
+                                          Navigator.pop(context);
+                                          final lat = loc['lat'] as double;
+                                          final lon = loc['lon'] as double;
+                                          // Save location and names
+                                          final prefs =
+                                              await SharedPreferences.getInstance();
+                                          await prefs.setDouble(
+                                            'last_latitude',
+                                            lat,
+                                          );
+                                          await prefs.setDouble(
+                                            'last_longitude',
+                                            lon,
+                                          );
+                                          await prefs.setString(
+                                            'country_name',
+                                            countryName,
+                                          );
+                                          await prefs.setString(
+                                            'city_name',
+                                            cityName,
+                                          );
+
+                                          _updateLocation(
+                                            countryName,
+                                            cityName,
+                                          );
+                                          ref
+                                              .read(
+                                                prayerTimesProvider.notifier,
+                                              )
+                                              .fetchPrayerTimes(
+                                                lat: lat,
+                                                lng: lon,
+                                              );
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 10,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/locationIcon.png',
+                                                width: 20,
+                                                height: 20,
+                                                color: AppColors.secondary,
+                                                colorBlendMode: BlendMode.srcIn,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  '$cityName، $countryName',
+                                                  style: const TextStyle(
+                                                    color: AppColors.body,
+                                                    fontFamily: 'cairo',
+                                                    fontSize: 14,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                // ODbL attribution, shown where the data is.
+                                const SizedBox(height: 6),
+                                const Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    '© مساهمو OpenStreetMap',
+                                    style: TextStyle(
+                                      color: AppColors.label,
+                                      fontFamily: 'cairo',
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 24),
+                              _dialogPrimaryButton(
+                                label: 'استخدم GPS',
+                                icon: Icons.my_location,
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _loadLocation();
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    actions: [
-                      _dialogTextAction(
-                        label: 'إلغاء',
-                        onTap: () => Navigator.pop(context),
-                      ),
-                      _dialogTextAction(
-                        label: 'بحث',
-                        color: AppColors.body,
-                        weight: FontWeight.w600,
-                        onTap: () async {
-                          final city = cityController.text.trim();
-                          if (city.isNotEmpty) {
-                            Navigator.pop(context);
-                            await _searchAndSetLocation(city);
-                          }
-                        },
-                      ),
-                    ],
                   ),
+                  actions: [
+                    _dialogTextAction(
+                      label: 'إلغاء',
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    _dialogTextAction(
+                      label: 'بحث',
+                      color: AppColors.body,
+                      weight: FontWeight.w600,
+                      onTap: () async {
+                        final city = cityController.text.trim();
+                        if (city.isNotEmpty) {
+                          Navigator.pop(context);
+                          await _searchAndSetLocation(city);
+                        }
+                      },
+                    ),
+                  ],
+                );
+              },
             ),
           ),
     ).then((_) {
-      debounceTimer?.cancel();
       // A TextEditingController holds a listener list and a change
       // notification chain; one leaked per visit to this dialog.
       cityController.dispose();
@@ -1234,20 +1325,21 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
   }
 
   Widget _buildPrayerCard(
+    int number,
     String name,
     String time,
     bool isNext,
     bool isPassed,
   ) {
     return _AnimatedPrayerCard(
+      number: number,
       name: name,
       time: time,
       isNext: isNext,
       isPassed: isPassed,
       alertMode: _alertModes[name] ?? _AdhanAlertMode.sound,
       onSoundTap: () => _showSoundDialog(name),
-      onCycleAlertMode:
-          (mode) => _setAlertMode(name, mode),
+      onCycleAlertMode: (mode) => _setAlertMode(name, mode),
       onFinishCountdown: () {
         setState(() {}); // Rebuild the whole screen to move the active card!
       },
@@ -1307,17 +1399,8 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
                     // depending on context, which is why the two dialogs
                     // didn't actually match despite using the same hex.
                     surfaceTintColor: Colors.transparent,
-                    shape: _dialogShape,
-                    title: Text(
-                      'اشعار $prayerName',
-                      style: const TextStyle(
-                        color: AppColors.body,
-                        fontFamily: 'cairo',
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+                    shape: appDialogShape,
+                    title: AppDialogTitle('إشعار $prayerName'),
                     content: Directionality(
                       textDirection: TextDirection.rtl,
                       // Bounded + scrollable: the list below grew from 3 rows to
@@ -1608,6 +1691,8 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
 }
 
 class _AnimatedPrayerCard extends StatefulWidget {
+  /// 1-based position in the day, shown in the row's leading badge.
+  final int number;
   final String name;
   final String time;
   final bool isNext;
@@ -1618,6 +1703,7 @@ class _AnimatedPrayerCard extends StatefulWidget {
   final VoidCallback onFinishCountdown;
 
   const _AnimatedPrayerCard({
+    required this.number,
     required this.name,
     required this.time,
     required this.isNext,
@@ -1640,68 +1726,93 @@ class _AnimatedPrayerCardState extends State<_AnimatedPrayerCard> {
     // Passed rows drop to the `label` tier — visibly de-emphasized next to
     // upcoming/next rows without becoming unreadable.
     final contentColor = widget.isPassed ? AppColors.label : AppColors.body;
-    final timeColor = widget.isPassed ? AppColors.label : AppColors.body;
+    final timeColor =
+        widget.isNext
+            ? AppColors.heading
+            : (widget.isPassed ? AppColors.label : AppColors.body);
     final nameColor =
         widget.isNext
             ? AppColors.accent
             : (widget.isPassed ? AppColors.label : AppColors.heading);
 
-    // Children ordered so that, under the RTL Directionality below, the
-    // name/time sits at the reading-start (visual right) and the mute
-    // icon at the reading-end (visual left) — reproducing the app's
-    // existing layout, but as genuine RTL rather than an LTR coincidence.
+    // Reading order under the RTL Directionality below: the number, then the
+    // name, then — at the far side — the time and the alert control. The time
+    // used to sit in small type under the name while the middle of the row
+    // stood empty; it is the thing people open this screen to read, so it now
+    // has the row's largest type and its own column to be scanned down.
     final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 16),
       child: Row(
         children: [
-          Semantics(
-            label:
-                widget.isNext
-                    ? '${widget.name}، الصلاة القادمة، الساعة ${widget.time}'
-                    : '${widget.name}، الساعة ${widget.time}',
-            child: ExcludeSemantics(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.name,
-                    style: TextStyle(
-                      fontFamily: 'cairo',
-                      color: nameColor,
-                      fontWeight:
-                          widget.isNext ? FontWeight.bold : FontWeight.w500,
-                      fontSize: 16,
+          ExcludeSemantics(
+            child: _RowNumber(
+              number: widget.number,
+              isNext: widget.isNext,
+              isPassed: widget.isPassed,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  label:
+                      widget.isNext
+                          ? '${widget.name}، الصلاة القادمة، الساعة ${widget.time}'
+                          : '${widget.name}، الساعة ${widget.time}',
+                  child: ExcludeSemantics(
+                    child: Text(
+                      widget.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'cairo',
+                        color: nameColor,
+                        fontWeight:
+                            widget.isNext ? FontWeight.bold : FontWeight.w600,
+                        fontSize: 16,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.time,
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      fontFamily: 'cairo',
-                      color: timeColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
+                ),
+                // The countdown reads as a caption on the name it belongs to,
+                // instead of floating in the centre of the row between two
+                // things it had no visual tie to.
+                if (widget.isNext)
+                  Semantics(
+                    label: 'الوقت المتبقي',
+                    child: CountdownTimer(
+                      onFinish: widget.onFinishCountdown,
+                      style: const TextStyle(
+                        fontFamily: 'cairo',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ExcludeSemantics(
+            child: Text(
+              widget.time,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                fontFamily: 'cairo',
+                color: timeColor,
+                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                height: 1.2,
               ),
             ),
           ),
-          Expanded(
-            child: Center(
-              child:
-                  widget.isNext
-                      ? Semantics(
-                        label: 'الوقت المتبقي',
-                        child: CountdownTimer(
-                          onFinish: widget.onFinishCountdown,
-                        ),
-                      )
-                      : const SizedBox.shrink(),
-            ),
-          ),
+          const SizedBox(width: 10),
+          const Hairline(axis: Axis.vertical, length: 28),
           Semantics(
             button: true,
             // Three states, so "mute/unmute" no longer describes it — the
@@ -1797,6 +1908,59 @@ class _AnimatedPrayerCardState extends State<_AnimatedPrayerCard> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The row's position in the day — 1 to 5 — in a small ring.
+///
+/// Gives the list an order that can be read without reading the names, and
+/// carries the row's state a second way: outlined while upcoming, tinted with
+/// the accent when it is the next one, faded once it has passed.
+class _RowNumber extends StatelessWidget {
+  final int number;
+  final bool isNext;
+  final bool isPassed;
+
+  const _RowNumber({
+    required this.number,
+    required this.isNext,
+    required this.isPassed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isNext ? AppColors.accentFillSoft : null,
+        border: Border.all(
+          color:
+              isNext
+                  ? AppColors.accentBorder
+                  : (isPassed ? AppColors.cardBorder : AppColors.outline),
+        ),
+      ),
+      child: Text(
+        '$number',
+        textDirection: TextDirection.ltr,
+        // The ring is a fixed 28px, so the numeral inside it can't follow the
+        // system text scale without spilling out of it.
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontFamily: 'cairo',
+          fontSize: 12,
+          height: 1.2,
+          fontWeight: FontWeight.w700,
+          color:
+              isNext
+                  ? AppColors.accent
+                  : (isPassed ? AppColors.label : AppColors.secondary),
         ),
       ),
     );

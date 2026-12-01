@@ -34,6 +34,20 @@ abstract final class AppColors {
   /// Tab bar, icon buttons: rgba(255,255,255,.07).
   static const barFill = Color(0x12FFFFFF);
 
+  /// Ruled lines — the hairlines that flank a heading and divide rows inside
+  /// a panel: rgba(198,219,234,.20). The `secondary` text hue at low alpha,
+  /// so a rule reads as drawn in the same silver ink as the type beside it
+  /// rather than as a grey box edge. Deliberately stronger than [cardBorder]:
+  /// that one outlines a surface, this one *is* the mark.
+  static const hairline = Color(0x33C6DBEA);
+
+  /// Outline of a pill heading or a grouped panel: rgba(198,219,234,.30).
+  static const outline = Color(0x4DC6DBEA);
+
+  /// The soft light sweep across the background: rgba(122,210,247,.07) — the
+  /// accent hue, far too faint to read as "active".
+  static const sheen = Color(0x127AD2F7);
+
   // ── Light dial / clock panel ──────────────────────────────────────────
   /// "Arch" gradient for the light card.
   static const archTop = Color(0xFFF5F9FC);
