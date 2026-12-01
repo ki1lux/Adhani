@@ -213,9 +213,34 @@ If your developer account is a **personal** account created after
 has run with **at least 12 testers opted in for 14 continuous days**.
 Organisation accounts are exempt.
 
+- [ ] Create a Google Group (groups.google.com) for testers, and add the group's
+      address as the closed test's tester list — people then join the group
+      instead of you collecting emails
 - [ ] Create a closed-testing track and upload the signed `.aab` to it
-- [ ] Get 12+ testers to opt in through the link and keep the app installed for 14 days
+- [ ] Invite 15 or more people, not exactly 12: one dropping out before day 14
+      restarts the count. Message below — fill in the two links
 - [ ] Then apply for production access (Dashboard), answering the questions about the test
+
+Invitation (Arabic):
+
+> السلام عليكم،
+> أعمل على تطبيق «أذاني» لمواقيت الصلاة والأذان واتجاه القبلة، وأحتاج إلى
+> مساعدتك في تجربته قبل نشره على Google Play؛ إذ تشترط Google أن يجرّبه 12 شخصًا
+> على الأقل مدة 14 يومًا متتالية.
+> 1. انضمّ إلى مجموعة المختبرين من حساب Google الذي تستخدمه على هاتفك: [رابط المجموعة]
+> 2. افتح رابط الاختبار من الحساب نفسه واضغط «Become a tester»، ثم نزّل التطبيق: [رابط الاختبار]
+> 3. أبقِ التطبيق مثبّتًا 14 يومًا على الأقل، واستخدمه كما تشاء.
+> ملاحظاتك تهمّني: khalilbenfiala001@gmail.com — جزاك الله خيرًا.
+
+Invitation (English):
+
+> I'm getting my prayer-times app, Adhani, ready for Google Play, and Google
+> requires at least 12 people to test it for 14 days in a row first. Could you
+> help?
+> 1. Join the testers' group with the Google account on your phone: [group link]
+> 2. Open the test link with the same account, tap "Become a tester", and install the app: [test link]
+> 3. Keep it installed for at least 14 days.
+> Feedback is very welcome: khalilbenfiala001@gmail.com. Thank you!
 
 ### 8. Physical-device testing — **do not skip**
 
