@@ -1,9 +1,9 @@
 # Play Store Release Checklist — Adhani
 
 **App:** Adhani (أذاني) · `com.ki1lux.adhani` · v1.0.0 (versionCode 1)
-**Build this checklist describes:** the `feature/offline-prayer-calculation`
-branch — prayer times computed on-device, no prayer-time API. (`main` is the
-older Aladhan-API version; `PLAY_STORE_AUDIT.md` was written for it.)
+**Build this checklist describes:** `main` — prayer times computed on-device,
+no prayer-time API. (The older Aladhan-API version is on the `aladhan-api`
+branch; `PLAY_STORE_AUDIT.md` was written for it.)
 **Last verified:** 1 December 2026, against a fresh release build.
 
 Everything under "Done" was checked in a release build. Everything under "You
@@ -24,6 +24,7 @@ must do" needs you: a private key, a Play Console form, or a real phone.
 | R8 mapping file | Bundled — crash reports deobfuscate in the Play Console |
 | Merged permissions | 12, none restricted: no background location, no full-screen intent, no `USE_EXACT_ALARM`, no ad ID |
 | Exported components | Only the launcher activity, the system-sent receivers and the widget; plugin ones are guarded by system permissions |
+| Signing | Upload key (`CN=Adhani`), not the debug key — see §1 |
 | `flutter analyze` / `flutter test` | Clean / all passing |
 
 **Fixed in this pass — the release build did not build at all before it.** R8
@@ -99,33 +100,32 @@ default language; the English text is optional.
 
 ## 📋 You must do
 
-### 1. Signing key — **blocking**
+### 1. Signing key — ✅ done, **back it up**
 
-The bundle in `build/` is signed with the **debug key** (`CN=Android Debug`);
-Play rejects it. New apps always use Play App Signing, so the key you create is
-only the *upload* key — if you ever lose it, Google can reset it.
+The upload key exists and `flutter build appbundle --release` signs with it:
 
-```bash
-keytool -genkey -v -keystore ~/adhani-upload.jks \
-        -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-cp android/key.properties.example android/key.properties
-# fill in storePassword / keyPassword / keyAlias / storeFile
-flutter build appbundle --release
-```
+| | |
+|---|---|
+| Keystore | `~/adhani-upload.jks` (PKCS12, alias `upload`, RSA 4096, valid until 2054) |
+| Password | in `android/key.properties` — gitignored, readable only by your user |
+| Certificate | `CN=Adhani, OU=Android, O=ki1lux` |
+| SHA-256 | `BC:06:56:98:17:BA:5E:AE:69:25:2E:6C:A8:1C:DD:86:1A:8B:1D:8E:CE:D9:C5:67:CC:B3:8D:C2:8C:41:24:1B` |
 
-- [ ] Generate the keystore and fill in `android/key.properties` — **never commit it**
-- [ ] Back the `.jks` and its passwords up somewhere outside this machine
-- [ ] Confirm the build no longer prints "signing the RELEASE build with the DEBUG key"
+New apps always use Play App Signing: Google holds the key that signs what
+users install, and this one only signs your uploads. On the first upload keep
+the default, **"Use a Google-generated key"**. If this key is ever lost, Play
+support can reset it — but that takes days, so:
 
-### 2. Publish this branch's privacy policy — **blocking**
+- [ ] Copy `~/adhani-upload.jks` **and** `android/key.properties` to a password
+      manager or an encrypted drive — somewhere other than this Mac
+- [ ] Never commit either (both are already gitignored)
 
-The app and the listing link to
-`https://github.com/ki1lux/Adhani/blob/main/PRIVACY_POLICY.md`. That URL loads
-(HTTP 200), but it serves **`main`**, whose policy describes the Aladhan
-version. This branch isn't pushed yet.
+### 2. Privacy policy URL — ✅ live
 
-- [ ] Merge this branch into `main` and push, so the URL serves the updated policy
-- [ ] Open the URL signed out and check it says prayer times are calculated on the device
+`https://github.com/ki1lux/Adhani/blob/main/PRIVACY_POLICY.md` — the link the
+app opens from Settings — now serves the on-device policy: this branch was
+merged into `main` and pushed, and the URL was checked signed out.
+
 - [ ] Enter the same URL in Play Console → App content → Privacy policy
 
 ### 3. Data safety form — **blocking**
