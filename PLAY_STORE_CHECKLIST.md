@@ -4,7 +4,12 @@
 **Build this checklist describes:** `main` — prayer times computed on-device,
 no prayer-time API. (The older Aladhan-API version is on the `aladhan-api`
 branch; `PLAY_STORE_AUDIT.md` was written for it.)
-**Last verified:** 1 December 2026, against a fresh release build.
+**Last verified:** 1 December 2026, against a fresh release build. The bundle
+itself was re-verified on 5 December 2026 (identity, signing, 16 KB, built from
+the current tree), and again after the 5 December changes (countdown without a
+service, five recordings, RGBA icon): a new emulator smoke test on Android 16
+and a bundle built from the release commit. The evidence is in
+`PUBLISHING_PROGRESS.md`.
 
 Everything under "Done" was checked in a release build. Everything under "You
 must do" needs you: a private key, a Play Console form, or a real phone.
@@ -22,7 +27,7 @@ must do" needs you: a private key, a Play Console form, or a real phone.
 | 16 KB page size (required since Nov 2025) | Every `.so` in the bundle has 16 KB-or-larger LOAD alignment |
 | Native debug symbols | Bundled (`libflutter.so.sym`) — no "missing debug symbols" warning |
 | R8 mapping file | Bundled — crash reports deobfuscate in the Play Console |
-| Merged permissions | 12, none restricted: no background location, no full-screen intent, no `USE_EXACT_ALARM`, no ad ID |
+| Merged permissions | 11 (5 Dec, after removing `FOREGROUND_SERVICE_SPECIAL_USE`), plus AndroidX's internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; none restricted: no background location, no full-screen intent, no `USE_EXACT_ALARM`, no ad ID |
 | Exported components | Only the launcher activity, the system-sent receivers and the widget; plugin ones are guarded by system permissions |
 | Signing | Upload key (`CN=Adhani`), not the debug key — see §1 |
 | `flutter analyze` / `flutter test` | Clean / all passing |
@@ -32,10 +37,16 @@ stopped on `kotlinx.serialization.Serializable`, an optional dependency of
 `kotlinx-datetime` (pulled in by the on-device calculation). A `-dontwarn` in
 `android/app/proguard-rules.pro` fixes it; nothing at runtime needs the class.
 
-### Smoke-tested on an emulator (Android 15, release build)
+### Smoke-tested on an emulator (Android 15, release build of 1 Dec)
+
+This predates the Adhkar tab, the widget redesign, the Adhan notification
+redesign and the per-prayer offsets. **Superseded** by the 5 Dec run on
+Android 16 (PUBLISHING_PROGRESS, Phase 2): onboarding, times, the new
+countdown notification, a real Adhan, stop, and the Settings switch.
 
 - Launches, all four tabs render, nothing in the crash buffer.
-- Countdown notification runs as a `specialUse` foreground service.
+- Countdown notification ran as a `specialUse` foreground service then; it is
+  now a plain notification with a system chronometer (5 Dec, see below).
 - Adhan alarms are armed as exact alarms and fire on time (clock moved forward
   to the alarm); the Adhan plays as a `mediaPlayback` foreground service.
 - **Power button stops the Adhan** — both with the screen on (screen-off press)
@@ -100,10 +111,10 @@ from, and readable as plain files without it):
 |---|---|---|
 | App icon | `ar/images/icon.png` | 512×512, full-bleed square (Play applies its own mask) |
 | Feature graphic | `ar/images/featureGraphic.png` | 1024×500, 24-bit, no alpha |
-| Phone screenshots | `ar/images/phoneScreenshots/1_ar.png` … `5_ar.png` | 5 × 1080×1920 (9:16), 24-bit — meets the "4+ at 1080px" bar for promotion |
+| Phone screenshots | `ar/images/phoneScreenshots/1_ar.png` … `6_ar.png` | 6 × 1080×1920 (9:16), 24-bit — meets the "4+ at 1080px" bar for promotion; 6 is the Adhkar reader |
 | Title | `ar/title.txt`, `en-US/title.txt` | 29 and 28 of 30 chars |
 | Short description | `ar/short_description.txt`, `en-US/…` | 69 and 71 of 80 |
-| Full description | `ar/full_description.txt`, `en-US/…` | 1,143 and 1,548 of 4,000 |
+| Full description | `ar/full_description.txt`, `en-US/…` | 1,300 and 1,759 of 4,000 |
 | Release notes | `ar/changelogs/1.txt`, `en-US/…` | for versionCode 1 |
 
 The screenshots are the real screens rendered by `test/visual/store_assets.dart`,
@@ -162,33 +173,36 @@ build:
 
 ### 4. Foreground-service declarations — **blocking**
 
-Play Console → App content → **Foreground service permissions**. Each needs a
+Play Console → App content → **Foreground service permissions**. The declaration needs a
 short description and a video link (an unlisted YouTube clip is fine).
 
-- [ ] **`FOREGROUND_SERVICE_SPECIAL_USE`** — the countdown notification. The
-      highest-risk item in the submission (see `PLAY_STORE_AUDIT.md`, Risk 1).
-      Suggested text:
-
-  > The app shows an ongoing notification with a live countdown to the next
-  > prayer time. It must stay accurate while the app is closed and the device
-  > is idle, and no standard foreground service type describes a user-visible
-  > timer. The user can turn this notification off in the app's settings, and
-  > the service does not run when they do.
+- **`FOREGROUND_SERVICE_SPECIAL_USE`: no longer needed (5 Dec).** The
+  countdown notification is now a plain notification whose timer Android
+  ticks itself (`CountdownNotification.kt`); the permission and the service
+  are gone from the manifest. Only one declaration remains.
 
 - [ ] **`FOREGROUND_SERVICE_MEDIA_PLAYBACK`** — the Adhan. Suggested text:
 
   > Plays the recorded call to prayer at the prayer time the user scheduled, on
   > the alarm audio stream. It is shown as a notification with a stop control,
-  > can be stopped with the volume or power buttons, and stops when the
-  > recording ends.
+  > can be stopped with the volume or power buttons or by swiping the
+  > notification away, and stops when the recording ends.
 
-- [ ] Upload the two videos in **Desktop → «Adhani - Play Console videos»**
-      to YouTube as *Unlisted*, and paste each link into its declaration.
-      They were recorded on the release build: the countdown in the shade and
-      switched off in Settings; the Adhan arriving at Dhuhr and stopped from
-      its notification. They are silent (the emulator records no audio) — if a
+- [ ] Upload the Adhan video to YouTube as *Unlisted* and paste the link
+      into the declaration. The two videos in **Desktop → «Adhani - Play
+      Console videos»** were recorded on the 1 Dec build: the countdown one is
+      obsolete (no declaration needs it now), and the Adhan one shows the
+      Adhan arriving at Dhuhr and stopped from its notification. They are silent (the emulator records no audio) — if a
       reviewer asks to hear the Adhan, record it on your phone with Android's
       screen recorder, which captures device audio.
+- [ ] **Re-record the Adhan video before declaring.** Google's media-playback
+      row asks the video to show "a user starting video or audio playback"
+      ([FGS requirements](https://support.google.com/googleplay/android-developer/answer/13392821)).
+      The current clip starts with the Adhan already arriving, and it predates
+      the notification's redesign. Record on a real phone, with audio: the
+      user turning the Adhan on for a prayer and choosing a sound, the Adhan
+      playing at that time, and the Stop button. The countdown clip can stay
+      unless decision D2 in `PUBLISHING_MASTER_PLAN.md` changes the countdown.
 
 ### 5. Other App content declarations
 
@@ -199,8 +213,10 @@ short description and a video link (an unlisted YouTube clip is fine).
       question is No → expect Everyone / PEGI 3
 - [ ] **Target audience**: 13+ age groups. Including under-13 puts the app
       under the Families policy and its extra review, for no benefit here
-- [ ] **News app**: No · **Government app**: No · **Financial features**: None ·
-      **Health**: None
+- [ ] **News app**: No · **Government app**: No · **Financial features**: None
+- [ ] **Health apps declaration**: "My app doesn't provide any health features".
+      Required for every app, closed tests included
+      ([14738291](https://support.google.com/googleplay/android-developer/answer/14738291))
 - [ ] **Store settings**: category **Lifestyle**; contact email
       `khalilbenfiala001@gmail.com`
 
@@ -237,8 +253,10 @@ Organisation accounts are exempt.
       address as the closed test's tester list — people then join the group
       instead of you collecting emails
 - [ ] Create a closed-testing track and upload the signed `.aab` to it
-- [ ] Invite 15 or more people, not exactly 12: one dropping out before day 14
-      restarts the count. Message below — fill in the two links
+- [ ] Invite 15 or more people, not exactly 12. Each tester's 14 days are
+      counted separately: one who opts out before day 14 doesn't count, and
+      if they rejoin, their own 14 days start again. A buffer keeps you at 12
+      or more without waiting. Message below — fill in the two links
 - [ ] Then apply for production access (Dashboard), answering the questions about the test
 
 Invitation (Arabic):
@@ -271,17 +289,56 @@ On a real phone:
 - [ ] Adhan sounds on time with the app **killed**, and in **Doze** (leave the
       phone idle, or `adb shell dumpsys deviceidle force-idle`)
 - [ ] Power button stops it with the screen on and with the screen off
+- [ ] Adhan notification: Stop works from the heads-up and from the lock
+      screen, and swiping the notification away stops the Adhan. A volume
+      key stops it too — but Android only reports a press that changes the
+      volume, so a press at the end of the range (down at the lowest, up at
+      the highest) doesn't. The emulator, which has no audio device, can't
+      test the volume keys at all
 - [ ] Alarms survive a **reboot**
-- [ ] Home-screen widget rolls over to the next prayer on time
+- [ ] Home-screen widget: rolls over to the next prayer on time, counts up
+      in red for the Iqamah window after an Adhan, and still opens the app
+      from anywhere on the card. Try it at 4x2, 4x1 and 2x2 — each size has
+      its own layout
 - [ ] Countdown notification stops when switched off in Settings
 - [ ] **Deny "Alarms & reminders"**, turn the countdown off, and check that a
       prayer still produces at least a vibration and a notification
 - [ ] Deny location: prayer times still appear for a hand-picked city
 - [ ] City search: results appear only after pressing search, not while typing
 - [ ] Qibla: the instruction turns you toward the Kaaba marker, not away from it
-- [ ] TalkBack walk-through of all four tabs; largest font size on a small phone
+- [ ] TalkBack walk-through of all five tabs; largest font size on a small phone
+- [ ] Adhkar: switch on the morning and evening reminders and check they
+      arrive ~20 min after Fajr / Asr with the app killed, and that tapping
+      one opens the right adhkar. The tasbih and the reader's counter should
+      give a light tick per tap and a firmer one when a round completes —
+      the emulator has no vibration motor to check that on
 
-### 9. Release
+### 9. Adhkar texts — have them proofread
+
+`assets/adhkar/adhkar.json` follows Hisn al-Muslim's chapters 1 (waking),
+25 (after the salam), 27 (morning and evening) and 28 (sleep). Every text was
+checked word by word against the book's text published by hisnmuslim.com
+(vowel marks aside), and the counts and order follow the book. Every
+morning/evening, after-prayer, sleep and waking entry in those chapters is
+in the app. Where the book's own editions differ, the app does this:
+
+- The Quls after prayer: once, and three times after Fajr and Maghrib (the
+  English edition says so; the Arabic one says only "after every prayer").
+- «لا إله إلا الله وحده … اللهم لا مانع لما أعطيت»: once, with a note that
+  the Arabic edition marks the opening tahlil «ثلاثاً».
+- «اللهم قني عذابك يوم تبعث عبادك»: once, as both editions have it. The
+  narration in Abu Dawud is reported to say three times — check it.
+
+The sources shown under each dhikr are the book's references in short form,
+and the vowelling is the app's own (the book's text is in the older imla'i
+spelling). A religious text in a public app should still be proofread by
+someone qualified before release.
+
+- [ ] Proofread every text, count and source in `adhkar.json` against a
+      printed Hisn al-Muslim and the mushaf; fixes go in that file only
+      (`flutter test test/adhkar_data_test.dart` re-checks its shape)
+
+### 10. Release
 
 - [ ] Every later upload needs a higher versionCode — bump `version:` in
       `pubspec.yaml` (e.g. `1.0.1+2`) and `AppConfig.version` together

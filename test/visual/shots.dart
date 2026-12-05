@@ -16,6 +16,7 @@
 // the test after the images are already written. Read the "captured; N
 // unexpected error(s)" line instead — that count excludes them, and it is
 // where an overflow would show up.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -30,6 +31,7 @@ import 'package:myadhan/controller/LocationController.dart';
 import 'package:myadhan/main.dart';
 import 'package:myadhan/model/PrayerTimeModel.dart';
 import 'package:myadhan/providers/prayer_times_provider.dart';
+import 'package:myadhan/services/adhkar_progress.dart';
 import 'package:myadhan/services/prayer_calculator.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/PrayerTimeScreen.dart';
@@ -68,12 +70,11 @@ PrayerTimeModel _model() {
 }
 
 Future<void> _loadFonts() async {
-  final cairo = FontLoader('cairo')
-    ..addFont(
-      File('fonts/Cairo-VariableFont_slnt,wght.ttf')
-          .readAsBytes()
-          .then((b) => ByteData.view(b.buffer)),
-    );
+  final cairo = FontLoader('cairo')..addFont(
+    File(
+      'fonts/Cairo-VariableFont_slnt,wght.ttf',
+    ).readAsBytes().then((b) => ByteData.view(b.buffer)),
+  );
   await cairo.load();
 
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
@@ -152,6 +153,14 @@ void main() {
       'calculation_method': 19,
       'last_latitude': 36.75,
       'last_longitude': 3.06,
+      // Today's waking adhkar already read, for the completion shot.
+      AdhkarProgress.key: jsonEncode({
+        'day': AdhkarProgress.dayKey(DateTime.now()),
+        'sessions': {
+          'waking': [1, 1, 1, 1],
+          'after_prayer_1': [3, 1, 1, 1, 33, 1, 3, 1, 10, 1],
+        },
+      }),
     });
 
     // A live compass, so the Qibla tab renders its real state rather than
@@ -246,6 +255,7 @@ void main() {
 
     for (final tab in const [
       ('المواقيت', '2_prayers'),
+      ('الأذكار', '5_adhkar'),
       ('القبلة', '3_qibla'),
       ('الإعدادات', '4_settings'),
     ]) {
@@ -265,6 +275,45 @@ void main() {
         await tester.pump();
         await _settle(tester, 6);
       }
+      if (tab.$2 == '5_adhkar') {
+        Future<void> back() async {
+          await tester.tap(find.byTooltip('رجوع').last);
+          await tester.pump();
+          await _settle(tester, 8);
+        }
+
+        // The reader, part-way: the first dhikr counted, the second begun.
+        await tester.tap(find.text('أذكار المساء').last);
+        await tester.pump();
+        await _settle(tester, 10);
+        await tester.tap(find.bySemanticsLabel(RegExp('عُدّ مرة')).last);
+        await tester.pump(const Duration(milliseconds: 700));
+        await _settle(tester, 8);
+        await tester.tap(find.bySemanticsLabel(RegExp('عُدّ مرة')).last);
+        await tester.pump();
+        await _settle(tester, 6);
+        await _shoot(tester, '5b_reader');
+        await back();
+
+        await tester.tap(find.text('المسبحة').last);
+        await tester.pump();
+        await _settle(tester, 10);
+        for (var i = 0; i < 21; i++) {
+          await tester.tap(find.bySemanticsLabel(RegExp('اضغط للعدّ')).last);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await _settle(tester, 6);
+        await _shoot(tester, '5c_tasbih');
+        await back();
+
+        // Finished today (seeded above): opens on its completion.
+        await tester.tap(find.text('أذكار الاستيقاظ').last);
+        await tester.pump();
+        await _settle(tester, 10);
+        await _shoot(tester, '5d_done');
+        await back();
+        await _shoot(tester, '5e_adhkar_after');
+      }
       if (tab.$2 == '4_settings') {
         await tester.tap(find.text('طريقة الحساب').last);
         await tester.pump();
@@ -277,6 +326,13 @@ void main() {
         await tester.pump();
         await _settle(tester, 6);
         await _shoot(tester, '4c_toast');
+        await tester.pump(const Duration(seconds: 4));
+        await tester.drag(
+          find.text('طريقة الحساب').last,
+          const Offset(0, -460),
+        );
+        await _settle(tester, 8);
+        await _shoot(tester, '4d_settings_adhkar');
       }
     }
 

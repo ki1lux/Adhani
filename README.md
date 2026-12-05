@@ -63,7 +63,7 @@ only: looking up the name of your city.
   Falls back to an inexact alarm if you decline the exact-alarm permission — and
   to a vibration and notification if Android then won't let the Adhan start —
   rather than going silent.
-- **Seven Adhan recordings** — chosen per prayer, or vibrate / silent instead,
+- **Five Adhan recordings** — chosen per prayer, or vibrate / silent instead,
   played on the alarm audio stream so notification sounds can't duck them.
   Stop it from the notification, the volume keys or the power button.
 - **Live countdown notification** — an ongoing notification counting down to
@@ -93,7 +93,7 @@ fully functional with the Flutter engine dead.
 │   Flutter / Dart (lib/)   │        │  Native Android (Kotlin)     │
 │                           │        │                              │
 │  Riverpod providers       │        │  AlarmSchedulerHelper        │
-│  4 screens                │        │  PrayerCountdownService (FGS)│
+│  4 screens                │        │  CountdownNotification       │
 │  PrayerCalculator         │        │  AdhanAlarmService + Player  │
 │    (adhan_dart)           │        │  PrayerCalculator (adhan2)   │
 │                           │        │  PrayerUpdateWorker, widget  │
@@ -111,7 +111,7 @@ fully functional with the Flutter engine dead.
 
 **Three independent writers** of prayer data keep it consistent no matter what
 is or isn't running: the Dart scheduler, a daily WorkManager job, and the
-countdown service's own fast path at the day rollover. The two native ones
+countdown notification's own alarm at the day rollover. The two native ones
 compute the schedule themselves from the stored coordinates (`PrayerSchedule`,
 using `adhan2`) — *not* a callback into Dart, and no network. All three end by
 re-arming alarms from the same shared prefs.
@@ -148,7 +148,7 @@ that must stay in sync across both languages.
 | `PrayerAlarmReceiver` | Fires at prayer time, starts playback, re-arms the next day |
 | `AdhanAlarmService` / `AdhanPlayer` | Foreground media playback on the alarm stream, with audio focus; stopped by the notification, volume keys or power button |
 | `AdhanVibrator` | Vibrate-only alert — also the fallback when the Adhan can't start |
-| `PrayerCountdownService` | Foreground service driving the live countdown notification |
+| `CountdownNotification` | The live countdown notification — Android's own chronometer ticks it; one alarm per change re-posts it. No foreground service |
 | `PrayerCalculator` / `PrayerSchedule` | On-device calculation (`adhan2`) and the one place native code writes the schedule |
 | `PrayerUpdateWorker` | Daily WorkManager job that recomputes the schedule — no network |
 | `PrayerWidgetProvider` | Home-screen widget, drawn with `RemoteViews` + generated bitmaps |
@@ -273,8 +273,11 @@ search on explicit submit (`test/city_search_policy_test.dart` checks it).
 - Place names — [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)
 - Typeface — [Cairo](https://fonts.google.com/specimen/Cairo)
 - Adhan recordings — from [aladhan.com/download-adhans](https://aladhan.com/download-adhans)
-  (Islamic Network): Mishary Rashid Alafasy (three recordings), Ahmad
-  al-Nafees, Hafiz Mustafa Özcan, Karl Jenkins, and Mansour Al-Zahrani.
+  (Islamic Network): Mishary Rashid Alafasy (two recordings), Ahmad
+  al-Nafees, Hafiz Mustafa Özcan, and Mansour Al-Zahrani. (The Karl Jenkins
+  recording and Alafasy's Dubai One TV recording were removed for v1: their
+  rights sit with the recordings' publishers, beyond what the site's
+  permission can cover.)
   <!-- Their own credits page states the recordings "own and retain their
        respective copyrights," which by itself isn't a redistribution grant —
        so permission to bundle them was asked for directly:

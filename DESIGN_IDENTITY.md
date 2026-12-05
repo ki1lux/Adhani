@@ -147,7 +147,11 @@ The app icon (`assets/mainIcon.png`) defines the icon language:
 - In-app iconography (`settingsIcon.svg`, `h1.svg`/`h2.svg`/`h3.svg`) follows
   the same flat/no-stroke/no-gradient rule, just inverted to white-on-navy to
   match the base surface. New icons should match this: solid geometric
-  silhouettes, one fill color, no outline style, no skeuomorphism.
+  silhouettes, one fill color, no outline style, no skeuomorphism. The
+  Adhkar set (`assets/adhkar/*.svg`: beads, sun, sunrise, moon, mosque,
+  sleep, vibrate) is drawn the same way, in plain white, and tinted in code
+  (`AdhkarGlyph`) — so one file serves the nav bar, the badges and the
+  accent states.
 - The red accent appears *only* in compass/direction graphics (`arrow.svg`,
   `ka3baInCompass.svg`) — never in the general icon set. Both SVGs' `fill`
   attributes and the Dart-level `Color(...)` usages in `QiblaScreen.dart`
@@ -168,6 +172,19 @@ pairing.** Do not introduce a second Latin-only font for numbers/English
 strings; Cairo already carries both scripts and that consistency (same
 x-height, same weight feel, same letterforms) between Arabic and Latin text is
 the intended look.
+
+**The one exception is the app's native Android surfaces — the home-screen
+widget and the notification shown while the Adhan plays — which use the
+system font.** Both are built from `RemoteViews`, where Android refuses app
+fonts (an `android:fontFamily="@font/…"` there is silently ignored), and both
+show a live count that has to be a `Chronometer`, which only draws in the
+system font. Rasterising text to fake Cairo was considered and rejected: it
+blurs on every resize, hides the text from TalkBack, and would still sit
+beside a system-font count. So they carry the identity through colour (the
+same tokens, in `res/values/brand_colors.xml`), the ruled line and the layout
+of the app's next-prayer card — not through the typeface. The Adhan
+notification is colorized to the base navy, so it looks the same whatever the
+phone's light or dark theme.
 
 **Known inconsistency, not to be codified:** the font family is registered as
 `cairo` (lowercase) but referenced as both `'cairo'` and `'Cairo'` across the
@@ -212,8 +229,7 @@ rectangular surfaces, plus full circles for dial/badge elements:
 | `24` | Medium — larger containers/sheets: dialogs, grouped panels, the bottom nav bar and the toast that sits above it |
 | `36` | Large — prominent rounded surfaces/buttons |
 | `Radius.circular(70)` (or fully circular) | Dial/badge-style circular elements (e.g. compass) |
-| `16dp` | Home screen widget card background (native Android) |
-| `8dp` | Home screen widget row highlight (native Android) |
+| launcher's own / `24dp` | Home screen widget card (native Android): Android 12+ uses the launcher's widget radius (`system_app_widget_background_radius`) so it matches every other widget; older versions use 24 |
 
 Keep rounded, never sharp — no corner in this app should read as a hard
 90° rectangle; the softness of the curve is part of the identity. When adding

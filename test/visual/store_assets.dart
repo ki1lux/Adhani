@@ -9,7 +9,7 @@
 //
 // Writes, under STORE_DIR:
 //   featureGraphic.png                1024×500
-//   phoneScreenshots/1..5.png         1080×1920 (9:16), captioned
+//   phoneScreenshots/1..6.png         1080×1920 (9:16), captioned
 //
 // Every screen is the real widget tree, with the real fonts and assets. The
 // prayer times are the app's own on-device calculation for Algiers at the
@@ -108,8 +108,7 @@ Future<void> _loadFonts() async {
       File(path).readAsBytes().then((b) => ByteData.view(b.buffer));
 
   await (FontLoader('cairo')
-        ..addFont(bytes('fonts/Cairo-VariableFont_slnt,wght.ttf')))
-      .load();
+    ..addFont(bytes('fonts/Cairo-VariableFont_slnt,wght.ttf'))).load();
 
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons =
@@ -399,39 +398,46 @@ void main() {
     await _write(tester, 'featureGraphic.png', _featureRatio);
   });
 
-  final shots = <({String file, String caption, String detail, double heading})>[
-    (
-      file: '1.png',
-      caption: 'الصلاة القادمة بنظرة واحدة',
-      detail: 'عدّ تنازلي حيّ، ومواقيت يومك كاملة',
-      heading: 0,
-    ),
-    (
-      file: '2.png',
-      caption: 'مواقيت دقيقة دون إنترنت',
-      detail: 'تُحسب على جهازك، لأي مدينة وفي أي يوم',
-      heading: 0,
-    ),
-    (
-      file: '3.png',
-      caption: 'اتجاه القبلة أينما كنت',
-      detail: 'بوصلة تُخبرك إلى أين تلتفت، وبكم درجة',
-      // Facing ~80° in Algiers (Qibla 105°): «أدر يمينًا 25°».
-      heading: 80,
-    ),
-    (
-      file: '4.png',
-      caption: 'اختر صوت الأذان لكل صلاة',
-      detail: 'سبعة أصوات، أو اهتزاز، أو صمت',
-      heading: 0,
-    ),
-    (
-      file: '5.png',
-      caption: 'تنبيهات تعمل والتطبيق مغلق',
-      detail: 'عدّاد في الإشعارات، وودجت للشاشة الرئيسية',
-      heading: 0,
-    ),
-  ];
+  final shots =
+      <({String file, String caption, String detail, double heading})>[
+        (
+          file: '1.png',
+          caption: 'الصلاة القادمة بنظرة واحدة',
+          detail: 'عدّ تنازلي حيّ، ومواقيت يومك كاملة',
+          heading: 0,
+        ),
+        (
+          file: '2.png',
+          caption: 'مواقيت دقيقة دون إنترنت',
+          detail: 'تُحسب على جهازك، لأي مدينة وفي أي يوم',
+          heading: 0,
+        ),
+        (
+          file: '3.png',
+          caption: 'اتجاه القبلة أينما كنت',
+          detail: 'بوصلة تُخبرك إلى أين تلتفت، وبكم درجة',
+          // Facing ~80° in Algiers (Qibla 105°): «أدر يمينًا 25°».
+          heading: 80,
+        ),
+        (
+          file: '4.png',
+          caption: 'اختر صوت الأذان لكل صلاة',
+          detail: 'خمسة أصوات، أو اهتزاز، أو صمت',
+          heading: 0,
+        ),
+        (
+          file: '5.png',
+          caption: 'تنبيهات تعمل والتطبيق مغلق',
+          detail: 'عدّاد في الإشعارات، وودجت للشاشة الرئيسية',
+          heading: 0,
+        ),
+        (
+          file: '6.png',
+          caption: 'أذكارك اليومية في مكان واحد',
+          detail: 'الصباح والمساء وبعد الصلاة، بعدّاد ومسبحة',
+          heading: 0,
+        ),
+      ];
 
   for (final (index, shot) in shots.indexed) {
     testWidgets('phone screenshot ${shot.file}', (tester) async {
@@ -469,6 +475,14 @@ void main() {
           await _settle(tester, 10);
         case 4:
           await openTab('الإعدادات');
+        case 5:
+          await openTab('الأذكار');
+          // The row in «كل الأذكار», below the suggestion card.
+          final morning = find.text('أذكار الصباح').last;
+          await tester.ensureVisible(morning);
+          await tester.tap(morning);
+          await tester.pump();
+          await _settle(tester, 12);
       }
 
       // Past the countdown's first one-second tick, so it shows a real

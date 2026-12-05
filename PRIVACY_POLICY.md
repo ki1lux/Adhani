@@ -1,6 +1,6 @@
 # Privacy Policy — Adhani (أذاني)
 
-**Last updated:** 1 December 2026
+**Last updated:** 5 December 2026
 **Applies to:** Adhani for Android (`com.ki1lux.adhani`)
 
 Adhani is a prayer-times, Adhan and Qibla app. This policy explains exactly
@@ -95,7 +95,6 @@ None of this is backed up to the cloud — the app sets `allowBackup="false"`.
 | `RECEIVE_BOOT_COMPLETED` | Re-arm your prayer alarms after the device restarts |
 | `WAKE_LOCK`, `VIBRATE` | Wake the device to play the Adhan; vibrate for reminders |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Play the Adhan reliably when the app is closed |
-| `FOREGROUND_SERVICE_SPECIAL_USE` | Keep the live countdown notification accurate. You can switch this off in Settings |
 
 ---
 

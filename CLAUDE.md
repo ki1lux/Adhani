@@ -71,6 +71,19 @@ Maghrib, Isha, with Arabic names as the "name" value):
 - `adhan_enabled_{arabicName}` (bool), `adhan_sound_{arabicName}` (string)
 - `last_latitude` / `last_longitude`, `calculation_method` (an id in Aladhan's method numbering, kept from the API days; default `19` = Algeria)
 - `cached_hijri_date`, `city_name`, `last_prayer_update`
+- `prayer_offset_{id}` (int minutes, ±30, absent = 0) — the user's own
+  correction per prayer (Settings → "تعديل المواقيت يدويًا", to match their
+  mosque). `PrayerOffsets` (Dart) writes it; both calculators apply it, so
+  every `PrayerCalculator.compute` call on either side must pass it
+  (`userOffsets:` / `PrayerSchedule.userOffsets(prefs)`).
+- `adhkar_reminder_morning` / `adhkar_reminder_evening` (bool, absent = off)
+  — written by `AdhkarSettings` (Dart), read by `AdhkarReminder` (Kotlin).
+  The other adhkar keys (`adhkar_progress`, `tasbih_state`,
+  `adhkar_home_card`, `tasbih_vibration`, `adhkar_font_size`) are Dart-only.
+
+Dart's `setInt` is stored on disk as a **Long**: read ints on the Kotlin side
+with `PrayerSchedule.getInt`, never `prefs.getInt`, which throws
+ClassCastException on them.
 
 Any change to these key names or formats must be made on **both** the Dart
 and Kotlin sides, or the two halves of the app go out of sync silently (no
@@ -93,10 +106,11 @@ network: prayer times are calculated on-device from the stored coordinates.
    anchored to 00:05) that recomputes the day natively via
    `PrayerSchedule.write()` — **not** a call back into Dart — as a resilience
    fallback.
-3. **Kotlin**, `PrayerCountdownService.refreshScheduleForNewDay()` — the
-   countdown service recomputes the schedule itself (also via
-   `PrayerSchedule.write()`) the moment it detects the day has rolled past
-   Isha+35m, so the live countdown doesn't wait for the WorkManager job.
+3. **Kotlin**, `CountdownNotification.onBoundary()` — the countdown
+   notification's own change alarm fires at Isha+35m (the switch to
+   tomorrow) and recomputes the schedule there (also via
+   `PrayerSchedule.write()`), so alarms and the stored times don't wait for
+   the WorkManager job. Only armed while the countdown notification is on.
 
 `lib/services/prayer_calculator.dart` (Dart, `adhan_dart`) and
 `PrayerCalculator.kt` (Kotlin, `adhan2`) are two **independent
@@ -107,7 +121,7 @@ minute on 99.944% of 12,432 samples; `test/prayer_calculator_test.dart` and
 
 All three writers must end by calling `AlarmSchedulerHelper.rescheduleAllFromPrefs()`
 (directly, or via the `rescheduleFromPrefs` MethodChannel call from Dart) —
-that function is the single place that actually arms `AlarmManager`, for two
+that function is the single place that actually arms `AlarmManager`, for three
 independent purposes:
 - `scheduleAlarm()` — a high-priority `setAlarmClock` alarm → `PrayerAlarmReceiver`
   → `AdhanAlarmService`, only for prayers with Adhan enabled.
@@ -115,42 +129,83 @@ independent purposes:
   just re-broadcasts `ACTION_PRAYER_UPDATED` to `PrayerWidgetProvider`,
   armed **regardless** of whether Adhan is enabled for that prayer, so the
   home screen widget still transitions to the next prayer on time.
+- `AdhkarReminder.schedule()` — the optional morning/evening adhkar
+  reminders, a quiet notification 20 min after Fajr / Asr (request codes
+  201/202). Being armed here is what makes them follow a change of city,
+  method or offsets and survive a reboot; each firing arms the next day's.
 
 ### Dart ↔ Kotlin bridge
 
 A single `MethodChannel('com.myadhan/notification')`, handled in
 `MainActivity.kt`, is the entire bridge surface: `scheduleNativePrayerAlarm`,
 `cancelAllNativeAlarms`, `rescheduleFromPrefs`, `registerDailyPrayerWorker`,
-`startCountdownService` / `stopCountdownService`, `startAdhanService`, and the
-exact-alarm permission checks. There's no plugin/pigeon codegen — it's a
-hand-written `when (call.method)` switch.
+`showCountdownNotification` / `hideCountdownNotification`, `startAdhanService`, and the
+exact-alarm permission checks, plus `consumeLaunchAdhkar` (the adhkar
+category a tapped reminder asked to open, cleared once read). It's also the
+one native → Dart call: `adhkarLaunched`, sent from `onNewIntent` when a
+reminder is tapped while the app is already running. There's no
+plugin/pigeon codegen — it's a hand-written `when (call.method)` switch.
 
 ### Home screen widget
 
-`PrayerWidgetProvider` does **not** trust `trigger_millis` blindly — it
-re-derives "which prayer is next" and "which have passed today" itself by
-re-parsing the `HH:mm` time strings against the current time on every update.
-This is deliberate: it stays correct even if a per-prayer `trigger_millis`
-write was skipped or is stale (e.g. previously happened for Adhan-disabled
-prayers before that was fixed).
+`PrayerWidgetProvider` does **not** trust `trigger_millis` — it recomputes
+yesterday's, today's and tomorrow's times with `PrayerCalculator` on every
+update (falling back to the stored `HH:mm` strings only when there are no
+coordinates), and `WidgetState` decides what to show from them, by the app's
+own rules: count down to the next Adhan; count *up* inside the Iqamah window
+(30 min, 15 after Maghrib) in the danger red; switch the day strip to
+tomorrow at Isha + 35 min. `WidgetState` is pure Kotlin and unit-tested
+(`android/app/src/test/.../WidgetStateTest.kt`, run with
+`./gradlew :app:testDebugUnitTest --tests "*WidgetStateTest"`).
+
+After each update the widget arms its **own** alarm for the next moment any of
+that changes, so it stays right even if the scheduler's per-prayer refreshes
+are missing; `onDisabled` cancels it.
+
+It has four layouts sharing view ids — `widget_prayer_{small,square,medium,
+large}.xml`. Android 12+ gets all four in one `RemoteViews(Map<SizeF, …>)`
+and shows the closest fit; older versions pick by the reported size in
+`layoutFor()`. Keep the `*_MIN` sizes in step with what the layouts really
+need: a 4x1 on a Pixel launcher is only ~105dp tall. The widget uses the
+system font on purpose — see DESIGN_IDENTITY.md §3.
 
 ### Countdown & Adhan playback
 
-- `PrayerCountdownService` — foreground service, ticks every 1s via
-  `postAtTime(SystemClock.uptimeMillis)` (Doze-resilient), and distinguishes
-  "counting down to next prayer" from "currently in the Iqamah window" (15
-  min after Maghrib, 30 min after other prayers) as separate states.
+- `CountdownNotification` — the ongoing "time to the next prayer"
+  notification, and **not** a service: Android's own notification chronometer
+  (`setUsesChronometer` + `setChronometerCountDown`, header row) ticks it, so
+  the app only re-posts when the content changes — the next Adhan, the end of
+  an Iqamah window (count *up*, 15 min after Maghrib, 30 after others; the
+  caption's red span was drawn grey by SystemUI on the Android 16 emulator;
+  only a custom layout would guarantee it),
+  the switch to tomorrow at Isha+35m — from one alarm per change (request code
+  7400 → `CountdownNotificationReceiver`). Its state is the widget's
+  (`PrayerWidgetProvider.compute` / `WidgetState`), so the two can't disagree.
+  It replaced a `specialUse` foreground service that re-rendered every second;
+  don't bring a service back for it — that type needs a Play declaration and
+  is the riskiest one in review. On Android 14+ the user can swipe it away; it
+  returns at the next change, and the Settings switch turns it off.
 - `PrayerAlarmReceiver` (fired by the `AlarmManager` alarm above) starts
   `AdhanAlarmService`, which plays audio via `AdhanPlayer`
-  (`AdhdanPlayer.kt`) on the `ALARM` audio stream so it isn't ducked, using a
-  custom `RemoteViews` notification with a Stop action. The volume keys and
-  the power button (seen as screen on/off broadcasts, ignored for the first
-  2s) also stop it. If Android refuses to start the service — the inexact
+  (`AdhdanPlayer.kt`) on the `ALARM` audio stream so it isn't ducked, in the
+  foreground with `AdhanNotification` — colorized to the brand navy, in the
+  widget's palette (`res/values/brand_colors.xml`), with a Stop button in both
+  its collapsed and expanded `RemoteViews`. The collapsed view is one line on
+  purpose: Android 12+ gives it 48dp, and a line of Arabic is ~25dp. Swiping
+  the notification away (its delete intent), the volume keys and the power
+  button (seen as screen on/off broadcasts, ignored for the first 2s) also
+  stop it. If Android refuses to start the service — the inexact
   fallback alarm used without exact-alarm permission can't start a foreground
   service on Android 12+ — the receiver falls back to `AdhanVibrator`'s buzz
   and notification rather than staying silent.
 - `BootReceiver` re-arms everything (`AlarmSchedulerHelper.rescheduleAllFromPrefs`
-  + countdown service) after reboot/app-update.
+  + `CountdownNotification.refresh`) after reboot/app-update.
+- The Adhan recordings are `res/raw/adhan{1,2,3,6,7}.mp3`, listed once in
+  `lib/services/adhan_sounds.dart` (ids are raw-resource names; a stored id
+  that isn't shipped resolves to `adhan1`) and mapped in
+  `AdhanPlayer.getSoundResId`. `test/adhan_sounds_test.dart` keeps the three
+  in step. `adhan4`/`adhan5` were removed for v1 over rights uncertainty —
+  don't reuse those ids for different recordings.
 
 ### Dart app structure (`lib/`)
 
@@ -168,6 +223,24 @@ prayers before that was fixed).
 - `prayer_alarm_scheduler.dart` lives at the `lib/` root (not under any of
   the above folders) since it's the cross-cutting bridge into the native
   side described above.
+
+### Adhkar
+
+The fifth tab (`AdhkarScreen`, in the middle of the nav bar) with its reader
+(`AdhkarReaderScreen`) and tasbih (`TasbihScreen`). The texts are bundled
+offline in `assets/adhkar/adhkar.json` (Hisn al-Muslim; shape documented in
+`lib/model/dhikr.dart`), with flat white SVG icons beside it. Rules:
+- Cairo has no Quranic pause marks (U+06D6–U+06ED, including the U+06DD
+  verse end): verse numbers go in ﴿١﴾ and the text carries no pause marks;
+  `test/adhkar_data_test.dart` enforces it.
+- The adhkar "day" rolls over at 03:00, not midnight (`AdhkarProgress.dayKey`),
+  so the sleep adhkar read after midnight still count for the evening before.
+- What's "due now" is `suggestAdhkar()` (`services/adhkar_schedule.dart`,
+  pure, tested in `test/adhkar_schedule_test.dart`): after-prayer for 45 min
+  after each Adhan, then morning Fajr→Dhuhr, evening Asr→Isha, sleep from
+  Isha + 35 min (when `prayerTimesProvider` switches to tomorrow) until Fajr.
+- After-prayer items vary by prayer: `count_after` (e.g. the Quls ×3 after
+  Fajr and Maghrib) and `only_after`.
 
 Prayer times come from local astronomical calculation on both sides
 (`adhan_dart` / `adhan2`), never from the network. The only network use is
