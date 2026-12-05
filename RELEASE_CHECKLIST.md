@@ -4,6 +4,27 @@ Tick an item only after it has been **verified**, and record the evidence or
 where it is logged. Running a command is not verification. Its result is.
 The exact Console answers are in `PLAY_STORE_CHECKLIST.md` (§ below).
 
+## RC2 (1.0.0+2), prepared 5 Dec. Uncommitted, in `../Adhanuk-rc2`
+
+The RC1 items below stay as they were. RC2 has to pass these before closed
+testing:
+
+- [ ] **You** listen to `adhan8` and `adhan9` end to end (device checklist E)
+- [x] `adhan8` trimmed to 195.2 s with a 0.8 s fade-out: you approved it 5 Dec, and it is applied.
+      SHA-256 `2c50832d…1782`, 195.20 s. Analysis: all 12 phrases intact, natural decay before the fade
+- [x] AAB rebuilt after the trim. Signer, versionCode 2 and the `res/raw` hashes re-verified
+      (PUBLISHING_PROGRESS, RC2 entry)
+- [x] `flutter analyze` clean, `flutter test` and Kotlin tests pass on the
+      RC2 tree (PUBLISHING_PROGRESS, RC2 entry)
+- [x] Signed AAB verified: `com.ki1lux.adhani`, vc 2, target 36, RC1's signer.
+      (the first build had the untrimmed `adhan8`; superseded by the rebuild)
+- [x] Emulator: upgrade from RC1, locked-screen Adhan, retired-id fallback,
+      power-button and notification Stop, natural end, reboot re-arm
+- [ ] Physical device: `RC2_PLAN.md` checklist
+- [ ] Your approval to commit on `release/1.0.0-rc2` and tag `v1.0.0+2`
+- [x] CC0 evidence archived; performer-authority uncertainty documented
+      (PUBLISHING_RESEARCH §5.8). **Not resolved**
+
 ## A. Build
 
 - [x] `flutter analyze` clean: "No issues found!" (5 Dec 2026)
@@ -58,6 +79,8 @@ The exact Console answers are in `PLAY_STORE_CHECKLIST.md` (§ below).
 - [ ] FGS declaration: `mediaPlayback` only, with a **re-recorded** video showing the user enabling the Adhan (§4). No `specialUse` since D2
 - [ ] App access, Ads, Ad ID, Content rating, Target audience 13+, News, Government, Financial (§5)
 - [ ] **Health apps declaration**: "My app doesn't provide any health features"
+- [x] Adhan recordings: five kept **provisionally** on the distributor's consent (not copyright-cleared), Jenkins and One TV excluded. Your decision, 5 Dec. Residual risk and response plan: PUBLISHING_RESEARCH §5.4. Evidence and SHA-256 chain: `docs/evidence/islamic-network/`
+- [ ] Adhan evidence complete: screenshot of post 1106 added; `raw/` archive backed up
 - [ ] Category Lifestyle, contact details
 - [ ] Countries: Algeria only on the closed track (and production); no EEA country, no UK; list read back after saving
 - [ ] Adhkar texts proofread (§9)

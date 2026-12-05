@@ -28,7 +28,7 @@ Status key: ✅ verified, with evidence in PUBLISHING_PROGRESS · 🟡 partly do
 |---|---|---|
 | D1 | Commit strategy: `release/1.0.0`, three commits, `main` untouched until the release is verified and published | ✅ Approved and carried out (5 Dec) |
 | D2 | Countdown: replace the `specialUse` service with a chronometer notification if that keeps the functionality | ✅ Done. Every state and transition kept, verified on the emulator incl. a real Adhan. **One cosmetic loss:** Android 16 draws the Iqamah caption grey instead of red (the old service very likely had the same loss). Your call whether that counts as "functionality"; I judged it doesn't (PUBLISHING_RESEARCH §9). `FOREGROUND_SERVICE_SPECIAL_USE` removed |
-| D3 | Remove `adhan4` and `adhan5`; verify the rest | ✅ Removed. The five remaining recordings: distributor permission only, no licence published (PUBLISHING_RESEARCH §5) |
+| D3 | Remove `adhan4` and `adhan5`; verify the rest | **RC2 (prepared 5 Dec, uncommitted):** all five replaced by two CC0 recordings (Asim Javed). See PUBLISHING_RESEARCH §5.8 and RELEASE_CHECKLIST's RC2 section. ✅ Removed. **Re-assessed 5 Dec with your thread-264 evidence:** the five shipped recordings have the distributor's written consent. They are **not** copyright-cleared or licensed: Islamic Network says the copyright is the reciters' and it can't authorise use. **Your decision (5 Dec):** keep the five in RC1 provisionally and exclude Jenkins and One TV, with the residual risk documented. That risk includes giving the DDA §11.2 rights warranty without rights-holder authorisation (PUBLISHING_RESEARCH §5.2, §5.4) |
 | D4 | Store icon to 32-bit PNG with alpha | ✅ 512×512 RGBA, 16,958 bytes. Pixel-identical RGB, original kept |
 | D5 | Trader status | ⛔ **Yours to submit.** Your preliminary choice is non-trader, and it is consistent with Google's page (PUBLISHING_RESEARCH §7) |
 | D6 | Privacy policy URL while `main` lags (see phase 4) | ⛔ Yours. Recommendation: (a) |
@@ -103,7 +103,7 @@ the closed release's first publish ("can take several hours") vary. **About
 | Release smoke test of the **current** build | ✅ emulator | Android 16 emulator, release build, 5 Dec: onboarding, times, countdown notification, alarms, sound picker, a real Adhan. Results in PUBLISHING_PROGRESS. Not a substitute for the device tests |
 | Physical-device tests | ⏳ | `REAL_DEVICE_TEST_PLAN.md`: 0 of about 50 run |
 | Adhkar proofreading | ⏳ | PLAY_STORE_CHECKLIST §9. Blocks production, not the closed test |
-| Adhan recordings rights | ✅ D3 | Two removed. Five kept on the distributor's permission. Save a PDF of the forum thread (PUBLISHING_RESEARCH §5) |
+| Adhan recordings rights | 🟡 D3 | SHA-256 chain CDN → tag → RC1 verified for all five. Five kept provisionally on the distributor's consent (not copyright-cleared); two excluded. Evidence archived in `docs/evidence/islamic-network/`. Open: file the screenshot and a PDF of the threads; your 5 Dec follow-up in thread 264 is unanswered (PUBLISHING_RESEARCH §5.5) |
 
 ### 2. Developer account — 🟡
 
@@ -256,6 +256,11 @@ Follow-ups for v1.1, not blocking v1:
   audio hardening (PUBLISHING_RESEARCH §3).
 - If device tests C8/C9 show it's needed: a custom countdown layout (red
   caption, no clipping), as the Adhan notification already has.
+- **In-app credits** for the reciters and AlAdhan.com, wording in
+  PUBLISHING_RESEARCH §5.6 (no implied ownership or endorsement).
+- **Adhan recordings with clean rights:** commission one or two (default
+  sound), and ask the reciters of the five for direct written permission
+  (PUBLISHING_RESEARCH §5.7).
 
 ---
 
@@ -272,5 +277,7 @@ Follow-ups for v1.1, not blocking v1:
 | B9 | Re-recorded Adhan FGS video | you (needs a phone with audio) | 4 |
 | B10 | Privacy policy URL choice (D6) | you | 4 |
 | B11 | Algeria availability in the Countries picker | you, in the Console | 7 |
+
+| B12 | Licensing evidence: API archive ✅ done (`docs/evidence/islamic-network/`). Still yours: add the screenshot of post 1106 and PDFs of the key threads, and back up `raw/` (git-ignored) | you | nothing technically; it's what you'd show Google after an IP complaint |
 
 Resolved 5 Dec: B2 (D1, commits), B4 (D2–D4, build changes).

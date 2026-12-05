@@ -198,7 +198,7 @@ class AdhanAlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val prayerName = intent?.getStringExtra("prayerName") ?: "الصلاة"
         val prayerTime = intent?.getStringExtra("prayerTime") ?: "حان وقت الصلاة"
-        val soundName = intent?.getStringExtra("soundName") ?: "adhan1"
+        val soundName = intent?.getStringExtra("soundName") ?: AdhanPlayer.DEFAULT_SOUND
 
         currentPrayerName = prayerName
         currentPrayerTime = prayerTime

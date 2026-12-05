@@ -178,7 +178,7 @@ class MainActivity : FlutterActivity() {
             // preview an honest rehearsal — same stream, same volume, same
             // audio-focus behaviour as the real thing.
             "previewAdhan" -> {
-                val soundName = call.argument<String>("soundName") ?: "adhan1"
+                val soundName = call.argument<String>("soundName") ?: AdhanPlayer.DEFAULT_SOUND
                 previewActive = true
                 AdhanPlayer.play(this, AdhanPlayer.getSoundResId(this, soundName)) {
                     previewActive = false

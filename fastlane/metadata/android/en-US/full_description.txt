@@ -6,7 +6,7 @@ Features
 • The five daily prayer times, calculated on your device, with the Hijri date (Umm al-Qura calendar).
 • 23 calculation methods, including Algeria, Umm al-Qura, the Egyptian General Authority of Survey and the Muslim World League.
 • The Adhan sounds on time even when the app is closed, and after the phone restarts.
-• Five Adhan recordings, and a setting per prayer: Adhan, vibrate, or silent.
+• Two Adhan recordings, full and short, and a setting per prayer: Adhan, vibrate, or silent.
 • Stop the Adhan from the notification, with the volume buttons, or with the power button.
 • A live countdown to the next prayer in the app, and in an ongoing notification you can turn off.
 • A home-screen widget that moves on to the next prayer on time.

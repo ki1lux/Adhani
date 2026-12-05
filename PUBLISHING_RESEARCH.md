@@ -212,45 +212,282 @@ follow-up in the master plan, phase 12.
 | Store graphics | Icon: "32-bit PNG (with alpha)", 512×512, ≤1 MB. Feature graphic: 1024×500 JPEG or 24-bit PNG, no alpha. 2–8 phone screenshots, sides 320–3840 px, ratio ≤2.3:1 | [9866151](https://support.google.com/googleplay/android-developer/answer/9866151) | ✅ Feature graphic and six 1080×1920 screenshots are correct. **Icon converted 5 Dec (D4):** now 512×512 RGBA, 16,958 bytes. Every RGB value is unchanged and the alpha is fully opaque (pixel compare), and a JPEG render matches the original byte for byte. Original kept in `design/store/icon-512-rgb-original.png` |
 | July 2026 policy update | Geofencing FGS removal, SMS/call log, children's anonymous chat, earned-wage loans | [17134731](https://support.google.com/googleplay/android-developer/answer/17134731?hl=en) | ✅ None apply |
 
-## 5. Intellectual property: the Adhan recordings
+## 5. Intellectual property: the Adhan recordings (re-assessed 5 Dec)
 
-**Decision D3 (5 Dec): `adhan4` and `adhan5` removed.** The files are deleted
-(`git rm`; recoverable from history), along with their entries in
-`AdhanPlayer.getSoundResId` and the picker. The picker list now lives in one
-place, `lib/services/adhan_sounds.dart`. A stored `adhan4` or `adhan5` choice
-falls back to `adhan1` (Alafasy), and `test/adhan_sounds_test.dart` keeps the
-list, `res/raw` and the Kotlin mapping in step. The emulator's picker shows 5
-recordings. Store text now says "five" (both locales), screenshot 4 was
-regenerated, and README's credits were updated.
+**Status:** the five shipped recordings are kept **provisionally**. They have
+the **distributor's consent**. They are **not copyright-cleared and not
+licensed**: the copyright holders (the mu'adhins, per Islamic Network's
+staff) have given no authorisation. Karl Jenkins and Dubai One TV are
+excluded. This is not legal advice. The evidence is archived in
+`docs/evidence/islamic-network/`.
 
-**Licensing of the five that remain: verified as far as public sources go.**
+### 5.1 The evidence
 
-| id | Reciter (picker) | Source on aladhan.com/download-adhans | Licence found |
+**E1. Your permission request: [thread 264](https://community.islamic.network/d/264-permission-to-bundle-adhan-audio-in-a-published-free-android-app).**
+- **Question** (you, 5 Aug 2026 20:35 UTC). It names Adhani and
+  `com.ki1lux.adhani`, and describes the use:
+  - a free app, no ads, no IAP;
+  - all **seven** recordings bundled in the APK, not streamed;
+  - offline playback via AlarmManager;
+  - published on Google Play.
+
+  It quotes the credits page ("own and retain their respective copyrights")
+  and asks (a) whether you may include them and (b) what attribution is
+  wanted.
+- **Answer** (`gokboru`, forum groups **Admin + Staff**, 6 Aug 2026 10:06
+  UTC): "The files are available anyone to use as they see fit, but yes, the
+  reciters still retain their copyrights." And: "There are no attribution
+  requirements per se."
+- **Your follow-up** (5 Dec 2026 17:12 UTC) asks whether the permission
+  covers redistribution, and whether any recording has its own restrictions.
+  It was **unanswered** when this was written.
+- Archived from the forum's public API on 5 Dec 2026 17:31 UTC, in
+  `docs/evidence/islamic-network/raw/` (with SHA-256 manifest). Your
+  screenshot of the reply is a second copy. *Its file location is still to
+  be recorded (§5.5).*
+- The same day as the reply, commit `498fac1` (6 Aug 2026, "get permision to
+  use adhan audio") replaced `adhan1–3` and added `adhan4–7`.
+
+**E2. Other staff answers in the same forum.** Read via the API on 5 Dec.
+Staff = the Admin + Staff accounts `meezaan` and `gokboru`.
+
+| Thread | Date | Staff statement (short quotes) |
+|---|---|---|
+| [232](https://community.islamic.network/d/232-request-to-use-your-adhan-audio-in-a-non-commercial-islamic-app) | 8–9 May 2026 | Bundling in a free app: "It is permitted and there are no conditions per se." Pressed on bundling and Play/App Store distribution, the "yes" stands; the CDN rate limit is irrelevant if bundled |
+| [255](https://community.islamic.network/d/255-permission-to-bundle-an-adhan-audio-file-in-our-android-app-nurafiq) | 16 Jul 2026 | Bundle offline? / attribution? / redistribution restrictions? → "Yes." / "No." / "No." |
+| [256](https://community.islamic.network/d/256-audio-licensing-query-for-azan-pro-app) | 17 Jul 2026 | "The files are public domain - the copyright, nonetheless, belongs to the mu'adhins." |
+| [296](https://community.islamic.network/d/296-adhan-audio-licensing-inquiry-following-your-quran-recitation-licensing-model) | 30 Sep 2026 | "The Adhan files are also sourced from the public domain." "There is really no other information we can provide about them from a legal perspective." |
+| [326](https://community.islamic.network/d/326-permission-to-bundle-four-adhan-recordings-in-a-free-app-quran-azkar) | 27 Oct 2026 | About a9, a1, a2, a11 (four of ours): "we cannot give any written confirmations"; "the adhans are not copyrighted to us, so there is no permission for us to grant." |
+| [337](https://community.islamic.network/d/337-permission-and-credit-for-bundling-adhan-audio) | 9 Nov 2026 | "the copyrights for those files belong to the reciters - we cannot grant permission for their usage". "public domain files in theory, so you may do with them as you please", but the reciters "can come and ask you to remove them if they think your use is improper." |
+| [340](https://community.islamic.network/d/340-permission-to-bundle-a-short-adhan-clip-a4mp3-in-the-fitdeen-android-app) | 9 Nov 2026 | About a4: "We cannot give permission as we are not copyright holders." "If you want express permission, you'll have to reach out to One TV or Mishary Al Afasy himself." |
+| [319](https://community.islamic.network/d/319-adhan-recordings-who-are-the-muezzins-and-confirmation-of-use) | 26 Oct 2026 | Asked who the muezzins are and where the recordings were made: points to the list in aladhan.com's `/play` player. No provenance given |
+
+No staff answer mentions a3 (Karl Jenkins) at all. Thread 335, which asks
+about a1 and a4, has no staff reply.
+
+**E3. The site.** The [credits and terms page](https://aladhan.com/credits-and-terms)
+credits the reciters, and credits Karl Jenkins for "The adhan from *The Armed
+Man: A Mass for Peace*". It says that all audio files "own and retain their
+respective copyrights". There is no licence (CC or other) on any page.
+Islamic Network's general T&C has no content-licensing clause.
+
+**E4. The files themselves.** Verified 5 Dec.
+- All seven files the app shipped are **byte-identical** to
+  `cdn.aladhan.com/audio/adhans/*`: each CDN ETag equals the local MD5, and
+  the sizes match (header requests).
+- For the **five shipped in RC1**, SHA-256 matches at three points: the CDN
+  original (streamed and hashed, not saved), the file in git at tag
+  `v1.0.0+1`, and the entry inside RC1's bundle. The table is in
+  `docs/evidence/islamic-network/README.md`. The mapping therefore rests on
+  content, not on file names.
+- Mapping: `adhan1`=a9, `adhan2`=a1, `adhan3`=a2, `adhan4`=a3, `adhan5`=a4,
+  `adhan6`=a7, `adhan7`=a11.
+- Embedded tags, by file:
+  - `adhan4` (a3) is tagged album "The Armed Man: A Mass For Peace", title
+    "Call To Prayers", track 02, year 2001, artist Karl Jenkins, with
+    cover art. That is a track from a commercial CD release.
+  - `adhan5` (a4) carries a `dash` container brand, typical of audio
+    extracted from a streamed video.
+  - `adhan6` (a7) was transcoded from an MP4 file dated 2011.
+  - The others carry only encoder tags (no source).
+
+### 5.2 Four different things, kept apart
+
+| | Question | Answer for the five shipped recordings | Basis |
 |---|---|---|---|
-| `adhan1` | Mishary Alafasy | Alafasy recording | None stated |
-| `adhan2` | Ahmad al-Nafees | a1 | None stated |
-| `adhan3` | Hafiz Mustafa Özcan | a2 | None stated |
-| `adhan6` | Mishary Alafasy, «أذان آخر» | a7 "Another Adhan by Alafasy" | None stated |
-| `adhan7` | Mansour Al-Zahrani | a11 | None stated |
+| **1. Islamic Network's consent** | Does the distributor object to our use? | **No objection, in writing.** Specific to Adhani and the use: bundled, offline, free, Google Play. No attribution condition | E1 (thread 264, post 1106); consistent with 232, 255 |
+| **2. Copyright ownership** | Who owns the rights in each recording? | **The mu'adhins/reciters**, per the distributor's staff. **Not** Islamic Network. Who owns the sound recordings themselves (a producer or broadcaster?) isn't known, because no provenance is published | E1 ("reciters still retain their copyrights"); 256, 337, 340 |
+| **3. Authorisation from the copyright holders** | Has any rights holder authorised the use? | **No.** None has been asked or has answered. Islamic Network says it cannot grant permission on their behalf ("there is no permission for us to grant") and won't give written confirmations | 326, 337, 340 |
+| **4. Google Play's requirement** | What does Google require of us? | **Rights to distribute third-party material.** The developer warrants it in the Distribution Agreement. Items 1–3 don't fully meet it | See below |
 
-- [Official, distributor] The aladhan credits say the audio files' owners
-  "own and retain their respective copyrights". No licence (CC or otherwise)
-  is published for any of them.
-- [Distributor permission] On 5 Aug 2026, Islamic Network staff said the files
-  are "available anyone to use as they see fit". The screenshot is on file,
-  and the thread is [community.islamic.network/d/264](https://community.islamic.network/d/264-permission-to-bundle-adhan-audio-in-a-published-free-android-app).
-  That page needs JavaScript and could not be re-read automatically. **Open
-  it in a browser and save a PDF of it next to the screenshot.**
-- [Inference] This is permission from the distributor, not a licence from
-  the reciters or producers. No public source lets us verify the rights chain
-  further. The remaining risk is a takedown complaint, not a review
-  rejection. It is lower than for the two removed tracks, which were a
-  commercial album track and a TV recording. Doing more would mean writing to
-  the reciters, which is out of proportion for a free app.
-- **Mapping caveat:** two of the ids map to the download page's
-  numbering by reciter and name. `adhan1` versus a9 "Yet Another Adhan"
-  (both Alafasy) was not matched by audio fingerprint. Either way, the
-  reciter and the source are the same.
+**Google Play's requirement [Official].**
+- [Developer Distribution Agreement](https://play.google/developer-distribution-agreement.html):
+  - **§11.2:** you warrant that you have "the right to distribute the
+    third-party material in the Product". You must not submit third-party IP
+    unless you own the rights or have permission from their rightful owner.
+  - **§14.1(b):** you indemnify Google against IP claims.
+  - **§8.2:** you may remove a product over an infringement allegation, and
+    must notify Google when you do.
+- [Intellectual Property policy](https://support.google.com/googleplay/android-developer/answer/9888072):
+  - Content must be your own, or you must have "the necessary licenses and/or
+    permissions".
+  - Developers "may be required to provide evidence of their rights".
+  - Advice: obtain written documentation or a licence for any third-party IP.
+- [Account page](https://support.google.com/googleplay/android-developer/answer/9023898):
+  - App removals, suspensions and warnings all "count as strikes".
+  - Multiple or egregious violations can terminate the account.
+  - Google need not warn before suspending.
+
+**What follows [inference].** Islamic Network's consent is real and
+documented, but it is permission from the distributor, not from the
+"rightful owner" named in §11.2. By publishing with these five recordings
+you give the §11.2 warranty **without rights-holder authorisation behind
+it**. That is the residual risk, stated plainly.
+- How likely is a problem? Nothing indicates a complaint so far. These are
+  widely circulated recordings. Staff describe the reciters' likely course
+  as asking for removal.
+- How bad would one be? An upheld complaint is a strike on a new account.
+
+**Not to do:** submit Islamic Network's statement through Google's
+[advance-notice form](https://support.google.com/googleplay/android-developer/answer/6320428)
+as "documentation proving that you have permission". It doesn't prove
+permission from the rights holders. Presenting it that way would overstate
+it. Keep it ready to show **honestly for what it is**: the distributor's
+consent, if Google asks.
+
+**Other points the evidence leaves open**
+- **"Public domain"**: staff use the phrase in the same sentences that say
+  the reciters own the copyright. It has no legal weight here.
+- **Provenance**: where each file was obtained isn't stated anywhere.
+- **Layers of rights**: performance, sound recording and published work.
+  None is addressed for any file.
+
+### 5.3 Recording by recording
+
+| id (CDN) | Recording | Evidence specific to it | Classification |
+|---|---|---|---|
+| `adhan1` (a9) | Alafasy, "Yet Another Adhan" | Distributor consent (E1, E2: 326 names a9). Source not stated. Alafasy's own app is "© Alafasy Berhad", a company, so the rights holder is active [inference] | **Distributor consent only.** Retained provisionally; not copyright-cleared |
+| `adhan2` (a1) | Ahmad al-Nafees | Distributor consent (E1, E2: 326 names a1). Source not stated | **Distributor consent only.** Retained provisionally; not copyright-cleared |
+| `adhan3` (a2) | Hafiz Mustafa Özcan | Distributor consent (E1, E2: 326 names a2). Source not stated | **Distributor consent only.** Retained provisionally; not copyright-cleared |
+| `adhan4` (a3) | Karl Jenkins, *The Armed Man* | The file is a track from the 2001 commercial album (its own tags). Three layers: the label's sound recording (editions credited to Virgin / EMI Classics / Decca; sources conflict), the muezzin's performance (not named in any source found), and the work as published in Jenkins' score (Boosey & Hawkes publishes it). The adhan text and call are traditional, but the recording isn't. The distributor disclaims rights, and staff never addressed a3 | **Rights unclear / do not include** |
+| `adhan5` (a4) | Alafasy, Dubai One TV | Staff, for this file: "reach out to One TV or Mishary Al Afasy himself". A broadcaster's recording, apparently extracted from video (E4) | **Rights unclear / do not include** |
+| `adhan6` (a7) | Alafasy, "Another Adhan" | Distributor consent (E1). Transcoded from a 2011 MP4 (E4), so possibly from a video; origin unknown | **Distributor consent only.** Retained provisionally; not copyright-cleared. Provenance weakest of the five |
+| `adhan7` (a11) | Mansour Al-Zahrani | Distributor consent (E1, E2: 326 names a11). Source not stated | **Distributor consent only.** Retained provisionally; not copyright-cleared |
+
+All five also fall under **"additional confirmation required"** for full
+clearance: only the reciter, or whoever holds the recording, can give it. You
+have decided to ship them provisionally without it (5 Dec). §5.4 states the
+risk.
+
+### 5.4 Release decision (yours, 5 Dec): five provisionally, two excluded
+
+- **Retained provisionally in RC1:** `adhan1, 2, 3, 6, 7`. The basis is the
+  distributor's specific written consent and the absence of any sign of a
+  label or broadcaster. They are **not** cleared: §5.2's warranty gap
+  applies.
+- **Excluded:** `adhan4` (Jenkins: a commercial album track by its own tags)
+  and `adhan5` (One TV: staff point to One TV and Alafasy as the people to
+  ask). Positive evidence of another rights holder, and no authorisation.
+- **Residual risk, documented:** a rights holder (a reciter, or a producer
+  unknown to us) can complain to Google at any time.
+  - **Possible outcomes:** removal of the app or update until it's fixed;
+    a strike on the account; with repetition, account termination.
+  - **We could also be asked** for evidence we don't have: rights-holder
+    authorisation.
+- **Response plan, if a complaint or a removal request arrives:**
+  1. Ship an update without the named recording, the same day if possible.
+     `resolveAdhanSound` moves stored choices to `adhan1`. If `adhan1` is
+     the one named, change the default first.
+  2. Notify Google per DDA §8.2 if you remove it for that reason.
+  3. Reply to the complainant. Don't argue ownership: we have none to argue.
+  4. Log it in PUBLISHING_PROGRESS.
+- **To reduce the risk later** (§5.7): replace the recordings with
+  directly licensed or commissioned ones.
+
+### 5.5 Evidence kept
+
+- **`docs/evidence/islamic-network/README.md`:** every staff statement, with
+  thread, post id, author role, UTC date and URL. Also the SHA-256 table
+  linking each shipped file to its CDN original.
+- **`docs/evidence/islamic-network/raw/`:** the unedited API responses for
+  threads 264, 232, 255, 256, 296, 319, 326, 337 and 340, every post,
+  retrieved 5 Dec 2026 17:31 UTC, with a SHA-256 manifest. It is
+  **git-ignored**, because the posts are other people's and the repo is
+  public. Back it up yourself.
+- **Still to add (you):** the screenshot of post 1106 (6 Aug 2026 10:06 UTC);
+  where to put it is in the evidence README. Also PDFs of the five key
+  threads as rendered pages: the JSON is the record, the PDFs are easier to
+  show someone.
+
+### 5.6 In-app credits (future release, not RC1)
+
+Islamic Network requires no attribution. Credit anyway: your request to them
+said you would, and it's right towards the reciters. Requirements: name the
+reciters, name the source, and don't imply that Adhani or Islamic Network
+owns the recordings.
+
+Proposed, for Settings → a «شكر وتقدير» section near «تصميم وتطوير»:
+
+> **أصوات الأذان**
+> مشاري راشد العفاسي · أحمد النفيس · حافظ مصطفى أوزجان · منصور الزهراني
+> التسجيلات متاحة عبر موقع AlAdhan.com (Islamic Network).
+> حقوق التسجيلات محفوظة لأصحابها.
+
+English (README already similar): *Adhan recordings: Mishary Rashid
+Alafasy, Ahmad al-Nafees, Hafiz Mustafa Özcan, Mansour Al-Zahrani. Made
+available by AlAdhan.com (Islamic Network). All rights in the recordings
+belong to their owners.*
+- "Made available by" (متاحة عبر), not "licensed by" or "from our partner".
+- No logo, and no wording suggesting endorsement.
+- Keep the list in step with `adhan_sounds.dart`.
+
+The prayer-time and Hijri credits that already exist stay.
+
+### 5.7 Alternatives for future releases
+
+Researched 5 Dec. Nothing here is decided.
+
+| Option | What it gives | Effort and cost | Caveats |
+|---|---|---|---|
+| **A. Direct permission from the reciters** of the five, e.g. Alafasy, whose app is "© Alafasy Berhad" | Closes the §11.2 gap for the recordings we already ship | Letters or emails; unknown response | No public licensing channel was found for any of them. Get a written, signed grant that names the app, bundling, worldwide and perpetual use. A reply that only says "no objection" repeats today's position |
+| **B. Commission original recordings** from a mu'adhin, e.g. a local mosque in Algeria | Full rights, under a contract you control. A Maghreb-style adhan suits the audience | A recording session (or a good home recording) plus a fee or donation; a written agreement | The agreement should cover: a licence or assignment of the recording; the performer's consent to use his voice and name; worldwide, perpetual use in apps; the right to edit and trim; credit. Moral rights can't be waived in some civil-law countries, Algeria likely among them [not verified]. Have it checked locally |
+| **C. Freely licensed recordings** (Freesound CC0/CC BY; Wikimedia Commons CC BY-SA) | A licence on paper, today | Free | Mostly street or field recordings: traffic, air-con, PA systems, birds. Too noisy for an alarm. The uploader isn't always the performer, and one "CC0" Freesound file says it was taken from YouTube. BY-SA brings share-alike questions. Check each file's provenance. Low suitability |
+| **D. Paid stock libraries** (Pond5, AudioJungle/Envato, Shutterstock, Artlist) | A commercial licence | Per-track fee | Their licence pages returned HTTP 403 to automated reading, so not verified. Stock licences often forbid **standalone redistribution** of audio, and an alarm app plays the file more or less standalone. Read the clause on "end products" and apps before buying |
+
+**Recommendation for v1.1+:** B first (one or two commissioned recordings
+with clean rights, made the default), and A in parallel for whichever of the
+five matter most to users. C and D only after checking each specific file.
+
+### 5.8 RC2 (1.0.0+2): the five replaced by CC0 recordings (prepared 5 Dec, uncommitted)
+
+**Decision (yours, 5 Dec):** priority is speed, so stop pursuing the old
+recordings, and commission a recording only if no suitable licensed one exists.
+RC2 ships two recordings by **Asim Javed**, both CC0 1.0 on the Internet
+Archive. They are the first and second Friday adhan of 17 May 2024, at
+"ICR". The five aladhan.com recordings are gone from RC2. RC1 still has
+them and is untouched. Evidence: `docs/evidence/rc2-audio/`.
+
+| | Old five (RC1) | RC2 |
+|---|---|---|
+| Licence | None. The distributor consented but disclaims any rights | **CC0 1.0** on each item: worldwide waiver, commercial use, no attribution |
+| Who granted it | Islamic Network, which says it holds no copyright | The uploading account. It has archived this mosque's services since 2017 |
+| Performer | Commercially active reciters | Named on the item ("Called by: Asim Javed") |
+| Performer's consent | Not obtained | **Not documented.** See below |
+| Origin | Commercial or broadcast productions | The mosque's own recording (lossless WAV, identical channels: a mixer feed) |
+
+**What remains uncertain.** We do not know that the uploader had the
+authority to waive the performer's rights.
+
+- CC0 waives only what the person applying it holds.
+- The items name the muezzin but don't say who recorded them, or that he
+  agreed to a CC0 release.
+- That the mosque recorded its own service and released it with his name in
+  the title is a reasonable inference. It is **not** a documented
+  authorisation from him.
+- "ICR" isn't expanded anywhere.
+
+This uncertainty is **reduced, not eliminated**. It is much smaller than the
+old five's: there is a formal waiver on the item itself, no commercial
+producer is involved, and the performer is a mosque's own muezzin. A
+one-line written confirmation from the mosque or from Asim Javed would close
+it. That means contacting them, which needs your approval. If either objects,
+remove the file in an update (§5.4's response plan applies).
+
+**Other options checked.** Each was checked on its own page:
+
+- Moazzam Mirza, Isha adhan (archive.org): apparently uploaded by the
+  performer himself, but under the Public Domain Mark, which CC says is not
+  for one's own works. Backup only.
+- Freesound CC0 field recordings: unidentified muezzins, mostly recorded
+  through loudspeakers.
+- Wikimedia Commons: BY-SA, or provenance problems.
+- Pixabay: no standalone redistribution allowed.
+- Cambridge "Voices and Faces of the Adhan" and Green Field Recordings:
+  BY-NC-ND.
+- Archive.org copies of famous reciters, Makkah or Doha audio labelled
+  CC0/PD: the uploaders can't hold those rights.
+
+Details: `docs/evidence/rc2-audio/README.md`.
 
 ## 6. Open questions
 

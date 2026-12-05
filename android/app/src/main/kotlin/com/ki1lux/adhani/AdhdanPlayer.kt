@@ -9,6 +9,13 @@ import android.os.Build
 import android.util.Log
 
 object AdhanPlayer {
+
+    /**
+     * The sound used when none is stored, or the stored one is no longer
+     * shipped. Mirrors `defaultAdhanSound` in lib/services/adhan_sounds.dart
+     * (test/adhan_sounds_test.dart checks they agree).
+     */
+    const val DEFAULT_SOUND = "adhan8"
     private const val TAG = "AdhanPlayer"
     private var mediaPlayer: MediaPlayer? = null
     private var audioManager: AudioManager? = null
@@ -20,7 +27,7 @@ object AdhanPlayer {
      * - STREAM_ALARM: not interrupted by notification sounds
      * - GAIN_TRANSIENT_MAY_DUCK: other apps lower volume, don't pause/stop
      */
-    fun play(context: Context, soundResId: Int = R.raw.adhan1, onCompletion: (() -> Unit)? = null) {
+    fun play(context: Context, soundResId: Int = R.raw.adhan8, onCompletion: (() -> Unit)? = null) {
         stop() // Stop any existing playback first
         onCompletionCallback = onCompletion
 
@@ -99,17 +106,16 @@ object AdhanPlayer {
 
     /**
      * Get the raw resource ID for a given sound name.
-     * Maps Flutter preference names (e.g. "adhan1") to Android resource IDs.
+     * Maps Flutter preference names (e.g. "adhan8") to Android resource IDs.
      * Using explicit references prevents the Android resource shrinker from removing them.
      */
     fun getSoundResId(context: Context, soundName: String): Int {
         return when (soundName) {
-            "adhan1" -> R.raw.adhan1
-            "adhan2" -> R.raw.adhan2
-            "adhan3" -> R.raw.adhan3
-            "adhan6" -> R.raw.adhan6
-            "adhan7" -> R.raw.adhan7
-            else -> R.raw.adhan1
+            "adhan8" -> R.raw.adhan8
+            "adhan9" -> R.raw.adhan9
+            // Includes the retired adhan1–adhan7, still stored by testers of
+            // the first release candidate.
+            else -> R.raw.adhan8
         }
     }
 

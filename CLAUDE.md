@@ -200,12 +200,14 @@ system font on purpose — see DESIGN_IDENTITY.md §3.
   and notification rather than staying silent.
 - `BootReceiver` re-arms everything (`AlarmSchedulerHelper.rescheduleAllFromPrefs`
   + `CountdownNotification.refresh`) after reboot/app-update.
-- The Adhan recordings are `res/raw/adhan{1,2,3,6,7}.mp3`, listed once in
+- The Adhan recordings are `res/raw/adhan{8,9}.mp3` (Asim Javed, CC0 1.0;
+  evidence in `docs/evidence/rc2-audio/`), listed once in
   `lib/services/adhan_sounds.dart` (ids are raw-resource names; a stored id
-  that isn't shipped resolves to `adhan1`) and mapped in
-  `AdhanPlayer.getSoundResId`. `test/adhan_sounds_test.dart` keeps the three
-  in step. `adhan4`/`adhan5` were removed for v1 over rights uncertainty —
-  don't reuse those ids for different recordings.
+  that isn't shipped resolves to `defaultAdhanSound`, `adhan8`) and mapped in
+  `AdhanPlayer.getSoundResId`, whose `DEFAULT_SOUND` mirrors the Dart default.
+  `test/adhan_sounds_test.dart` keeps them all in step. `adhan1`–`adhan7`
+  were the aladhan.com recordings, removed over rights uncertainty — never
+  reuse those ids for different recordings.
 
 ### Dart app structure (`lib/`)
 

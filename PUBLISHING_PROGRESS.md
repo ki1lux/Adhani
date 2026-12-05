@@ -6,6 +6,192 @@ that answered it: the production-access questionnaire is written from this file.
 
 ---
 
+## 5 December 2026 — RC2 (1.0.0+2) prepared: CC0 recordings (uncommitted)
+
+**Where.** Worktree `../Adhanuk-rc2`, branch `release/1.0.0-rc2`, created from
+`v1.0.0+1`.
+
+**What was not touched.** RC1, its tag and branch, and the main checkout.
+Nothing committed, tagged, pushed or uploaded.
+
+**Recordings.** Asim Javed's first and second Friday adhan, both CC0 1.0 on
+the Internet Archive, ship as `adhan8` (default) and `adhan9`. The five
+aladhan.com recordings are retired. Licence, provenance and hashes:
+`docs/evidence/rc2-audio/`. The uncertainty about the uploader's authority
+over the performer's rights is documented in `PUBLISHING_RESEARCH.md` §5.8.
+It is not resolved.
+
+**Audio review (machine analysis; nobody has listened yet).**
+- `adhan9`: a complete sung adhan, clean start and end, no other content found.
+- `adhan8`: the adhan is complete by 193.7 s. It is followed by about 26 s of
+  a different, lower, partly unvoiced voice (likely du'a or speech), and the
+  file is cut off during it.
+- Trim to 195.2 s (0.8 s fade-out): **approved and applied**. See "Trim and
+  rebuild" below.
+
+**Code review.** Every path an old id takes ends in `getSoundResId`'s
+fallback to `adhan8`:
+- the alarm receiver reads the pref when it fires;
+- the service and the preview call the mapping;
+- Dart resolves and rewrites the pref on reschedule, and the picker resolves
+  before showing, saving or previewing.
+
+The Kotlin default is now one constant, and the test checks it against Dart's.
+
+**Release build** (signed via a symlink to the main checkout's
+`android/key.properties`; never printed, git-ignored).
+- `build/app/outputs/bundle/release/app-release.aab`: 51,011,061 bytes,
+  SHA-256 `9627e3f8abac56f61075c6179f455bdebcf549f3536695439ff2fe1f553cd369`.
+- `com.ki1lux.adhani`, versionCode 2, versionName 1.0.0, targetSdk 36,
+  minSdk 24.
+- `jar verified`. Signer `CN=Adhani`, SHA-256 `BC:06:56:…:24:1B`, the **same
+  as RC1**.
+- Same 11 permissions plus the AndroidX one. Single FGS type,
+  `mediaPlayback`.
+- `res/raw` = `adhan8.mp3`, `adhan9.mp3`, with hashes matching the evidence.
+- It contained the untrimmed `adhan8`, so it is superseded by the rebuild
+  below.
+
+**Emulator smoke test** (Android 16, release APK, same signer). An
+**upgrade from RC1** (versionCode 1, Fajr set to Al-Zahrani `adhan7`) to RC2,
+without opening the app:
+- The update re-armed the alarms (`MY_PACKAGE_REPLACED`).
+- The Fajr Adhan fired **with the screen locked**. `AdhanAlarmService` ran in
+  the foreground (`mediaPlayback`), with a MediaPlayer started on
+  `USAGE_ALARM`, mono 44.1 kHz. RC1's files were all stereo, so this is a
+  new file, not silence. It was still playing at 93 s, so it is `adhan8`, the
+  fallback.
+- The power button stopped it. The service, the player and the Adhan
+  notification were gone, and the countdown stayed.
+- On opening the app, Fajr's picker showed two entries, with «عاصم جاويد»
+  selected.
+- Previewing the short one played on the alarm stream. Saving gave the toast
+  «سيؤذّن الفجر بنغمة «عاصم جاويد — أذان قصير»».
+- A Dhuhr Adhan with the default voice was stopped by the notification's Stop.
+- Fajr with the short Adhan, screen locked, ended by itself after about 75 s,
+  and the Adhan notification cleared.
+- After a reboot, `BootReceiver` (delivered about 80 s late under load)
+  re-armed the next three prayers, and the countdown notification came back.
+
+**Trim and rebuild (you approved the trim, 5 Dec).**
+- `adhan8` is cut at 195.2 s, with a 0.8 s fade-out from 194.4 s. It is
+  195.20 s and 3,124,243 bytes, SHA-256
+  `2c50832dfccea5d62aae8ae8c5592395bbc783a02612ef8a349670e421ac1782`.
+  Re-encoding from the source reproduces it byte for byte, and so does
+  `adhan9`.
+- **Check (analysis, not listening):**
+  - it decodes sample-identical to the untrimmed file up to 194.3 s;
+  - all 12 sung phrases are intact, and the last ends at 193.70 s;
+  - the voice fades by itself (−31 dB at 193.5 s, −35 dB at 194.0 s) before
+    the fade starts;
+  - nothing after 193.7 s rises above −32.8 dB, and the lower second voice is
+    gone.
+- **Final AAB** (clean build): `build/app/outputs/bundle/release/app-release.aab`,
+  50,626,749 bytes, SHA-256
+  `8722e8962596f1911eadd0bb0f420f1e09bdef0fbfc8a5f9ff3907b8b044b13f`.
+  - Identity: `com.ki1lux.adhani`, versionCode 2, versionName 1.0.0,
+    targetSdk 36.
+  - Signing: `jar verified`, signer `BC:06:56:…:24:1B`, the same as RC1.
+  - 12 permissions, as RC1. Foreground-service type `mediaPlayback` only.
+  - `base/res/raw` = `adhan8` `2c50832d…1782`, `adhan9` `06ae4179…fd02f`.
+- **Same code as the smoke-tested build.** Compared with the first RC2 AAB,
+  the dex files, native libraries, manifest and resources are identical. The
+  only content change is `adhan8.mp3`. Signatures and build metadata (R8
+  build time, the dependency record, the baseline profile) also differ, as
+  every build does.
+- **Tests on the final tree:**
+  - `flutter analyze`: no issues;
+  - `flutter test`: 111/111, including the 7 sound tests;
+  - Kotlin: 35/35 (`--rerun`, 20:01 UTC).
+- **Release APK for device testing:**
+  `build/app/outputs/flutter-apk/app-release.apk`, 61,309,761 bytes, SHA-256
+  `eb82f6de44f0227e86cb959ab7969d9ed70d1fcc77e8bee0e064eeee5a45e90d`. Same
+  signer, versionCode 2, and both recordings by hash (R8 shortens the
+  resource names).
+- Backup: scratchpad `verify/app-release.rc2-final.aab`. **Not uploaded.**
+
+**Findings (pre-existing, not RC2 regressions).**
+- A large forward clock jump fires every skipped prayer's Adhan at once. The
+  receiver has no check for overdue alarms. Seen when the test clock skipped
+  Asr, Maghrib and Isha.
+- An icon tap cycles sound → vibrate → silent, while the row opens the picker.
+  Testers may find this unclear.
+
+**Not testable on the emulator:** real audio output, the volume-key stop,
+Doze and battery optimisation, OEM skins. See `RC2_PLAN.md`'s device
+checklist.
+
+---
+
+## 5 December 2026 — Adhan licensing: final documentation pass
+
+Your decision: keep the five recordings in RC1 **provisionally**; exclude
+Jenkins and One TV; document the residual risk. Docs only: RC1, the tag
+`v1.0.0+1` and the audio files are unchanged.
+
+- **Evidence archived:** `docs/evidence/islamic-network/`.
+  - `raw/` holds 36 files: unedited API JSON of threads 264, 232, 255, 256,
+    296, 319, 326, 337 and 340 and all their posts, retrieved 2026-12-05
+    17:31 UTC, with a SHA-256 manifest. Git-ignored: other people's posts,
+    public repo.
+  - `README.md` indexes each staff statement by thread, post id, author
+    role (Admin/Staff, from the API) and UTC time.
+- **SHA-256 chain verified** for the five shipped files: CDN original
+  (streamed, not saved) = `git show v1.0.0+1:…` = `base/res/raw/…` in RC1
+  (`73c1a06f…70ef`). A first pass reported 2 mismatches (a1, a7). Cause: my
+  120 s timeout cut those two streams. A re-run without a timeout gave exact
+  byte counts, curl exit 0, and matching SHA-256 and MD5 (= CDN ETag).
+- **Google's rules read:**
+  - DDA §11.2: you warrant the right to distribute third-party material,
+    from the owner or with the rightful owner's permission.
+  - IP policy: evidence of rights may be required.
+  - Account page: removals count as strikes; repeated violations can
+    terminate the account.
+
+  Conclusion: the distributor's consent doesn't fully support §11.2. That's
+  the residual risk, now stated in PUBLISHING_RESEARCH §5.2 and §5.4, with
+  a response plan.
+- **Wording corrected:** no document now calls the five cleared or licensed.
+  README credits rewritten: "made available by", distributor consent rather
+  than a licence, rights belong to their owners, removal on request.
+- **Planned, not built:** in-app credits (§5.6, wording proposed) and
+  alternatives for later releases (§5.7: commissioning recordings first,
+  then direct permission; CC and stock options checked and found weak).
+- **Uncommitted:** these doc changes, `docs/evidence/` and the README
+  change, so RC1's tag stays exactly as verified.
+
+---
+
+## 5 December 2026 — Adhan licensing re-assessment (after RC1)
+
+Prompted by your thread-264 evidence. Docs only: RC1, its tag and the
+audio files are unchanged.
+
+- **Read** (public Flarum API, no login): your thread 264 (question 5 Aug,
+  staff reply 6 Aug by `gokboru`, Admin + Staff; your follow-up today at
+  17:12 UTC, unanswered). Also threads 232, 255, 256, 296, 319, 326, 335,
+  337, 340 and 365. Two staff accounts answer them. From late Oct they say
+  Islamic Network holds no rights and "cannot grant permission", and they
+  referred a4 to One TV or Alafasy. Plus aladhan.com's download, credits and
+  terms pages, and islamic.network's terms and credits. No licence is
+  published anywhere.
+- **Verified:** all seven shipped files are byte-identical to
+  `cdn.aladhan.com/audio/adhans/*` (CDN ETag = local MD5, sizes equal; header
+  requests only). That settles the id mapping (`adhan1`=a9, `adhan6`=a7).
+- **Found:** `adhan4`'s embedded tags identify it as track 02 "Call To
+  Prayers" of the 2001 album *The Armed Man: A Mass For Peace*, with cover
+  art. `adhan5` was extracted from a streamed video (`dash` container).
+- **Assessment:** the five shipped recordings have the distributor's
+  consent, not a rights-holder licence. Jenkins and One TV are rights
+  unclear, keep them excluded. Recommendation: ship RC1 as is. Details and a
+  table per recording: PUBLISHING_RESEARCH §5.
+- **Not found:** the screenshot file. Neither of the two 6 Aug images in
+  `~/Downloads` is it (both are app screenshots).
+- **Not done:** no contact with Islamic Network (a follow-up is drafted for
+  you); no commit.
+
+---
+
 ## 5 December 2026 — Phase 2: release candidate (D1–D4)
 
 ### Your decisions and account facts

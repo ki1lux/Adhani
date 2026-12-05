@@ -8,11 +8,15 @@
 /// passed through [resolveAdhanSound] before use.
 /// `test/adhan_sounds_test.dart` keeps this list and `res/raw` in step.
 ///
-/// The recordings come from aladhan.com/download-adhans (Islamic Network);
-/// see README's credits and PUBLISHING_RESEARCH.md. `adhan4` (Karl Jenkins,
-/// a commercially released recording) and `adhan5` (from a TV channel) were
-/// removed for v1 over rights uncertainty. The remaining ids keep their
-/// numbers so a stored choice never silently changes to a different voice.
+/// Both recordings are Asim Javed's adhan at a Friday prayer (17 May 2024),
+/// released under CC0 1.0 on the Internet Archive by the account that
+/// archives that mosque's ("ICR") services; see README's credits and
+/// docs/evidence/rc2-audio/. `adhan8` is the first Friday adhan (full,
+/// 3:15, trimmed after its last phrase), `adhan9` the second (1:15). The ids `adhan1`–`adhan7` belonged to
+/// recordings removed over rights uncertainty and must never be reused for a
+/// different voice: a stored old id resolves to [defaultAdhanSound] instead.
+/// The native side keeps its own copy of the default in
+/// `AdhanPlayer.DEFAULT_SOUND`; the test checks the two agree.
 library;
 
 class AdhanSound {
@@ -25,14 +29,11 @@ class AdhanSound {
   final String name;
 }
 
-const String defaultAdhanSound = 'adhan1';
+const String defaultAdhanSound = 'adhan8';
 
 const List<AdhanSound> adhanSounds = [
-  AdhanSound('adhan1', 'مشاري راشد العفاسي'),
-  AdhanSound('adhan2', 'أحمد النفيس'),
-  AdhanSound('adhan3', 'حافظ مصطفى أوزجان'),
-  AdhanSound('adhan6', 'مشاري العفاسي — أذان آخر'),
-  AdhanSound('adhan7', 'منصور الزهراني'),
+  AdhanSound('adhan8', 'عاصم جاويد'),
+  AdhanSound('adhan9', 'عاصم جاويد — أذان قصير'),
 ];
 
 /// [stored] if the app still ships it, otherwise the default recording.

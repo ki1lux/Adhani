@@ -63,7 +63,7 @@ only: looking up the name of your city.
   Falls back to an inexact alarm if you decline the exact-alarm permission — and
   to a vibration and notification if Android then won't let the Adhan start —
   rather than going silent.
-- **Five Adhan recordings** — chosen per prayer, or vibrate / silent instead,
+- **Two Adhan recordings** (full and short) — chosen per prayer, or vibrate / silent instead,
   played on the alarm audio stream so notification sounds can't duck them.
   Stop it from the notification, the volume keys or the power button.
 - **Live countdown notification** — an ongoing notification counting down to
@@ -272,23 +272,16 @@ search on explicit submit (`test/city_search_policy_test.dart` checks it).
 - Hijri dates — Umm al-Qura, via [`hijri`](https://pub.dev/packages/hijri)
 - Place names — [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/)
 - Typeface — [Cairo](https://fonts.google.com/specimen/Cairo)
-- Adhan recordings — from [aladhan.com/download-adhans](https://aladhan.com/download-adhans)
-  (Islamic Network): Mishary Rashid Alafasy (two recordings), Ahmad
-  al-Nafees, Hafiz Mustafa Özcan, and Mansour Al-Zahrani. (The Karl Jenkins
-  recording and Alafasy's Dubai One TV recording were removed for v1: their
-  rights sit with the recordings' publishers, beyond what the site's
-  permission can cover.)
-  <!-- Their own credits page states the recordings "own and retain their
-       respective copyrights," which by itself isn't a redistribution grant —
-       so permission to bundle them was asked for directly:
-       https://community.islamic.network/d/264-permission-to-bundle-adhan-audio-in-a-published-free-android-app
-       Confirmed by Islamic Network community staff (account "gokboru",
-       replying to a question naming this app and package by name): "the
-       files are available anyone to use as they see fit... There are no
-       attribution requirements per se." Screenshot on file, dated 5 Aug
-       2026. Consistent with a separate answer given to a different developer
-       asking the same question in an earlier thread (account "meezaan", 8
-       May 2026). -->
+- Adhan recordings — Asim Javed, the first and second adhan of the Friday
+  prayer of 17 May 2024, published on the Internet Archive under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+  ([full](https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed),
+  [short](https://archive.org/details/icr-friday-prayer-2nd-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed)).
+  Converted to mono MP3 with short fades, and the full one ends after the
+  adhan's last phrase (the source continues with other audio). CC0 asks for
+  no credit; it is given anyway. The recordings shipped before 1.0.0+2 came
+  from aladhan.com and were replaced because their rights holders had not
+  authorised redistribution — see `docs/evidence/`.
 
 ---
 

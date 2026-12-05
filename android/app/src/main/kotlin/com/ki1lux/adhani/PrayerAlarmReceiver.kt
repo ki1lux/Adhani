@@ -46,7 +46,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val prayerTime = prefs.getString("flutter.prayer_${prayerId}_time", "") ?: ""
         
         // Get the user's selected sound for this prayer
-        val soundName = prefs.getString("flutter.adhan_sound_$prayerName", "adhan1") ?: "adhan1"
+        val soundName = prefs.getString("flutter.adhan_sound_$prayerName", AdhanPlayer.DEFAULT_SOUND) ?: AdhanPlayer.DEFAULT_SOUND
         
         // Check if adhan is enabled for this prayer
         val isEnabled = prefs.getBoolean("flutter.adhan_enabled_$prayerName", true)

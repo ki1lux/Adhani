@@ -26,15 +26,20 @@ void main() {
     expect(shipped, adhanSounds.map((s) => s.id).toSet());
   });
 
-  test('the recordings removed for v1 are gone and resolve to the default', () {
-    for (final removed in ['adhan4', 'adhan5']) {
+  // adhan1–adhan7 were the Islamic Network recordings (adhan4/5 dropped
+  // before RC1, the rest replaced in RC2). Their ids must stay retired, so a
+  // stored old choice falls back instead of silently becoming another voice.
+  test('the retired recordings are gone and resolve to the default', () {
+    for (final removed in [
+      'adhan1', 'adhan2', 'adhan3', 'adhan4', 'adhan5', 'adhan6', 'adhan7',
+    ]) {
       expect(shipped, isNot(contains(removed)));
       expect(resolveAdhanSound(removed), defaultAdhanSound);
     }
   });
 
   test('a shipped choice is kept; nothing or garbage falls back', () {
-    expect(resolveAdhanSound('adhan7'), 'adhan7');
+    expect(resolveAdhanSound('adhan9'), 'adhan9');
     expect(resolveAdhanSound(null), defaultAdhanSound);
     expect(resolveAdhanSound(''), defaultAdhanSound);
     expect(resolveAdhanSound('adhan99'), defaultAdhanSound);
@@ -50,5 +55,29 @@ void main() {
             .map((m) => m.group(1))
             .toSet();
     expect(mapped, adhanSounds.map((s) => s.id).toSet());
+  });
+
+  test('the native default is the Dart default', () {
+    final player = File(
+      'android/app/src/main/kotlin/com/ki1lux/adhani/AdhdanPlayer.kt',
+    ).readAsStringSync();
+    final native = RegExp(r'const val DEFAULT_SOUND = "(\w+)"')
+        .firstMatch(player)
+        ?.group(1);
+    expect(native, defaultAdhanSound);
+    expect(player, contains('else -> R.raw.$defaultAdhanSound'));
+    expect(player, contains('soundResId: Int = R.raw.$defaultAdhanSound'));
+  });
+
+  test('no native code hard-codes a sound id as a default', () {
+    final kotlin = Directory('android/app/src/main/kotlin')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.kt'));
+    for (final file in kotlin) {
+      final hardCoded = RegExp(r'\?: "adhan\d+"|, "adhan\d+"\)')
+          .hasMatch(file.readAsStringSync());
+      expect(hardCoded, isFalse, reason: '${file.path}: use DEFAULT_SOUND');
+    }
   });
 }
