@@ -51,3 +51,6 @@ app.*.map.json
 
 # Local SDK paths
 /android/local.properties
+
+# /brag launch-video output (~400 MB of renders) — local only
+/brag-output/
