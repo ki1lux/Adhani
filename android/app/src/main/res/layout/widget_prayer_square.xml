@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square (narrow but tall, e.g. 2x2): the prayer, its time and the countdown, stacked.
+
+     One of four sizes PrayerWidgetProvider hands the launcher; on Android 12+
+     it shows the largest that fits, below that the provider picks by the
+     reported size. The view ids are shared, so one binder fills whichever is
+     showing. layoutDirection="rtl" is forced: the widget is Arabic whatever
+     the phone's language, so the prayer sits on the right, the countdown on
+     the left, and Fajr is the rightmost column — the arrangement of the app's
+     NextPrayerCard. Colours and styles: res/values/brand_colors.xml and
+     widget_styles.xml. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- Stacked and centred: the prayer, its Adhan time, the count, and what
+         is being counted. -->
+    <TextView
+        android:id="@+id/widget_next_name"
+        style="@style/Widget.Adhani.Name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:layout_gravity="center_horizontal"
+        android:text="—" />
+    <TextView
+        android:id="@+id/widget_next_time"
+        style="@style/Widget.Adhani.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/brand_secondary"
+        android:textDirection="ltr"
+        android:textSize="13sp"
+        android:layout_gravity="center_horizontal"
+        android:text="--:--" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+        <Chronometer
+            android:id="@+id/widget_countdown"
+            style="@style/Widget.Adhani.Countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="0dp"
+            android:countDown="true"
+            android:format="%s"
+            android:textSize="28sp" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/widget_caption"
+        style="@style/Widget.Adhani.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="11sp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="2dp"
+        android:text="المتبقي على الأذان" />
+
+</LinearLayout>

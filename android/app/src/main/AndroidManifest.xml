@@ -30,11 +30,12 @@
     <!-- Android 13+ runtime notification permission. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Foreground services: Adhan playback (mediaPlayback) and the live
-         countdown notification (specialUse — declared in Play Console). -->
+    <!-- One foreground service: Adhan playback (mediaPlayback). The live
+         countdown is a plain notification with a system chronometer
+         (CountdownNotification.kt) — no service, so no specialUse type and
+         no Play Console declaration for it. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- ── Hardware ─────────────────────────────────────────────────────
          All optional. A device with no compass still gets prayer times,
@@ -114,6 +115,13 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- Fired by AlarmManager for the morning/evening adhkar reminders
+             (AdhkarReminder.kt). Only this app sends to it. -->
+        <receiver
+            android:name=".AdhkarReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- ── Foreground services ──────────────────────────────────────
              AdhanAlarmService plays the Adhan on the alarm stream, so
              mediaPlayback is the type that describes what it does.
@@ -123,19 +131,13 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- The live countdown to the next prayer. No standard FGS type
-             covers "a user-visible countdown that must stay accurate while
-             the app is closed", hence specialUse. The subtype below is what
-             the Play Console declaration must match. The user can turn this
-             notification off entirely in Settings. -->
-        <service
-            android:name=".PrayerCountdownService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Live countdown to the next prayer time, shown as an ongoing notification the user can disable in the app's settings." />
-        </service>
+        <!-- Re-posts the countdown notification when its content changes (an
+             Adhan, the end of an Iqamah window, the switch to tomorrow).
+             Fired by CountdownNotification's own alarm only. -->
+        <receiver
+            android:name=".CountdownNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
 
         <!-- geolocator declares this service with
              android:foregroundServiceType="location", which the manifest

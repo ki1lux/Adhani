@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Adhan notification, expanded. The widget's arrangement — the prayer
+     on the start side, the live count on the end side, a rule, then the city
+     and Hijri date — followed by a full-width Stop button and the reminder
+     that the volume and power buttons stop it too.
+
+     Same navy card, forced RTL and palette as adhan_notification_compact.xml.
+     Built by AdhanNotification.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/adhan_notification_card"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="10dp">
+
+    <!-- The prayer and its time (start side); time since its Adhan (end side). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/adhan_name"
+                style="@style/Adhan.Notification.Name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—" />
+
+            <TextView
+                android:id="@+id/adhan_caption"
+                style="@style/Adhan.Notification.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textDirection="rtl"
+                android:text="حان وقت الصلاة" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <Chronometer
+                android:id="@+id/adhan_elapsed"
+                style="@style/Adhan.Notification.Elapsed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format="%s" />
+
+            <TextView
+                style="@style/Adhan.Notification.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="مضى على الأذان" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/rule_hairline" />
+
+    <TextView
+        android:id="@+id/adhan_footer"
+        style="@style/Adhan.Notification.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:drawableStart="@drawable/ic_pin"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        android:textSize="12sp"
+        android:text="" />
+
+    <!-- Full width, with the glyph and label centred together: the button is
+         the container, so the glyph sits beside the label, not at the edge. -->
+    <LinearLayout
+        android:id="@+id/adhan_stop"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/adhan_stop_button"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Adhan.Notification.Stop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:text="إيقاف الأذان" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Adhan.Notification.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="أو اضغط زر الصوت أو زر التشغيل" />
+
+</LinearLayout>

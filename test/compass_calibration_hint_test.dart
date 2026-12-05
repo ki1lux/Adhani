@@ -12,9 +12,7 @@ import 'package:myadhan/view/CompassCalibrationHint.dart';
 void main() {
   Widget harness(Widget child, {double width = 360}) {
     return MaterialApp(
-      home: Scaffold(
-        body: Center(child: SizedBox(width: width, child: child)),
-      ),
+      home: Scaffold(body: Center(child: SizedBox(width: width, child: child))),
     );
   }
 
@@ -44,8 +42,9 @@ void main() {
     // anything real, included because wrapping bugs show there first.
     for (final width in <double>[240, 320, 360, 412, 800]) {
       for (final state in CompassCalibrationState.values) {
-        testWidgets('${state.name} lays out without overflow at ${width}px',
-            (tester) async {
+        testWidgets('${state.name} lays out without overflow at ${width}px', (
+          tester,
+        ) async {
           final errors = await renderCapturingErrors(
             tester,
             harness(CompassCalibrationHint(state: state), width: width),
@@ -62,7 +61,9 @@ void main() {
 
     testWidgets('takes no space at all when ok', (tester) async {
       await tester.pumpWidget(
-        harness(const CompassCalibrationHint(state: CompassCalibrationState.ok)),
+        harness(
+          const CompassCalibrationHint(state: CompassCalibrationState.ok),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -103,19 +104,26 @@ void main() {
 
   group('what each state tells the user', () {
     testWidgets('needed asks for the motion', (tester) async {
-      await tester.pumpWidget(harness(
-        const CompassCalibrationHint(state: CompassCalibrationState.needed),
-      ));
+      await tester.pumpWidget(
+        harness(
+          const CompassCalibrationHint(state: CompassCalibrationState.needed),
+        ),
+      );
       expect(find.textContaining('حرّك هاتفك'), findsOneWidget);
       // No spinner: nothing is under way yet.
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
-    testWidgets('inProgress acknowledges the motion and shows a spinner',
-        (tester) async {
-      await tester.pumpWidget(harness(
-        const CompassCalibrationHint(state: CompassCalibrationState.inProgress),
-      ));
+    testWidgets('inProgress acknowledges the motion and shows a spinner', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          const CompassCalibrationHint(
+            state: CompassCalibrationState.inProgress,
+          ),
+        ),
+      );
       await tester.pump();
 
       // The acknowledgement that was missing — the user can see the app
@@ -125,9 +133,13 @@ void main() {
     });
 
     testWidgets('calibrated confirms success', (tester) async {
-      await tester.pumpWidget(harness(
-        const CompassCalibrationHint(state: CompassCalibrationState.calibrated),
-      ));
+      await tester.pumpWidget(
+        harness(
+          const CompassCalibrationHint(
+            state: CompassCalibrationState.calibrated,
+          ),
+        ),
+      );
       await tester.pump();
 
       expect(find.textContaining('تمت معايرة'), findsOneWidget);
@@ -135,9 +147,11 @@ void main() {
     });
 
     testWidgets('ok says nothing', (tester) async {
-      await tester.pumpWidget(harness(
-        const CompassCalibrationHint(state: CompassCalibrationState.ok),
-      ));
+      await tester.pumpWidget(
+        harness(
+          const CompassCalibrationHint(state: CompassCalibrationState.ok),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(Text), findsNothing);

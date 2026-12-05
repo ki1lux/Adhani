@@ -70,7 +70,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         if (vibrateOnly) {
             Log.d(TAG, "Vibrate mode for $prayerName — buzzing instead of playing")
             AdhanVibrator.alert(context, prayerName, prayerTime)
-            PrayerCountdownService.startIfNeeded(context)
+            CountdownNotification.refresh(context)
             return
         }
 
@@ -92,8 +92,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 context.startService(serviceIntent)
             }
             Log.d(TAG, "Service started successfully")
-            // Also ensure countdown service is running
-            PrayerCountdownService.startIfNeeded(context)
+            // Re-post the countdown notification (it moves into the Iqamah count-up)
+            CountdownNotification.refresh(context)
         } catch (e: Exception) {
             // Android 12+ refuses to start a foreground service from the
             // background unless an exemption applies. The exact alarm this

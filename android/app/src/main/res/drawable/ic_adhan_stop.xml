@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Stop" glyph for the Adhan notification's button: a softened square, flat
+     and single-fill like every icon in the app (DESIGN_IDENTITY.md §2). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp"
+    android:height="14dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/brand_surface"
+        android:pathData="M8,5h8a3,3 0,0 1,3 3v8a3,3 0,0 1,-3 3h-8a3,3 0,0 1,-3 -3v-8a3,3 0,0 1,3 -3z" />
+</vector>

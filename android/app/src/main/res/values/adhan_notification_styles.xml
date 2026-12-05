@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text styles for the notification shown while the Adhan plays
+     (AdhanNotification.kt). The widget's sibling: same palette
+     (brand_colors.xml), same system font, for the same reason — a
+     RemoteViews layout can't use the app's Cairo, and the count-up has to be
+     a Chronometer, which only draws in the system font. See
+     DESIGN_IDENTITY.md §3.
+
+     Every colour here is drawn for the brand navy. The notification is
+     colorized to that navy, and each layout's card paints it too, so the text
+     never depends on the phone's light or dark theme. -->
+<resources>
+    <style name="Adhan.Notification.Text" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Collapsed: "حان وقت صلاة الفجر", the prayer's name in the accent. -->
+    <style name="Adhan.Notification.Title" parent="Adhan.Notification.Text">
+        <item name="android:textColor">@color/brand_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Expanded: the prayer, as large as the widget's. -->
+    <style name="Adhan.Notification.Name" parent="Adhan.Notification.Text">
+        <item name="android:textColor">@color/brand_accent</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <!-- Its time and place; what the count-up is counting. -->
+    <style name="Adhan.Notification.Subtitle" parent="Adhan.Notification.Text">
+        <item name="android:textColor">@color/brand_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Adhan.Notification.Label" parent="Adhan.Notification.Text">
+        <item name="android:textColor">@color/brand_label</item>
+        <item name="android:textSize">11.5sp</item>
+    </style>
+
+    <!-- Time since the Adhan, counting up in the red the app and the widget
+         use for the Iqamah window (DESIGN_IDENTITY.md §1e). Tabular figures,
+         so it doesn't shift sideways every second. -->
+    <style name="Adhan.Notification.Elapsed" parent="Adhan.Notification.Text">
+        <item name="android:textColor">@color/brand_danger</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textDirection">ltr</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- The app's primary button: near-white fill, navy label, 12 radius —
+         the same as the "موافق، تابع" and "فتح الإعدادات" buttons. -->
+    <style name="Adhan.Notification.Stop" parent="Adhan.Notification.Text">
+        <item name="android:background">@drawable/adhan_stop_button</item>
+        <item name="android:textColor">@color/brand_surface</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawableStart">@drawable/ic_adhan_stop</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+</resources>

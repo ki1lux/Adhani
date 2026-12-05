@@ -101,7 +101,7 @@ class PrayerUpdateWorker(
         }
 
         AlarmSchedulerHelper.rescheduleAllFromPrefs(applicationContext)
-        PrayerCountdownService.startIfNeeded(applicationContext)
+        CountdownNotification.refresh(applicationContext)
 
         val intent = android.content.Intent("com.ki1lux.adhani.ACTION_PRAYER_UPDATED")
         intent.setPackage(applicationContext.packageName)

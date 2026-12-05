@@ -17,6 +17,9 @@ import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/services/app_logger.dart';
 import 'package:myadhan/services/local_timezone.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/model/dhikr.dart';
+import 'package:myadhan/view/AdhkarScreen.dart';
+import 'package:myadhan/view/AdhkarWidgets.dart';
 import 'package:myadhan/view/LocationDisclosure.dart';
 import 'package:myadhan/view/PrayerTimeScreen.dart';
 import 'package:myadhan/view/QiblaScreen.dart';
@@ -312,15 +315,64 @@ class MainScreen extends ConsumerStatefulWidget {
   ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends ConsumerState<MainScreen> {
+class _MainScreenState extends ConsumerState<MainScreen>
+    with WidgetsBindingObserver {
+  static const _channel = MethodChannel('com.myadhan/notification');
+
   int _selectedIndex = 0;
 
+  /// Adhkar sits in the middle: it is the one tab used several times a day
+  /// that isn't the prayer times themselves.
   static const _tabs = <({String asset, String label})>[
     (asset: 'assets/h2.svg', label: 'الرئيسية'),
     (asset: 'assets/h3.svg', label: 'المواقيت'),
+    (asset: tasbihIconAsset, label: 'الأذكار'),
     (asset: 'assets/h1.svg', label: 'القبلة'),
     (asset: 'assets/settingsIcon.svg', label: 'الإعدادات'),
   ];
+
+  static const _qiblaTab = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // A reminder tapped while the app is already in front: no resume follows,
+    // so the activity says so itself.
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'adhkarLaunched') await _openPendingAdhkar();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingAdhkar());
+  }
+
+  @override
+  void dispose() {
+    _channel.setMethodCallHandler(null);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _openPendingAdhkar();
+  }
+
+  /// A tapped adhkar reminder (`AdhkarReminder.kt`) opens the app with the
+  /// category it was for; the activity holds it until asked here, so a cold
+  /// start (Dart not up yet when the intent arrived) is covered as well as a
+  /// warm one.
+  Future<void> _openPendingAdhkar() async {
+    String? id;
+    try {
+      id = await _channel.invokeMethod<String>('consumeLaunchAdhkar');
+    } catch (e) {
+      logWarning('Could not read the launch adhkar', e);
+    }
+    final category = AdhkarCategory.fromId(id);
+    if (category == null || !mounted) return;
+    setState(() => _selectedIndex = 2);
+    await openAdhkarReader(context, category);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +383,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         children: [
           const AdhanScreen(),
           const PrayerTimeScreen(),
-          QiblaScreen(isActive: _selectedIndex == 2),
+          const AdhkarScreen(),
+          QiblaScreen(isActive: _selectedIndex == _qiblaTab),
           const SettingsScreen(),
         ],
       ),
@@ -538,10 +591,7 @@ class _FadeIndexedStackState extends State<FadeIndexedStack> {
               // deselected rather than when the fade lands — 350ms of a
               // frozen second hand under a dissolving layer, which is not
               // something the eye can pick up.
-              child: TickerMode(
-                enabled: isActive,
-                child: widget.children[i],
-              ),
+              child: TickerMode(enabled: isActive, child: widget.children[i]),
             ),
           ),
         );

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Adhan notification, collapsed and as a heads-up: which prayer, and a
+     Stop button — in reach without expanding anything.
+
+     One line, on purpose. Android 12+ gives a collapsed custom view 48dp in
+     all, and a line of Arabic in the system font is about 25dp at 15sp, so a
+     second line (the time and city, in the expanded view) would be clipped,
+     and badly so at the larger font sizes many people set.
+
+     The system draws the frame around this (the app icon, the expand
+     chevron) and, as the notification is colorized, paints that frame the
+     brand navy; the card here is the same navy, so it merges into it. See
+     drawable/adhan_notification_card.xml for why it is there at all.
+     layoutDirection="rtl" is forced, as in the widget: the app is Arabic
+     whatever the phone's language. Built by AdhanNotification.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/adhan_notification_card"
+    android:paddingStart="12dp"
+    android:paddingEnd="6dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/adhan_title"
+        style="@style/Adhan.Notification.Title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="حان وقت الصلاة" />
+
+    <TextView
+        android:id="@+id/adhan_stop"
+        style="@style/Adhan.Notification.Stop"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginStart="10dp"
+        android:contentDescription="إيقاف الأذان"
+        android:text="إيقاف" />
+
+</LinearLayout>

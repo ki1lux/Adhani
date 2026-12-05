@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +9,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:myadhan/controller/LocationController.dart';
 import 'package:myadhan/main.dart';
 import 'package:myadhan/model/PrayerTimeModel.dart';
+import 'package:myadhan/model/dhikr.dart';
+import 'package:myadhan/services/adhkar_progress.dart';
+import 'package:myadhan/services/adhkar_repository.dart';
+import 'package:myadhan/view/AdhkarReaderScreen.dart';
+import 'package:myadhan/view/TasbihScreen.dart';
 import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/services/prayer_calculator.dart';
 import 'package:myadhan/view/AppOrnaments.dart';
@@ -157,6 +165,7 @@ void main() {
         WidgetTester tester, {
         Widget home = const MainScreen(),
         PrayerTimesNotifier Function()? notifier,
+        Map<String, Object> prefs = const {},
       }) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -167,6 +176,7 @@ void main() {
           'city_name': 'قسنطينة الجديدة علي منجلي',
           'country_name': 'الجزائر',
           'cached_hijri_date': '27 جمادى الآخرة 1448',
+          ...prefs,
         });
 
         await tester.pumpWidget(
@@ -260,7 +270,83 @@ void main() {
           await tester.pump(const Duration(milliseconds: 500));
         });
         expect(overflows, isEmpty);
-        expect(find.byType(PillHeading), findsNWidgets(3));
+        expect(find.byType(PillHeading), findsNWidgets(4));
+        await tearDownApp(tester);
+      });
+
+      testWidgets('the Adhkar tab lays out without overflow', (tester) async {
+        final overflows = await overflowsWhile(() async {
+          await pumpApp(tester);
+          await tester.tap(find.bySemanticsLabel('الأذكار').first);
+          await tester.pump(const Duration(milliseconds: 500));
+          await tester.pump(const Duration(milliseconds: 500));
+        });
+        expect(overflows, isEmpty);
+        expect(find.text('أذكار الصباح'), findsWidgets);
+        expect(find.text('المسبحة'), findsOneWidget);
+        await tearDownApp(tester);
+      });
+
+      testWidgets('the reader counts, then moves on by itself', (tester) async {
+        final overflows = await overflowsWhile(() async {
+          await pumpApp(
+            tester,
+            home: const AdhkarReaderScreen(category: AdhkarCategory.morning),
+          );
+          await tester.pump(const Duration(milliseconds: 500));
+        });
+        expect(overflows, isEmpty);
+        expect(find.textContaining('الذكر 1 من'), findsOneWidget);
+
+        // Ayat al-Kursi is said once: one tap completes it…
+        await tester.tap(find.bySemanticsLabel(RegExp('عُدّ مرة')));
+        await tester.pump();
+        // …and after a beat the reader is on the second dhikr.
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.textContaining('الذكر 2 من'), findsOneWidget);
+        await tearDownApp(tester);
+      });
+
+      testWidgets('a category finished today opens on its completion', (
+        tester,
+      ) async {
+        final sections = AdhkarRepository.parse(
+          File(AdhkarRepository.assetPath).readAsStringSync(),
+        );
+        final waking = sections[AdhkarCategory.waking]!;
+        final day = AdhkarProgress.dayKey(DateTime.now());
+        final overflows = await overflowsWhile(() async {
+          await pumpApp(
+            tester,
+            home: const AdhkarReaderScreen(category: AdhkarCategory.waking),
+            prefs: {
+              AdhkarProgress.key: jsonEncode({
+                'day': day,
+                'sessions': {
+                  'waking': [for (final d in waking.items) d.count],
+                },
+              }),
+            },
+          );
+          await tester.pump(const Duration(milliseconds: 500));
+        });
+        expect(overflows, isEmpty);
+        expect(find.text('تقبّل الله منك'), findsOneWidget);
+        await tearDownApp(tester);
+      });
+
+      testWidgets('the tasbih lays out and counts', (tester) async {
+        final overflows = await overflowsWhile(() async {
+          await pumpApp(tester, home: const TasbihScreen());
+          await tester.pump(const Duration(milliseconds: 300));
+        });
+        expect(overflows, isEmpty);
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.bySemanticsLabel(RegExp('اضغط للعدّ')));
+          await tester.pump();
+        }
+        expect(find.text('3'), findsWidgets);
         await tearDownApp(tester);
       });
     });

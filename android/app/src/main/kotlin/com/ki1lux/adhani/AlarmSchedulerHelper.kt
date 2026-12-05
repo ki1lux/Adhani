@@ -279,6 +279,9 @@ object AlarmSchedulerHelper {
 
         Log.d(TAG, "Rescheduled $scheduledCount alarms from SharedPreferences")
 
+        // The adhkar reminders hang off Fajr and Asr, so they move with them.
+        AdhkarReminder.schedule(context, prefs)
+
         // Notify Home Screen Widget to update.
         //
         // Addressed to the component, not by action + setPackage. An
@@ -336,7 +339,7 @@ object AlarmSchedulerHelper {
             for (dayOffset in 0..LOOKAHEAD_DAYS) {
                 val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, dayOffset) }
                 val times = PrayerCalculator.compute(
-                    coordinates.latitude, coordinates.longitude, day, method
+                    coordinates.latitude, coordinates.longitude, day, method, PrayerSchedule.userOffsets(prefs)
                 ) ?: continue
 
                 val instant = times.millisForId(prayerId)

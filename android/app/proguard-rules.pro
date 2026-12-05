@@ -42,7 +42,7 @@
 -keep class com.ki1lux.adhani.PrayerAlarmReceiver { *; }
 -keep class com.ki1lux.adhani.BootReceiver { *; }
 -keep class com.ki1lux.adhani.AdhanAlarmService { *; }
--keep class com.ki1lux.adhani.PrayerCountdownService { *; }
+-keep class com.ki1lux.adhani.CountdownNotificationReceiver { *; }
 
 # ── Plugins with reflective entry points ─────────────────────────────────
 -keep class com.baseflow.geolocator.** { *; }

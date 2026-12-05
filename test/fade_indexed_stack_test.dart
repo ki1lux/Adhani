@@ -26,12 +26,15 @@ void main() {
 
   /// The live opacity of the tab holding [label], as actually painted.
   double opacityOf(WidgetTester tester, String label) {
-    final fade = tester.widgetList<FadeTransition>(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.byType(FadeTransition),
-      ),
-    ).first;
+    final fade =
+        tester
+            .widgetList<FadeTransition>(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.byType(FadeTransition),
+              ),
+            )
+            .first;
     return fade.opacity.value;
   }
 
@@ -71,7 +74,10 @@ void main() {
     await tester.pumpWidget(harness(1));
     await tester.pumpAndSettle();
 
-    expect(TickerMode.valuesOf(tester.element(find.text('times'))).enabled, isTrue);
+    expect(
+      TickerMode.valuesOf(tester.element(find.text('times'))).enabled,
+      isTrue,
+    );
     expect(
       TickerMode.valuesOf(tester.element(find.text('home'))).enabled,
       isFalse,

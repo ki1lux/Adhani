@@ -59,7 +59,7 @@ class TimeChangeReceiver : BroadcastReceiver() {
 
         try {
             // Repaints the countdown against the new zone straight away.
-            PrayerCountdownService.startIfNeeded(context)
+            CountdownNotification.refresh(context)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to refresh countdown after $action: ${e.message}")
         }

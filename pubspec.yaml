@@ -143,6 +143,7 @@ flutter:
     # `assets/test.svg` and `assets/Vector1.svg` were listed/kept but never
     # referenced by any widget.
     - assets/audio/effects/
+    - assets/adhkar/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

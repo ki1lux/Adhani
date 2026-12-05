@@ -2,6 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:hijri/hijri_calendar.dart';
 
 import 'package:myadhan/model/PrayerTimeModel.dart';
+import 'package:myadhan/services/prayer_offsets.dart';
 
 /// Computes prayer times locally, with no network of any kind.
 ///
@@ -49,11 +50,16 @@ class PrayerCalculator {
   ///
   /// [date] is interpreted as a local calendar date; the returned times are
   /// local `DateTime`s on that same date.
+  ///
+  /// [userOffsets] is the user's own correction per prayer id (1..5), in
+  /// minutes — see `PrayerOffsets`. `PrayerCalculator.kt` applies the same
+  /// values the same way, after the calculation, so the two stay in step.
   PrayerTimeModel compute({
     required double latitude,
     required double longitude,
     required DateTime date,
     int method = defaultMethod,
+    Map<int, int> userOffsets = const {},
   }) {
     final times = _rawTimes(
       latitude: latitude,
@@ -62,12 +68,15 @@ class PrayerCalculator {
       method: method,
     );
 
+    DateTime shift(DateTime time, int id) =>
+        time.add(Duration(minutes: PrayerOffsets.clamp(userOffsets[id] ?? 0)));
+
     return PrayerTimeModel(
-      fajer: times.fajr,
-      dhuhr: times.dhuhr,
-      asr: times.asr,
-      maghrib: times.maghrib,
-      isha: times.isha,
+      fajer: shift(times.fajr, 1),
+      dhuhr: shift(times.dhuhr, 2),
+      asr: shift(times.asr, 3),
+      maghrib: shift(times.maghrib, 4),
+      isha: shift(times.isha, 5),
       dateOnHijri: hijriFor(date),
     );
   }
@@ -188,9 +197,13 @@ class PrayerCalculator {
       );
       // No adjustments were applied to the throwaway calculation, so the app's
       // own Maghrib offset and the method adjustment are added here instead.
-      maghrib = local(viaAngle.isha).add(Duration(
-        minutes: _offsets[Prayer.maghrib]! + (spec.adjustments[Prayer.maghrib] ?? 0),
-      ));
+      maghrib = local(viaAngle.isha).add(
+        Duration(
+          minutes:
+              _offsets[Prayer.maghrib]! +
+              (spec.adjustments[Prayer.maghrib] ?? 0),
+        ),
+      );
     }
 
     return _Times(
@@ -296,9 +309,10 @@ class PrayerCalculator {
       // enum value to run its seasonal Fajr/Isha algorithm, which nothing in
       // a parameter table can reproduce. `adhan2` has the same value, so the
       // two engines stay in step.
-      method: spec.moonsighting
-          ? CalculationMethod.moonsightingCommittee
-          : CalculationMethod.other,
+      method:
+          spec.moonsighting
+              ? CalculationMethod.moonsightingCommittee
+              : CalculationMethod.other,
       fajrAngle: spec.fajrAngle,
       ishaAngle: spec.ishaAngle,
       ishaInterval: spec.ishaInterval,
@@ -342,40 +356,45 @@ class PrayerCalculator {
     10: _MethodSpec(18.0, 0.0, ishaInterval: 90), // Qatar
     11: _MethodSpec(20.0, 18.0, adjustments: {Prayer.dhuhr: 1}), // Singapore
     12: _MethodSpec(12.0, 12.0), // France (UOIF)
-    13: _MethodSpec(18.0, 17.0, adjustments: {
-      Prayer.sunrise: -7,
-      Prayer.dhuhr: 5,
-      Prayer.asr: 4,
-      Prayer.maghrib: 7,
-    }), // Turkey (Diyanet)
+    13: _MethodSpec(
+      18.0,
+      17.0,
+      adjustments: {
+        Prayer.sunrise: -7,
+        Prayer.dhuhr: 5,
+        Prayer.asr: 4,
+        Prayer.maghrib: 7,
+      },
+    ), // Turkey (Diyanet)
     14: _MethodSpec(16.0, 15.0), // Russia
     // The library's own preset adds dhuhr+5/maghrib+3 here; Aladhan does not,
     // and the coverage test showed those corrections landing as pure error.
     15: _MethodSpec(18.0, 18.0, moonsighting: true), // Moonsighting Committee
     // Asr is deliberately absent: the preset carries +3 but Aladhan applies
     // none, which the coverage test caught as a consistent 3-4 minute error.
-    16: _MethodSpec(18.2, 18.2, adjustments: {
-      Prayer.sunrise: -3,
-      Prayer.dhuhr: 3,
-      Prayer.maghrib: 3,
-    }), // Dubai
+    16: _MethodSpec(
+      18.2,
+      18.2,
+      adjustments: {Prayer.sunrise: -3, Prayer.dhuhr: 3, Prayer.maghrib: 3},
+    ), // Dubai
     17: _MethodSpec(20.0, 18.0), // Malaysia (JAKIM)
     18: _MethodSpec(18.0, 18.0), // Tunisia
     19: _MethodSpec(18.0, 17.0), // Algeria — the default
     20: _MethodSpec(20.0, 18.0), // Indonesia (KEMENAG)
-    21: _MethodSpec(19.0, 17.0, adjustments: {
-      Prayer.sunrise: -3,
-      Prayer.dhuhr: 5,
-      Prayer.maghrib: 5,
-    }), // Morocco
+    21: _MethodSpec(
+      19.0,
+      17.0,
+      adjustments: {Prayer.sunrise: -3, Prayer.dhuhr: 5, Prayer.maghrib: 5},
+    ), // Morocco
     // Isha is an interval measured from Maghrib, and Aladhan measures it from
     // the *adjusted* Maghrib — so the +3 has to be repeated on Isha to land in
     // the same place.
-    22: _MethodSpec(18.0, 0.0, ishaInterval: 77, adjustments: {
-      Prayer.dhuhr: 5,
-      Prayer.maghrib: 3,
-      Prayer.isha: 3,
-    }), // Portugal
+    22: _MethodSpec(
+      18.0,
+      0.0,
+      ishaInterval: 77,
+      adjustments: {Prayer.dhuhr: 5, Prayer.maghrib: 3, Prayer.isha: 3},
+    ), // Portugal
     23: _MethodSpec(18.0, 18.0, adjustments: {Prayer.maghrib: 5}), // Jordan
   };
 }

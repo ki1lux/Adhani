@@ -56,7 +56,9 @@ void main() {
   });
 
   group('AppToast', () {
-    testWidgets('shows a message and replaces the previous one', (tester) async {
+    testWidgets('shows a message and replaces the previous one', (
+      tester,
+    ) async {
       late BuildContext ctx;
       await tester.pumpWidget(
         _TestHarness(

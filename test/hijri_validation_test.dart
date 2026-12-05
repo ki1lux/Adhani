@@ -33,9 +33,12 @@ void main() {
   setUpAll(() {
     final file = File('test/fixtures/aladhan_reference.json');
     if (!file.existsSync()) {
-      fail('Missing ${file.path}. Run: dart run tool/record_aladhan_fixtures.dart');
+      fail(
+        'Missing ${file.path}. Run: dart run tool/record_aladhan_fixtures.dart',
+      );
     }
-    final fixture = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+    final fixture =
+        json.decode(file.readAsStringSync()) as Map<String, dynamic>;
     // The conversion is calendrical, not astronomical — the companion Kotlin
     // test asserts it is identical across all six cities — so one is enough.
     final algiers = (fixture['cities'] as List<dynamic>)
@@ -66,32 +69,39 @@ void main() {
 
       // Approximate day offset: months are 29-30 days, good enough to tell a
       // one-day boundary disagreement from a genuine mis-conversion.
-      final approx = ((computed.hYear - refYear) * 354) +
+      final approx =
+          ((computed.hYear - refYear) * 354) +
           ((computed.hMonth - refMonth) * 29.5).round() +
           (computed.hDay - refDay);
       offsets[approx] = (offsets[approx] ?? 0) + 1;
 
       if (mismatches.length < 8) {
-        mismatches.add('  ${day['date']}  aladhan=$refDay/$refMonth/$refYear  '
-            'hijri_pkg=${computed.hDay}/${computed.hMonth}/${computed.hYear}  '
-            '(~${approx}d)');
+        mismatches.add(
+          '  ${day['date']}  aladhan=$refDay/$refMonth/$refYear  '
+          'hijri_pkg=${computed.hDay}/${computed.hMonth}/${computed.hYear}  '
+          '(~${approx}d)',
+        );
       }
     }
 
-    final b = StringBuffer()
-      ..writeln('\n${'=' * 78}')
-      ..writeln('HIJRI DATE — hijri package (Dart) vs Aladhan')
-      ..writeln('=' * 78)
-      ..writeln('Days compared : ${days.length}')
-      ..writeln('Exact match   : $exact '
-          '(${(100 * exact / days.length).toStringAsFixed(1)}%)')
-      ..writeln('Mismatched    : ${days.length - exact}');
+    final b =
+        StringBuffer()
+          ..writeln('\n${'=' * 78}')
+          ..writeln('HIJRI DATE — hijri package (Dart) vs Aladhan')
+          ..writeln('=' * 78)
+          ..writeln('Days compared : ${days.length}')
+          ..writeln(
+            'Exact match   : $exact '
+            '(${(100 * exact / days.length).toStringAsFixed(1)}%)',
+          )
+          ..writeln('Mismatched    : ${days.length - exact}');
 
     if (offsets.isNotEmpty) {
       b.writeln('\nAPPROXIMATE OFFSET DISTRIBUTION (days)');
       b.writeln('-' * 78);
-      for (final entry in (offsets.entries.toList()
-        ..sort((a, c) => a.key.compareTo(c.key)))) {
+      for (final entry
+          in (offsets.entries.toList()
+            ..sort((a, c) => a.key.compareTo(c.key)))) {
         b.writeln('  ${entry.key >= 0 ? '+' : ''}${entry.key}: ${entry.value}');
       }
       b.writeln('\nSAMPLE MISMATCHES');
@@ -105,14 +115,16 @@ void main() {
 
     final out = File('build/validation/hijri_dart_results.json');
     out.parent.createSync(recursive: true);
-    out.writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
-      'engine': 'hijri (Dart package)',
-      'daysCompared': days.length,
-      'exactMatches': exact,
-      'pctExact': 100 * exact / days.length,
-      'offsetDistribution': offsets.map((k, v) => MapEntry('$k', v)),
-      'sampleMismatches': mismatches,
-    }));
+    out.writeAsStringSync(
+      const JsonEncoder.withIndent('  ').convert({
+        'engine': 'hijri (Dart package)',
+        'daysCompared': days.length,
+        'exactMatches': exact,
+        'pctExact': 100 * exact / days.length,
+        'offsetDistribution': offsets.map((k, v) => MapEntry('$k', v)),
+        'sampleMismatches': mismatches,
+      }),
+    );
 
     expect(days, isNotEmpty);
   });

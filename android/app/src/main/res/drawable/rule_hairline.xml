@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A ruled line that fades out at both ends — the app's Hairline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="@color/brand_hairline_clear"
+        android:centerColor="@color/brand_hairline"
+        android:endColor="@color/brand_hairline_clear"
+        android:type="linear" />
+</shape>

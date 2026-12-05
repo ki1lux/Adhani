@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text styles for the home-screen widget.
+
+     The widget is set in the SYSTEM font, on purpose. Android refuses app
+     fonts inside a RemoteViews layout (android:fontFamily="@font/…" is
+     silently ignored there), and the live countdown has to be a Chronometer,
+     which only draws in the system font. Rasterising text to fake Cairo would
+     blur on every resize, hide the text from TalkBack, and still sit next to a
+     system-font countdown — so the widget uses the system face throughout and
+     carries the identity through colour, rules and layout instead. See
+     DESIGN_IDENTITY.md §3. -->
+<resources>
+    <style name="Widget.Adhani.Text" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The prayer the widget is about. -->
+    <style name="Widget.Adhani.Name" parent="Widget.Adhani.Text">
+        <item name="android:textColor">@color/brand_accent</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <!-- What the countdown is counting: to the Adhan, or since it. -->
+    <style name="Widget.Adhani.Caption" parent="Widget.Adhani.Text">
+        <item name="android:textColor">@color/brand_label</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Tabular figures, so the countdown doesn't shift sideways as its digits
+         change every second. Left-to-right whatever the surrounding direction. -->
+    <style name="Widget.Adhani.Countdown" parent="Widget.Adhani.Text">
+        <item name="android:textColor">@color/brand_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textDirection">ltr</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- The day strip: five columns of name over time. -->
+    <style name="Widget.Adhani.StripName" parent="Widget.Adhani.Text">
+        <item name="android:textColor">@color/brand_body</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.Adhani.StripTime" parent="Widget.Adhani.Text">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/brand_body</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textDirection">ltr</item>
+    </style>
+
+    <!-- City and Hijri date. -->
+    <style name="Widget.Adhani.Footer" parent="Widget.Adhani.Text">
+        <item name="android:textColor">@color/brand_label</item>
+        <item name="android:textSize">11.5sp</item>
+    </style>
+</resources>

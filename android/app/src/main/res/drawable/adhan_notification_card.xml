@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the Adhan notification's content: the brand navy.
+
+     The notification is colorized to this same navy, so normally the card
+     can't be seen — it merges into the frame the system draws. It is there
+     for when colorization isn't applied (Android 7, some manufacturers'
+     skins): the text is drawn for navy, so the layout brings its own. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/brand_surface" />
+    <corners android:radius="12dp" />
+</shape>

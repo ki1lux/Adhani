@@ -32,7 +32,9 @@ void main() {
     tzdata.initializeTimeZones();
     final file = File('test/fixtures/aladhan_reference.json');
     if (!file.existsSync()) {
-      fail('Missing ${file.path}. Run: dart run tool/record_aladhan_fixtures.dart');
+      fail(
+        'Missing ${file.path}. Run: dart run tool/record_aladhan_fixtures.dart',
+      );
     }
     fixture = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
   });
@@ -52,16 +54,17 @@ void main() {
       final there = tz.TZDateTime.from(deviceLocal.toUtc(), zone);
       return there.hour * 60 + there.minute;
     }
-    final offsets = (fixture['spec'] as Map<String, dynamic>)['offsets']
-        as Map<String, dynamic>;
+
+    final offsets =
+        (fixture['spec'] as Map<String, dynamic>)['offsets']
+            as Map<String, dynamic>;
 
     final result = {for (final p in prayers) p: <int>[]};
 
     for (final rawDay in city['days'] as List<dynamic>) {
       final day = rawDay as Map<String, dynamic>;
-      final values = prayers
-          .map((p) => (day[p] as String).split(' ').first)
-          .toList();
+      final values =
+          prayers.map((p) => (day[p] as String).split(' ').first).toList();
       // Aladhan emits one identical instant for several prayers when the sun
       // never reaches the required angle. Those rows measure the reference
       // failing, not this calculator.
@@ -90,7 +93,8 @@ void main() {
 
       for (final prayer in prayers) {
         final raw = (day[prayer] as String).split(' ').first.split(':');
-        final reference = (int.parse(raw[0]) * 60 +
+        final reference =
+            (int.parse(raw[0]) * 60 +
                 int.parse(raw[1]) +
                 (offsets[prayer] as int)) %
             1440;
@@ -114,8 +118,9 @@ void main() {
   }
 
   test('Algeria — no prayer time moves by more than 2 minutes', () {
-    for (final city in citiesWhere((_) => true)
-        .where((c) => c['name'] == 'Algiers' || c['name'] == 'Batna')) {
+    for (final city in citiesWhere(
+      (_) => true,
+    ).where((c) => c['name'] == 'Algiers' || c['name'] == 'Batna')) {
       final deviations = deviationsFor(city);
 
       for (final prayer in prayers) {
@@ -130,7 +135,8 @@ void main() {
         expect(
           max,
           lessThanOrEqualTo(bound),
-          reason: '${city['name']} $prayer deviated by ${max}m '
+          reason:
+              '${city['name']} $prayer deviated by ${max}m '
               '(bound ${bound}m) across ${values.length} days',
         );
       }
@@ -191,7 +197,8 @@ void main() {
           expect(
             ordered[i].isAfter(ordered[i - 1]),
             isTrue,
-            reason: 'on $date the prayers are out of order: '
+            reason:
+                'on $date the prayers are out of order: '
                 '${ordered.map((d) => '${d.hour}:${d.minute}').join(' → ')}',
           );
         }
@@ -203,8 +210,11 @@ void main() {
         // falls after midnight, so requiring a single calendar day would
         // reject correct output.
         final first = inCityZone(ordered.first);
-        expect(first.day, date.day,
-            reason: 'on $date the day began on ${first.day} in ${tromso.tz}');
+        expect(
+          first.day,
+          date.day,
+          reason: 'on $date the day began on ${first.day} in ${tromso.tz}',
+        );
         expect(
           ordered.last.difference(ordered.first).inHours,
           lessThan(24),
@@ -259,8 +269,10 @@ void main() {
 
       expect(beforeMaghrib, isNot(afterMaghrib));
       expect(beforeMaghrib, calculator.hijriFor(date));
-      expect(afterMaghrib,
-          calculator.hijriFor(date.add(const Duration(days: 1))));
+      expect(
+        afterMaghrib,
+        calculator.hijriFor(date.add(const Duration(days: 1))),
+      );
     });
 
     test('does not advance a second time at Gregorian midnight', () {

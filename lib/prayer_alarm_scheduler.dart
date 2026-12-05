@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
 import 'package:myadhan/model/PrayerTimeModel.dart';
+import 'package:myadhan/services/adhan_sounds.dart';
 import 'package:myadhan/services/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -94,7 +95,9 @@ class PrayerAlarmScheduler {
       }
 
       // Get selected sound for this prayer
-      final soundName = prefs.getString('adhan_sound_$name') ?? 'adhan1';
+      // Resolved: a recording that is no longer shipped falls back to the
+      // default instead of naming a raw resource that doesn't exist.
+      final soundName = resolveAdhanSound(prefs.getString('adhan_sound_$name'));
       await prefs.setString('adhan_sound_$name', soundName);
 
       // Vibrate-only prayers still schedule an alarm — `PrayerAlarmReceiver`
@@ -142,12 +145,12 @@ class PrayerAlarmScheduler {
       logWarning('Failed to reschedule widget refresh alarms', e);
     }
 
-    // Start the persistent countdown notification (a no-op on the native side
-    // when the user has switched it off).
+    // Re-post the countdown notification against the new times (the native
+    // side removes it instead when the user has switched it off).
     try {
-      await _channel.invokeMethod('startCountdownService');
+      await _channel.invokeMethod('showCountdownNotification');
     } catch (e) {
-      logWarning('Failed to start countdown service', e);
+      logWarning('Failed to refresh the countdown notification', e);
     }
   }
 

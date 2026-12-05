@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:myadhan/services/adhan_sounds.dart';
 import 'package:myadhan/services/app_config.dart';
 import 'package:myadhan/services/app_logger.dart';
 import 'package:http/http.dart' as http;
@@ -1382,8 +1383,11 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
     // (the user switched tabs, or the app was backgrounded and torn down).
     if (!mounted) return;
     bool isEnabled = prefs.getBool('adhan_enabled_$prayerName') ?? true;
-    String selectedSound =
-        prefs.getString('adhan_sound_$prayerName') ?? 'adhan1';
+    // Resolved, so a choice of a recording that is no longer shipped shows
+    // (and plays) as the default rather than as nothing selected.
+    String selectedSound = resolveAdhanSound(
+      prefs.getString('adhan_sound_$prayerName'),
+    );
 
     // Preview through the native AdhanPlayer rather than `audioplayers`.
     // That is the same code path the alarm itself uses (ALARM stream, same
@@ -1393,20 +1397,9 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
     // `previewAdhan`.
     String? playingSound;
 
-    // Seven recordings from aladhan.com/download-adhans (Islamic Network),
-    // replacing the previous three whose provenance wasn't documented. The
-    // 'id' is also the literal Android raw-resource name — it's read back
-    // directly by RawResourceAndroidNotificationSound in
-    // prayer_alarm_scheduler.dart's fallback path, not just through
-    // AdhanPlayer.getSoundResId's mapping, so the two must stay identical.
+    // The shipped recordings — see services/adhan_sounds.dart.
     final sounds = [
-      {'id': 'adhan1', 'name': 'مشاري راشد العفاسي'},
-      {'id': 'adhan2', 'name': 'أحمد النفيس'},
-      {'id': 'adhan3', 'name': 'حافظ مصطفى أوزجان'},
-      {'id': 'adhan4', 'name': 'كارل جينكينز'},
-      {'id': 'adhan5', 'name': 'مشاري العفاسي — قناة وان دبي'},
-      {'id': 'adhan6', 'name': 'مشاري العفاسي — أذان آخر'},
-      {'id': 'adhan7', 'name': 'منصور الزهراني'},
+      for (final sound in adhanSounds) {'id': sound.id, 'name': sound.name},
     ];
 
     showGeneralDialog(

@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Default 4x2. Resizable both ways down to a single row: the provider swaps
+     between three layouts (small, medium, large) to fit whatever size the
+     user picks.
+
+     minWidth/minHeight are the pre-Android-12 defaults (4 x 2 cells by the
+     classic 70n-30 dp rule); Android 12+ uses targetCellWidth/Height instead.
+     Vertical resizing has to be allowed, and minHeight kept to two rows, or
+     launchers ignore the 4x2 target: with height fixed at 160dp the Pixel
+     launcher fell back to placing the widget as a 3x3 block, mostly empty.
+
+     updatePeriodMillis is 0 because nothing needs a periodic poll: the widget
+     arms its own alarm for the next moment it changes, and the app's
+     scheduler and daily worker refresh it whenever the times are rewritten. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
-    android:minHeight="160dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_prayer_times"
+    android:initialLayout="@layout/widget_prayer_large"
+    android:previewLayout="@layout/widget_prayer_preview"
+    android:previewImage="@drawable/widget_preview"
     android:description="@string/widget_description"
-    android:previewLayout="@layout/widget_prayer_times"
-    android:resizeMode="horizontal"
     android:widgetCategory="home_screen" />

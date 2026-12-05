@@ -23,8 +23,7 @@ void main() {
     final phi2 = degToRad(kaabaLat);
     final deltaLambda = degToRad(kaabaLon - lon);
     final y = sin(deltaLambda) * cos(phi2);
-    final x =
-        cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(deltaLambda);
+    final x = cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(deltaLambda);
     return (atan2(y, x) * 180.0 / pi + 360.0) % 360.0;
   }
 

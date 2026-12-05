@@ -1,8 +1,5 @@
 package com.ki1lux.adhani
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -14,13 +11,16 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
-import androidx.core.app.NotificationCompat
 
+/**
+ * Plays the Adhan, in the foreground with [AdhanNotification], and stops it
+ * on the notification's Stop button, on the notification being swiped away,
+ * or on the volume or power button.
+ */
 class AdhanAlarmService : Service() {
 
     companion object {
         private const val TAG = "AdhanAlarmService"
-        private const val CHANNEL_ID = "adhan_playback_channel_v2"
         private const val NOTIFICATION_ID = 1001
         const val ACTION_STOP_ADHAN = "com.ki1lux.adhani.STOP_ADHAN"
 
@@ -105,7 +105,8 @@ class AdhanAlarmService : Service() {
     /** Held only while the Adhan plays with the screen on — see [keepScreenOn]. */
     private var screenWakeLock: PowerManager.WakeLock? = null
 
-    // Receiver for the "Stop" button in the notification
+    // The notification's Stop button, and the notification being swiped
+    // away (its delete intent) — see AdhanNotification.
     private val stopReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             Log.d(TAG, "Stop action received")
@@ -115,7 +116,7 @@ class AdhanAlarmService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        AdhanNotification.ensureChannel(this)
         // Register stop receiver
         val filter = IntentFilter(ACTION_STOP_ADHAN)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -205,7 +206,7 @@ class AdhanAlarmService : Service() {
         Log.d(TAG, "Starting Adhan: $prayerName at $prayerTime, sound=$soundName")
 
         // Build notification with stop action FIRST (required before startForeground)
-        val notification = buildNotification(prayerName, prayerTime)
+        val notification = AdhanNotification.build(this, prayerName, prayerTime)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification,
@@ -271,69 +272,4 @@ class AdhanAlarmService : Service() {
         stopSelf()
     }
 
-    private fun buildNotification(prayerName: String, prayerTime: String): android.app.Notification {
-        // Intent for tapping the notification → open app
-        val tapIntent = Intent(this, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        val tapPending = PendingIntent.getActivity(
-            this, 0, tapIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        // Intent for "Stop" action button
-        val stopIntent = Intent(ACTION_STOP_ADHAN).apply {
-            setPackage(packageName)
-        }
-        val stopPending = PendingIntent.getBroadcast(
-            this, 0, stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val remoteViews = android.widget.RemoteViews(packageName, R.layout.custom_notification_compact)
-        remoteViews.setTextViewText(R.id.notification_title, "حان وقت صلاة $prayerName")
-        remoteViews.setTextViewText(R.id.notification_text, "الوقت: $prayerTime")
-        remoteViews.setOnClickPendingIntent(R.id.notification_stop_btn, stopPending)
-
-        val bigViews = android.widget.RemoteViews(packageName, R.layout.custom_notification_big)
-        bigViews.setTextViewText(R.id.notification_title, "حان وقت صلاة $prayerName")
-        bigViews.setTextViewText(R.id.notification_text, "الوقت: $prayerTime")
-        bigViews.setOnClickPendingIntent(R.id.notification_stop_btn, stopPending)
-
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("حان وقت صلاة $prayerName")
-            .setContentText("الوقت: $prayerTime")
-            .setSmallIcon(R.drawable.ic_stat_adhan)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true) // Can't be swiped while Adhan is playing
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setContentIntent(tapPending)
-            .setWhen(System.currentTimeMillis())
-            .setStyle(androidx.core.app.NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(remoteViews)
-            .setCustomBigContentView(bigViews)
-            .setSound(null) // No notification sound — audio via MediaPlayer
-            .build()
-    }
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Adhan Playback",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Shows when Adhan is playing"
-                setSound(null, null) // Silent channel — audio via MediaPlayer on ALARM stream
-                enableVibration(true)
-                enableLights(true)
-                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-            }
-
-            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            mgr.createNotificationChannel(channel)
-        }
-    }
 }

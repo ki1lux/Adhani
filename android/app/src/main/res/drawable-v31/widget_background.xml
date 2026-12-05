@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: the same card, but with the launcher's own widget corner
+     radius, so it matches every other widget on the home screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="@color/brand_glow_top"
+        android:centerColor="@color/brand_surface"
+        android:endColor="@color/brand_bottom"
+        android:type="linear" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/brand_hairline" />
+    <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+</shape>

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
@@ -22,11 +23,39 @@ import io.flutter.plugin.common.MethodChannel
  */
 class MainActivity : FlutterActivity() {
 
+    /**
+     * The adhkar category a tapped reminder asked for ([AdhkarReminder]),
+     * held until Dart asks with `consumeLaunchAdhkar` — on a cold start the
+     * intent arrives long before Dart is listening.
+     */
+    private var pendingAdhkar: String? = null
+    private var channel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Not on a re-creation (rotation): that intent was already handled.
+        if (savedInstanceState == null) takeAdhkarExtra(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeAdhkarExtra(intent)
+        // Already running: tell Dart now rather than waiting for a resume
+        // that may not come (the app can be in front when the shade is used).
+        if (pendingAdhkar != null) channel?.invokeMethod("adhkarLaunched", null)
+    }
+
+    private fun takeAdhkarExtra(intent: Intent?) {
+        val category = intent?.getStringExtra(AdhkarReminder.EXTRA_OPEN_ADHKAR) ?: return
+        pendingAdhkar = category
+        intent.removeExtra(AdhkarReminder.EXTRA_OPEN_ADHKAR)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-            .setMethodCallHandler { call, result ->
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
+            it.setMethodCallHandler { call, result ->
                 try {
                     handle(call, result)
                 } catch (e: Exception) {
@@ -34,6 +63,7 @@ class MainActivity : FlutterActivity() {
                     result.error("NATIVE_ERROR", e.message, null)
                 }
             }
+        }
     }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
@@ -112,6 +142,11 @@ class MainActivity : FlutterActivity() {
                 result.success(opened)
             }
 
+            "consumeLaunchAdhkar" -> {
+                result.success(pendingAdhkar)
+                pendingAdhkar = null
+            }
+
             "rescheduleFromPrefs" -> {
                 AlarmSchedulerHelper.rescheduleAllFromPrefs(this)
                 result.success(true)
@@ -122,13 +157,15 @@ class MainActivity : FlutterActivity() {
                 result.success(true)
             }
 
-            "startCountdownService" -> {
-                PrayerCountdownService.startIfNeeded(this)
+            // The countdown notification (CountdownNotification.kt): show
+            // re-posts it and arms its next change; hide removes both.
+            "showCountdownNotification" -> {
+                CountdownNotification.refresh(this)
                 result.success(true)
             }
 
-            "stopCountdownService" -> {
-                stopService(Intent(this, PrayerCountdownService::class.java))
+            "hideCountdownNotification" -> {
+                CountdownNotification.hide(this)
                 result.success(true)
             }
 

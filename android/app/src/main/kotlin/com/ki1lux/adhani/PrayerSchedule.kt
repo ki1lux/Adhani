@@ -47,7 +47,40 @@ object PrayerSchedule {
     }
 
     fun method(prefs: SharedPreferences): Int =
-        prefs.getInt("flutter.calculation_method", PrayerCalculator.DEFAULT_METHOD)
+        getInt(prefs, "flutter.calculation_method") ?: PrayerCalculator.DEFAULT_METHOD
+
+    /**
+     * The user's own correction to each prayer, in minutes, indexed by prayer
+     * id 1..5 (index 0 unused) — set in Settings → "تعديل المواقيت" to match
+     * their mosque. Written by `PrayerOffsets` on the Dart side as
+     * `prayer_offset_{id}`. Clamped, so a corrupt value can't move a prayer
+     * by hours.
+     */
+    fun userOffsets(prefs: SharedPreferences): IntArray {
+        val all = prefs.all // one copy, not five: the countdown asks every second
+        return IntArray(6) { id ->
+            if (id == 0) 0
+            else (asInt(all["flutter.prayer_offset_$id"]) ?: 0)
+                .coerceIn(-PrayerCalculator.MAX_USER_OFFSET, PrayerCalculator.MAX_USER_OFFSET)
+        }
+    }
+
+    /**
+     * An int the Dart side stored with `setInt`.
+     *
+     * The plugin writes those with `putLong`, so `prefs.getInt` on them throws
+     * ClassCastException — which is what `method()` used to do the moment a
+     * user picked a calculation method in Settings, taking down every native
+     * reader of it (the countdown service, the widget, the daily worker).
+     */
+    fun getInt(prefs: SharedPreferences, key: String): Int? = asInt(prefs.all[key])
+
+    private fun asInt(value: Any?): Int? = when (value) {
+        is Long -> value.toInt()
+        is Int -> value
+        is String -> value.toIntOrNull()
+        else -> null
+    }
 
     /**
      * Computes [targetDay]'s times and writes them to the derived keys.
@@ -71,7 +104,7 @@ object PrayerSchedule {
 
         val method = method(prefs)
         val times = PrayerCalculator.compute(
-            coordinates.latitude, coordinates.longitude, targetDay, method
+            coordinates.latitude, coordinates.longitude, targetDay, method, userOffsets(prefs)
         )
         if (times == null) {
             // Polar day/night. adhan2 has no PolarCircleResolution, so there
@@ -130,7 +163,7 @@ object PrayerSchedule {
         val coordinates = coordinates(prefs) ?: return now
 
         val times = PrayerCalculator.compute(
-            coordinates.latitude, coordinates.longitude, now, method(prefs)
+            coordinates.latitude, coordinates.longitude, now, method(prefs), userOffsets(prefs)
         ) ?: return now
 
         if (now.timeInMillis > times.isha + 35 * 60 * 1000L) {
@@ -144,7 +177,7 @@ object PrayerSchedule {
      * prefix in newer versions (2.4.15+), or as raw long bits in older ones.
      *
      * Previously duplicated verbatim in PrayerUpdateWorker and
-     * PrayerCountdownService.
+     * the old countdown service.
      */
     fun getDouble(prefs: SharedPreferences, key: String): Double? {
         if (!prefs.contains(key)) return null

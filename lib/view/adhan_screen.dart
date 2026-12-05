@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:myadhan/model/PrayerTimeModel.dart';
 import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/view/AdhkarWidgets.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AnalogClockView.dart';
 import 'package:myadhan/view/AppOrnaments.dart';
@@ -119,90 +120,95 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
         // full-bleed Vector.svg this screen used to stack itself.
         body: AppBackground(
           child: Column(
-              children: [
-                // The card sizes itself to its own content (status-bar
-                // clearance + clock + a little breathing room) instead of a
-                // manually predicted height — it can't drift out of sync
-                // with the clock's actual size on a given device.
-                Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    // The "arch" gradient — light at the top easing down,
-                    // instead of one flat near-white fill.
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        AppColors.archTop,
-                        AppColors.archMid,
-                        AppColors.archBottom,
-                      ],
-                    ),
-                    shape: BoxShape.rectangle,
-                    borderRadius: BorderRadius.only(
-                      bottomRight: Radius.circular(70),
-                      bottomLeft: Radius.circular(70),
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(height: statusBarHeight + 24),
-                      Analogclockview(
-                        size: clockSize,
-                        onTick: (time) => _now.value = time,
-                      ),
-                      const SizedBox(height: 24),
+            children: [
+              // The card sizes itself to its own content (status-bar
+              // clearance + clock + a little breathing room) instead of a
+              // manually predicted height — it can't drift out of sync
+              // with the clock's actual size on a given device.
+              Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  // The "arch" gradient — light at the top easing down,
+                  // instead of one flat near-white fill.
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.archTop,
+                      AppColors.archMid,
+                      AppColors.archBottom,
                     ],
                   ),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Distribute some of the leftover space above the
-                      // content instead of dumping all of it below — capped
-                      // so it doesn't balloon into an equally-odd gap on
-                      // very tall screens/tablets.
-                      final topSpacing = (constraints.maxHeight * 0.12).clamp(
-                        20.0,
-                        56.0,
-                      );
-                      return SingleChildScrollView(
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: Column(
-                            children: [
-                              SizedBox(height: topSpacing),
-                              _buildTimeDateRow(context),
-                              const SizedBox(height: 28),
-                              // The rule names what it introduces, rather
-                              // than the card repeating its own title inside
-                              // itself. Stretched with tatweel — letter
-                              // spacing would break the Arabic joins — and
-                              // read out plainly.
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 20),
-                                child: HairlineHeading(
-                                  'الصـــلاة القادمـــة',
-                                  semanticsLabel: 'الصلاة القادمة',
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 20),
-                                child: NextPrayerCard(),
-                              ),
-                              // Clears the floating bottom nav bar
-                              // (MainScreen's Scaffold uses extendBody: true).
-                              const SizedBox(height: 100),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                  shape: BoxShape.rectangle,
+                  borderRadius: BorderRadius.only(
+                    bottomRight: Radius.circular(70),
+                    bottomLeft: Radius.circular(70),
                   ),
                 ),
-              ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: statusBarHeight + 24),
+                    Analogclockview(
+                      size: clockSize,
+                      onTick: (time) => _now.value = time,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Distribute some of the leftover space above the
+                    // content instead of dumping all of it below — capped
+                    // so it doesn't balloon into an equally-odd gap on
+                    // very tall screens/tablets.
+                    final topSpacing = (constraints.maxHeight * 0.12).clamp(
+                      20.0,
+                      56.0,
+                    );
+                    return SingleChildScrollView(
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Column(
+                          children: [
+                            SizedBox(height: topSpacing),
+                            _buildTimeDateRow(context),
+                            const SizedBox(height: 28),
+                            // The rule names what it introduces, rather
+                            // than the card repeating its own title inside
+                            // itself. Stretched with tatweel — letter
+                            // spacing would break the Arabic joins — and
+                            // read out plainly.
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              child: HairlineHeading(
+                                'الصـــلاة القادمـــة',
+                                semanticsLabel: 'الصلاة القادمة',
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              child: NextPrayerCard(),
+                            ),
+                            // Shown only while some adhkar are due.
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              child: AdhkarHomeCard(),
+                            ),
+                            // Clears the floating bottom nav bar
+                            // (MainScreen's Scaffold uses extendBody: true).
+                            const SizedBox(height: 100),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

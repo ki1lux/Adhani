@@ -40,6 +40,12 @@ object PrayerCalculator {
     /** Aladhan's method id, kept as the stored setting so installs carry over. */
     const val DEFAULT_METHOD = 19
 
+    /**
+     * Largest correction, either way, a user may set on a prayer — matches
+     * `PrayerOffsets.max` in lib/services/prayer_offsets.dart.
+     */
+    const val MAX_USER_OFFSET = 30
+
     /** Per-prayer minute offsets the app has always applied. */
     private val OFFSETS = PrayerAdjustments(
         fajr = 1, sunrise = 0, dhuhr = 1, asr = 2, maghrib = 4, isha = 3
@@ -71,12 +77,37 @@ object PrayerCalculator {
      * required angle. [PolarCircleResolution] is not available in adhan2, so
      * unlike the Dart side this cannot be resolved away; callers must handle
      * null rather than let it crash a foreground service or a widget update.
+     *
+     * [userOffsets] is the user's own correction per prayer, in minutes,
+     * indexed 1..5 ([PrayerSchedule.userOffsets]); sunrise is never moved.
+     * Every caller that arms, shows or reasons about a prayer must pass it,
+     * as the Dart side does, or the two would disagree by exactly that much.
      */
     fun compute(
         latitude: Double,
         longitude: Double,
         date: Calendar = Calendar.getInstance(),
-        method: Int = DEFAULT_METHOD
+        method: Int = DEFAULT_METHOD,
+        userOffsets: IntArray? = null
+    ): Times? {
+        val base = computeBase(latitude, longitude, date, method) ?: return null
+        if (userOffsets == null) return base
+        fun shift(time: Long, id: Int) = time + userOffsets.getOrElse(id) { 0 }
+            .coerceIn(-MAX_USER_OFFSET, MAX_USER_OFFSET) * 60_000L
+        return base.copy(
+            fajr = shift(base.fajr, 1),
+            dhuhr = shift(base.dhuhr, 2),
+            asr = shift(base.asr, 3),
+            maghrib = shift(base.maghrib, 4),
+            isha = shift(base.isha, 5)
+        )
+    }
+
+    private fun computeBase(
+        latitude: Double,
+        longitude: Double,
+        date: Calendar,
+        method: Int
     ): Times? {
         val spec = specFor(method)
         val coordinates = Coordinates(latitude, longitude)
@@ -198,11 +229,19 @@ object PrayerCalculator {
         return true
     }
 
-    /** Local "HH:mm" for an epoch instant, the format every pref stores. */
+    /**
+     * Local "HH:mm" for an epoch instant, the format every pref stores.
+     *
+     * Always Western digits. `String.format` without a locale uses the
+     * device's, and on Arabic locales that number in Arabic-Indic digits
+     * (Saudi Arabia, Egypt…) it wrote "٠٦:١١" — into the widget, the
+     * notification, and the prefs the Dart side reads back — while the app
+     * itself shows "06:11" everywhere.
+     */
     fun formatLocal(epochMillis: Long): String {
         val local = Instant.fromEpochMilliseconds(epochMillis)
             .toLocalDateTime(TimeZone.currentSystemDefault())
-        return "%02d:%02d".format(local.hour, local.minute)
+        return String.format(java.util.Locale.US, "%02d:%02d", local.hour, local.minute)
     }
 
     /**

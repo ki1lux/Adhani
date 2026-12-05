@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Adhan notification's Stop button: the app's primary-button fill
+     (near-white, 12 radius), with a navy ripple when pressed. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/brand_surface_pressed">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand_body" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</ripple>

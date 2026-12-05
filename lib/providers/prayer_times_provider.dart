@@ -6,6 +6,7 @@ import 'package:myadhan/model/PrayerTimeModel.dart';
 import 'package:myadhan/services/app_exception.dart';
 import 'package:myadhan/services/app_logger.dart';
 import 'package:myadhan/services/prayer_calculator.dart';
+import 'package:myadhan/services/prayer_offsets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Provider for the location controller
@@ -40,7 +41,7 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
   double? _manualLng;
 
   PrayerTimesNotifier(this._locationController, this._calculator)
-      : super(const AsyncValue.loading());
+    : super(const AsyncValue.loading());
 
   @override
   void dispose() {
@@ -56,9 +57,9 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
     final prefs = await SharedPreferences.getInstance();
 
     try {
-      final position = await _locationController
-          .determinePosition()
-          .timeout(const Duration(seconds: 10));
+      final position = await _locationController.determinePosition().timeout(
+        const Duration(seconds: 10),
+      );
 
       await prefs.setDouble('last_latitude', position.latitude);
       await prefs.setDouble('last_longitude', position.longitude);
@@ -99,6 +100,7 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
       final prefs = await SharedPreferences.getInstance();
       final method =
           prefs.getInt('calculation_method') ?? PrayerCalculator.defaultMethod;
+      final offsets = PrayerOffsets.read(prefs);
 
       double latitude;
       double longitude;
@@ -122,20 +124,24 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
         longitude: longitude,
         date: now,
         method: method,
+        userOffsets: offsets,
       );
 
-      final targetDate = now.isAfter(today.isha.add(const Duration(minutes: 35)))
-          ? now.add(const Duration(days: 1))
-          : now;
+      final targetDate =
+          now.isAfter(today.isha.add(const Duration(minutes: 35)))
+              ? now.add(const Duration(days: 1))
+              : now;
 
-      final model = targetDate == now
-          ? today
-          : _calculator.compute(
-              latitude: latitude,
-              longitude: longitude,
-              date: targetDate,
-              method: method,
-            );
+      final model =
+          targetDate == now
+              ? today
+              : _calculator.compute(
+                latitude: latitude,
+                longitude: longitude,
+                date: targetDate,
+                method: method,
+                userOffsets: offsets,
+              );
 
       // The displayed Hijri date follows Maghrib, not the schedule rollover.
       final hijri = _calculator.hijriNow(
@@ -198,11 +204,13 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
     // The 15s grace stops a boundary we are sitting exactly on from scheduling
     // a zero-length timer that fires straight back into itself.
     final cutoff = now.add(const Duration(seconds: 15));
-    final upcoming = boundaries.where((b) => b.isAfter(cutoff)).toList()..sort();
+    final upcoming =
+        boundaries.where((b) => b.isAfter(cutoff)).toList()..sort();
 
-    final next = upcoming.isNotEmpty
-        ? upcoming.first
-        : DateTime(now.year, now.month, now.day + 1, 0, 0, 5);
+    final next =
+        upcoming.isNotEmpty
+            ? upcoming.first
+            : DateTime(now.year, now.month, now.day + 1, 0, 0, 5);
 
     logDebug('🕛 Next day-boundary refresh at $next');
     _boundaryTimer = Timer(next.difference(now), () {
@@ -228,9 +236,11 @@ class PrayerTimesNotifier extends StateNotifier<AsyncValue<PrayerTimeModel>> {
 
 /// Provider for prayer times with loading, success, and error states
 final prayerTimesProvider =
-    StateNotifierProvider<PrayerTimesNotifier, AsyncValue<PrayerTimeModel>>((ref) {
-  return PrayerTimesNotifier(
-    ref.watch(locationControllerProvider),
-    ref.watch(prayerCalculatorProvider),
-  );
-});
+    StateNotifierProvider<PrayerTimesNotifier, AsyncValue<PrayerTimeModel>>((
+      ref,
+    ) {
+      return PrayerTimesNotifier(
+        ref.watch(locationControllerProvider),
+        ref.watch(prayerCalculatorProvider),
+      );
+    });

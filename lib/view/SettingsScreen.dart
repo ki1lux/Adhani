@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:myadhan/prayer_alarm_scheduler.dart';
+import 'package:myadhan/providers/adhkar_provider.dart';
 import 'package:myadhan/providers/prayer_times_provider.dart';
 import 'package:myadhan/services/app_config.dart';
 import 'package:myadhan/services/app_logger.dart';
+import 'package:myadhan/services/prayer_offsets.dart';
 import 'package:myadhan/theme/app_colors.dart';
+import 'package:myadhan/view/AdhkarWidgets.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AppOrnaments.dart';
 import 'package:myadhan/view/AppToast.dart';
@@ -23,7 +26,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _channel = MethodChannel('com.myadhan/notification');
 
-  /// Mirrors `PrayerCountdownService.KEY_COUNTDOWN_ENABLED` on the native
+  /// Mirrors `CountdownNotification.KEY_ENABLED` on the native
   /// side — written here without the `flutter.` prefix, which the plugin adds
   /// on disk (see CLAUDE.md's shared-storage contract).
   static const _countdownEnabledKey = 'countdown_notification_enabled';
@@ -57,8 +60,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
   }
 
-  /// Turns the ongoing countdown notification on or off, and starts/stops the
-  /// foreground service behind it.
+  /// Turns the ongoing countdown notification on or off (CountdownNotification
+  /// on the native side — a plain notification, not a service).
   Future<void> _setCountdownEnabled(bool enabled) async {
     setState(() => _countdownEnabled = enabled);
 
@@ -67,10 +70,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     try {
       await _channel.invokeMethod(
-        enabled ? 'startCountdownService' : 'stopCountdownService',
+        enabled ? 'showCountdownNotification' : 'hideCountdownNotification',
       );
     } catch (e) {
-      logWarning('Could not toggle countdown service', e);
+      logWarning('Could not toggle the countdown notification', e);
     }
 
     if (!mounted) return;
@@ -160,11 +163,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             'طريقة الحساب',
                             _showCalculationMethodDialog,
                           ),
+                          _buildRow(
+                            _matIcon(Icons.tune_rounded),
+                            'تعديل المواقيت يدويًا',
+                            _showTimeAdjustmentsDialog,
+                          ),
                         ],
                       ),
 
                       const SizedBox(height: 24),
-                      const PillHeading('التطبيق', number: 3),
+                      const PillHeading('الأذكار', number: 3),
+                      const SizedBox(height: 12),
+                      _buildAdhkarPanel(),
+
+                      const SizedBox(height: 24),
+                      const PillHeading('التطبيق', number: 4),
                       const SizedBox(height: 12),
                       AppPanel(
                         children: [
@@ -205,6 +218,171 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  // ── Adhkar section ────────────────────────────────────────────────────
+
+  /// Reminders, Home's adhkar card, the tasbih's vibration and the reader's
+  /// text size. The reminders are armed natively (`AdhkarReminder.kt`) from
+  /// the prefs these switches write, so they fire with the app closed.
+  Widget _buildAdhkarPanel() {
+    final settings = ref.watch(adhkarSettingsProvider);
+    final notifier = ref.read(adhkarSettingsProvider.notifier);
+    return AppPanel(
+      children: [
+        _buildSwitchRow(
+          const AdhkarGlyph('assets/adhkar/sun.svg'),
+          'تذكير أذكار الصباح',
+          settings.morningReminder,
+          (on) => _setAdhkarReminder(on, morning: true),
+          subtitle: 'بعد الفجر بـ 20 دقيقة',
+        ),
+        _buildSwitchRow(
+          const AdhkarGlyph('assets/adhkar/moon.svg'),
+          'تذكير أذكار المساء',
+          settings.eveningReminder,
+          (on) => _setAdhkarReminder(on, morning: false),
+          subtitle: 'بعد العصر بـ 20 دقيقة',
+        ),
+        _buildSwitchRow(
+          const AdhkarGlyph('assets/adhkar/mosque.svg'),
+          'بطاقة الأذكار في الرئيسية',
+          settings.homeCard,
+          notifier.setHomeCard,
+          subtitle: 'تظهر تحت الصلاة القادمة حين يحين وقت ذكر',
+        ),
+        _buildSwitchRow(
+          const AdhkarGlyph('assets/adhkar/vibrate.svg'),
+          'الاهتزاز عند العدّ',
+          settings.tasbihVibration,
+          notifier.setTasbihVibration,
+          subtitle: 'نبضة لكل مرة، وأطول عند تمام الذكر',
+        ),
+        _buildRow(
+          const Text(
+            'أ',
+            style: TextStyle(
+              fontFamily: 'cairo',
+              fontSize: 17,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: AppColors.secondary,
+            ),
+          ),
+          'حجم خط الأذكار: ${AdhkarSettings.fontSizeLabels[settings.fontSize]}',
+          _showAdhkarFontDialog,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setAdhkarReminder(bool on, {required bool morning}) async {
+    final notifier = ref.read(adhkarSettingsProvider.notifier);
+    if (morning) {
+      await notifier.setMorningReminder(on);
+    } else {
+      await notifier.setEveningReminder(on);
+    }
+    if (!mounted) return;
+    final name = morning ? 'أذكار الصباح' : 'أذكار المساء';
+    AppToast.success(
+      context,
+      on ? 'سيصلك تذكير $name' : 'أُوقف تذكير $name',
+      detail:
+          on
+              ? (morning
+                  ? 'كل يوم بعد الفجر بـ 20 دقيقة، دون صوت'
+                  : 'كل يوم بعد العصر بـ 20 دقيقة، دون صوت')
+              : null,
+    );
+  }
+
+  void _showAdhkarFontDialog() {
+    final notifier = ref.read(adhkarSettingsProvider.notifier);
+    showDialog<void>(
+      context: context,
+      builder:
+          (context) => Directionality(
+            // Dialogs sit above the screen's own Directionality(rtl).
+            textDirection: TextDirection.rtl,
+            child: Consumer(
+              builder: (context, ref, _) {
+                final current = ref.watch(adhkarSettingsProvider).fontSize;
+                return AlertDialog(
+                  backgroundColor: AppColors.sheetBottom,
+                  surfaceTintColor: Colors.transparent,
+                  shape: appDialogShape,
+                  title: const AppDialogTitle('حجم خط الأذكار'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var size = 0; size < 3; size++)
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () {
+                              notifier.setFontSize(size);
+                              Navigator.pop(context);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    size == current
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_unchecked,
+                                    size: 20,
+                                    color:
+                                        size == current
+                                            ? AppColors.accent
+                                            : AppColors.faint,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AdhkarSettings.fontSizeLabels[size],
+                                          style: const TextStyle(
+                                            fontFamily: 'cairo',
+                                            fontSize: 13,
+                                            color: AppColors.label,
+                                          ),
+                                        ),
+                                        Text(
+                                          'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+                                          style: TextStyle(
+                                            fontFamily: 'cairo',
+                                            fontSize: AdhkarSettings(
+                                              fontSize: size,
+                                            ).textSizeFor(120),
+                                            height: 1.8,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.heading,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
     );
   }
 
@@ -1006,6 +1184,271 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// Saves the per-prayer corrections, recomputes, and re-arms — the same
+  /// order as [_applyCalculationMethod], for the same reason. The native
+  /// writers read the same `prayer_offset_*` keys, and `rescheduleFromPrefs`
+  /// (at the end of `scheduleAllPrayersWithData`) refreshes the widget.
+  Future<void> _applyTimeAdjustments(
+    SharedPreferences prefs,
+    Map<int, int> offsets,
+  ) async {
+    await PrayerOffsets.write(prefs, offsets);
+
+    await ref.read(prayerTimesProvider.notifier).fetchPrayerTimes();
+    final data = ref.read(prayerTimesProvider).value;
+    if (data != null) {
+      await PrayerAlarmScheduler.scheduleAllPrayersWithData(data);
+    }
+
+    if (!mounted) return;
+    if (data == null) {
+      AppToast.error(
+        context,
+        'تم حفظ التعديل',
+        detail: 'تعذّر تحديث المواقيت الآن — سيُعاد المحاولة تلقائيًا',
+      );
+      return;
+    }
+    AppToast.success(
+      context,
+      'تم تعديل المواقيت',
+      detail: 'الأذان والإشعار والودجت تتبع التوقيت الجديد',
+    );
+  }
+
+  /// One line per prayer: its time with the correction applied, and −/+ to
+  /// move it a minute at a time — to match the local mosque's own timetable.
+  void _showTimeAdjustmentsDialog() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = PrayerOffsets.read(prefs);
+    final offsets = Map<int, int>.of(saved);
+    final model = ref.read(prayerTimesProvider).value;
+    if (!mounted) return;
+
+    const names = {
+      1: 'الفجر',
+      2: 'الظهر',
+      3: 'العصر',
+      4: 'المغرب',
+      5: 'العشاء',
+    };
+
+    // The provider's times already include the saved corrections; take them
+    // back out so the dialog can preview any value.
+    DateTime? baseTime(int id) {
+      if (model == null) return null;
+      final shown = switch (id) {
+        1 => model.fajer,
+        2 => model.dhuhr,
+        3 => model.asr,
+        4 => model.maghrib,
+        _ => model.isha,
+      };
+      return shown.subtract(Duration(minutes: saved[id] ?? 0));
+    }
+
+    String hhmm(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+    String signed(int v) => v > 0 ? '+$v' : '$v';
+
+    showDialog(
+      context: context,
+      builder:
+          (context) => Directionality(
+            // Dialogs sit above the screen's own Directionality(rtl).
+            textDirection: TextDirection.rtl,
+            child: StatefulBuilder(
+              builder: (context, setDialogState) {
+                Widget stepButton(IconData icon, int id, int delta) {
+                  final value = offsets[id] ?? 0;
+                  final enabled = (value + delta).abs() <= PrayerOffsets.max;
+                  return Material(
+                    color: AppColors.barFill,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: AppColors.cardBorder),
+                    ),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap:
+                          enabled
+                              ? () => setDialogState(
+                                () => offsets[id] = value + delta,
+                              )
+                              : null,
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          icon,
+                          size: 20,
+                          color: enabled ? AppColors.body : AppColors.inactive,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                Widget row(int id) {
+                  final value = offsets[id] ?? 0;
+                  final base = baseTime(id);
+                  final time =
+                      base == null
+                          ? null
+                          : hhmm(base.add(Duration(minutes: value)));
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                names[id]!,
+                                style: const TextStyle(
+                                  color: AppColors.body,
+                                  fontFamily: 'cairo',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (time != null)
+                                Text(
+                                  time,
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    color:
+                                        value == 0
+                                            ? AppColors.label
+                                            : AppColors.accent,
+                                    fontFamily: 'cairo',
+                                    fontSize: 13,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        stepButton(Icons.add_rounded, id, 1),
+                        SizedBox(
+                          width: 52,
+                          child: Text(
+                            value == 0 ? '0' : signed(value),
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.ltr,
+                            semanticsLabel: '$value دقيقة',
+                            style: TextStyle(
+                              color:
+                                  value == 0
+                                      ? AppColors.secondary
+                                      : AppColors.accent,
+                              fontFamily: 'cairo',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        stepButton(Icons.remove_rounded, id, -1),
+                      ],
+                    ),
+                  );
+                }
+
+                final anyChanged = offsets.values.any((v) => v != 0);
+
+                return AlertDialog(
+                  backgroundColor: AppColors.sheetBottom,
+                  surfaceTintColor: Colors.transparent,
+                  shape: appDialogShape,
+                  title: const AppDialogTitle('تعديل المواقيت يدويًا'),
+                  content: SizedBox(
+                    width: double.maxFinite,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'قدّم أو أخّر كل صلاة بالدقائق لتطابق توقيت مسجدك.',
+                            style: TextStyle(
+                              color: AppColors.label,
+                              fontFamily: 'cairo',
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          for (var id = 1; id <= 5; id++) row(id),
+                        ],
+                      ),
+                    ),
+                  ),
+                  actionsAlignment: MainAxisAlignment.spaceBetween,
+                  actions: [
+                    TextButton(
+                      onPressed:
+                          anyChanged
+                              ? () => setDialogState(
+                                () => offsets.updateAll((_, _) => 0),
+                              )
+                              : null,
+                      child: Text(
+                        'إعادة الضبط',
+                        style: TextStyle(
+                          color:
+                              anyChanged ? AppColors.label : AppColors.inactive,
+                          fontFamily: 'cairo',
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text(
+                            'إلغاء',
+                            style: TextStyle(
+                              color: AppColors.label,
+                              fontFamily: 'cairo',
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final chosen = Map<int, int>.of(offsets);
+                            Navigator.pop(context);
+                            await _applyTimeAdjustments(prefs, chosen);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.body,
+                            foregroundColor: AppColors.surface,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'حفظ',
+                            style: TextStyle(
+                              fontFamily: 'cairo',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+    );
+  }
+
   void _showCalculationMethodDialog() async {
     final prefs = await SharedPreferences.getInstance();
     int currentMethod = prefs.getInt('calculation_method') ?? 19;
@@ -1014,129 +1457,134 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder:
-          (context) => StatefulBuilder(
-            builder:
-                (context, setDialogState) => AlertDialog(
-                  backgroundColor: AppColors.sheetBottom,
-                  surfaceTintColor: Colors.transparent,
-                  shape: appDialogShape,
-                  title: const AppDialogTitle('طريقة الحساب'),
-                  content: SizedBox(
-                    width: double.maxFinite,
-                    height: 400,
-                    child: ListView.builder(
-                      itemCount: _calculationMethods.length,
-                      itemBuilder: (context, index) {
-                        final method = _calculationMethods[index];
-                        final id = method['id'] as int;
-                        final name = method['name'] as String;
-                        final nameEn = method['nameEn'] as String;
-                        final selected = id == currentMethod;
+          (context) => Directionality(
+            // Dialogs sit above the screen's own Directionality(rtl).
+            textDirection: TextDirection.rtl,
+            child: StatefulBuilder(
+              builder:
+                  (context, setDialogState) => AlertDialog(
+                    backgroundColor: AppColors.sheetBottom,
+                    surfaceTintColor: Colors.transparent,
+                    shape: appDialogShape,
+                    title: const AppDialogTitle('طريقة الحساب'),
+                    content: SizedBox(
+                      width: double.maxFinite,
+                      height: 400,
+                      child: ListView.builder(
+                        itemCount: _calculationMethods.length,
+                        itemBuilder: (context, index) {
+                          final method = _calculationMethods[index];
+                          final id = method['id'] as int;
+                          final name = method['name'] as String;
+                          final nameEn = method['nameEn'] as String;
+                          final selected = id == currentMethod;
 
-                        return Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap:
-                                () => setDialogState(() => currentMethod = id),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    selected
-                                        ? Icons.radio_button_checked
-                                        : Icons.radio_button_unchecked,
-                                    size: 20,
-                                    // Accent marks the genuinely selected
-                                    // item — the old hardcoded #0768C5 sat
-                                    // outside the palette entirely.
-                                    color:
-                                        selected
-                                            ? AppColors.accent
-                                            : AppColors.faint,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          name,
-                                          style: TextStyle(
-                                            color:
-                                                selected
-                                                    ? AppColors.heading
-                                                    : AppColors.body,
-                                            fontFamily: 'cairo',
-                                            fontSize: 15,
-                                            fontWeight:
-                                                selected
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w400,
-                                          ),
-                                        ),
-                                        Text(
-                                          nameEn,
-                                          textDirection: TextDirection.ltr,
-                                          style: const TextStyle(
-                                            color: AppColors.faint,
-                                            fontFamily: 'cairo',
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
+                          return Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap:
+                                  () =>
+                                      setDialogState(() => currentMethod = id),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      selected
+                                          ? Icons.radio_button_checked
+                                          : Icons.radio_button_unchecked,
+                                      size: 20,
+                                      // Accent marks the genuinely selected
+                                      // item — the old hardcoded #0768C5 sat
+                                      // outside the palette entirely.
+                                      color:
+                                          selected
+                                              ? AppColors.accent
+                                              : AppColors.faint,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            name,
+                                            style: TextStyle(
+                                              color:
+                                                  selected
+                                                      ? AppColors.heading
+                                                      : AppColors.body,
+                                              fontFamily: 'cairo',
+                                              fontSize: 15,
+                                              fontWeight:
+                                                  selected
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            nameEn,
+                                            textDirection: TextDirection.ltr,
+                                            style: const TextStyle(
+                                              color: AppColors.faint,
+                                              fontFamily: 'cairo',
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
+                          );
+                        },
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text(
+                          'إلغاء',
+                          style: TextStyle(
+                            color: AppColors.label,
+                            fontFamily: 'cairo',
+                            fontSize: 15,
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final selected = currentMethod;
+                          Navigator.pop(context);
+                          await _applyCalculationMethod(prefs, selected);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.body,
+                          foregroundColor: AppColors.surface,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'حفظ',
+                          style: TextStyle(
+                            fontFamily: 'cairo',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text(
-                        'إلغاء',
-                        style: TextStyle(
-                          color: AppColors.label,
-                          fontFamily: 'cairo',
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final selected = currentMethod;
-                        Navigator.pop(context);
-                        await _applyCalculationMethod(prefs, selected);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.body,
-                        foregroundColor: AppColors.surface,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'حفظ',
-                        style: TextStyle(
-                          fontFamily: 'cairo',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            ),
           ),
     );
   }

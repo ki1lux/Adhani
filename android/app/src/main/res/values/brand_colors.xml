@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The palette of the app's native surfaces — the home-screen widget and
+     the Adhan notification. Mirrors lib/theme/app_colors.dart
+     (DESIGN_IDENTITY.md §1), which RemoteViews can't reference — change a
+     value there, change it here. The Kotlin side reads these through R.color
+     rather than repeating the hex strings. -->
+<resources>
+    <color name="brand_accent">#7AD2F7</color>
+    <color name="brand_heading">#FFFFFF</color>
+    <color name="brand_body">#E6F1F9</color>
+    <color name="brand_secondary">#C6DBEA</color>
+    <color name="brand_label">#8BA7BD</color>
+    <color name="brand_danger">#FF6B5E</color>
+
+    <!-- Ruled lines and the card outline: the secondary hue at 20%. -->
+    <color name="brand_hairline">#33C6DBEA</color>
+    <color name="brand_hairline_clear">#00C6DBEA</color>
+
+    <!-- Background glow, top to bottom — AppBackground.dart's linear layer. -->
+    <color name="brand_glow_top">#0F3348</color>
+    <color name="brand_surface">#0A2740</color>
+    <color name="brand_bottom">#05131F</color>
+
+    <!-- Pressed state of the Adhan notification's Stop button: the navy at
+         20% over its near-white fill. Derived by opacity, as §1d asks. -->
+    <color name="brand_surface_pressed">#330A2740</color>
+</resources>

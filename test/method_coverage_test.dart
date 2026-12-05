@@ -24,7 +24,9 @@ void main() {
   setUpAll(() {
     final file = File('test/fixtures/aladhan_methods.json');
     if (!file.existsSync()) {
-      fail('Missing ${file.path}. Run: dart run tool/record_method_fixtures.dart');
+      fail(
+        'Missing ${file.path}. Run: dart run tool/record_method_fixtures.dart',
+      );
     }
     fixture = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
   });
@@ -69,8 +71,10 @@ void main() {
       for (final prayer in prayers) {
         final raw = (day[prayer] as String).split(' ').first.split(':');
         final reference =
-            (int.parse(raw[0]) * 60 + int.parse(raw[1]) + (offsets[prayer] as int)) %
-                1440;
+            (int.parse(raw[0]) * 60 +
+                int.parse(raw[1]) +
+                (offsets[prayer] as int)) %
+            1440;
         final mine = local[prayer]!.hour * 60 + local[prayer]!.minute;
 
         var diff = mine - reference;
@@ -82,8 +86,10 @@ void main() {
         if (abs <= 2) withinTwo++;
         if (abs > max) max = abs;
         if (abs > 2 && worst.length < 3) {
-          worst.add('${day['date']} $prayer ref=${_fmt(reference)} '
-              'got=${_fmt(mine)} ${diff >= 0 ? '+' : ''}${diff}m');
+          worst.add(
+            '${day['date']} $prayer ref=${_fmt(reference)} '
+            'got=${_fmt(mine)} ${diff >= 0 ? '+' : ''}${diff}m',
+          );
         }
       }
     }
@@ -92,15 +98,20 @@ void main() {
   }
 
   test('every calculation method offered in settings is reproduced locally', () {
-    final report = StringBuffer()
-      ..writeln('\n${'=' * 78}')
-      ..writeln('METHOD TABLE COVERAGE — PrayerCalculator vs Aladhan')
-      ..writeln('=' * 78)
-      ..writeln('City: ${(fixture['city'] as Map)['name']}  '
-          '${fixture['year']}-${fixture['month']}  (30 days x 5 prayers each)')
-      ..writeln()
-      ..writeln('  ${'id'.padLeft(3)}  ${'name'.padRight(34)}'
-          '${'max'.padLeft(7)}${'<=2m'.padLeft(9)}   note');
+    final report =
+        StringBuffer()
+          ..writeln('\n${'=' * 78}')
+          ..writeln('METHOD TABLE COVERAGE — PrayerCalculator vs Aladhan')
+          ..writeln('=' * 78)
+          ..writeln(
+            'City: ${(fixture['city'] as Map)['name']}  '
+            '${fixture['year']}-${fixture['month']}  (30 days x 5 prayers each)',
+          )
+          ..writeln()
+          ..writeln(
+            '  ${'id'.padLeft(3)}  ${'name'.padRight(34)}'
+            '${'max'.padLeft(7)}${'<=2m'.padLeft(9)}   note',
+          );
     report.writeln('  ${'-' * 74}');
 
     final exactMethods = <int>[];
@@ -110,10 +121,12 @@ void main() {
       final result = measure(id);
       exactMethods.add(id);
 
-      report.writeln('  ${id.toString().padLeft(3)}  '
-          '${(method['name'] as String).padRight(34).substring(0, 34)}'
-          '${'${result.max}m'.padLeft(7)}'
-          '${'${result.withinTwo.toStringAsFixed(1)}%'.padLeft(9)}');
+      report.writeln(
+        '  ${id.toString().padLeft(3)}  '
+        '${(method['name'] as String).padRight(34).substring(0, 34)}'
+        '${'${result.max}m'.padLeft(7)}'
+        '${'${result.withinTwo.toStringAsFixed(1)}%'.padLeft(9)}',
+      );
       for (final w in result.worst) {
         report.writeln('        $w');
       }
@@ -131,12 +144,12 @@ void main() {
       expect(
         result.max,
         lessThanOrEqualTo(2),
-        reason: 'method $id must match Aladhan within 2 minutes — '
+        reason:
+            'method $id must match Aladhan within 2 minutes — '
             'got ${result.max}m. '
             '${result.worst.join('; ')}',
       );
     }
-
   });
 }
 

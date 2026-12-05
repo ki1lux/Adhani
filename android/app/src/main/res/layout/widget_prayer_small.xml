@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small (narrow and short, e.g. 2x1): the prayer over its Adhan time, and
+     the countdown.
+
+     One of four sizes PrayerWidgetProvider hands the launcher; on Android 12+
+     it shows the largest that fits, below that the provider picks by the
+     reported size. The view ids are shared, so one binder fills whichever is
+     showing. layoutDirection="rtl" is forced: the widget is Arabic whatever
+     the phone's language, so the prayer sits on the right and the countdown
+     on the left — the arrangement of the app's NextPrayerCard.
+
+     No caption here: at this width it could only ever be truncated, and the
+     Adhan time is worth more. Which way the count runs is still legible from
+     its colour (white towards the Adhan, red after it), and the spoken label
+     on the widget says it in words. Colours and styles:
+     res/values/brand_colors.xml and widget_styles.xml. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_next_name"
+            style="@style/Widget.Adhani.Name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="17sp"
+            android:text="—" />
+
+        <TextView
+            android:id="@+id/widget_next_time"
+            style="@style/Widget.Adhani.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/brand_secondary"
+            android:textDirection="ltr"
+            android:textSize="13sp"
+            android:text="--:--" />
+    </LinearLayout>
+
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        style="@style/Widget.Adhani.Countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:countDown="true"
+        android:format="%s"
+        android:textSize="22sp" />
+
+</LinearLayout>

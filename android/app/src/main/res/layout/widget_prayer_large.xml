@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large (4x2 and up): the prayer and its countdown, a rule, the day, city and date.
+
+     One of four sizes PrayerWidgetProvider hands the launcher; on Android 12+
+     it shows the largest that fits, below that the provider picks by the
+     reported size. The view ids are shared, so one binder fills whichever is
+     showing. layoutDirection="rtl" is forced: the widget is Arabic whatever
+     the phone's language, so the prayer sits on the right, the countdown on
+     the left, and Fajr is the rightmost column — the arrangement of the app's
+     NextPrayerCard. Colours and styles: res/values/brand_colors.xml and
+     widget_styles.xml. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
+
+    <!-- The prayer and what the countdown is counting (start side), the
+         countdown itself (end side). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/widget_next_name"
+                style="@style/Widget.Adhani.Name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="22sp"
+                android:text="—" />
+            <TextView
+                android:id="@+id/widget_caption"
+                style="@style/Widget.Adhani.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="المتبقي على الأذان" />
+        </LinearLayout>
+
+        <Chronometer
+            android:id="@+id/widget_countdown"
+            style="@style/Widget.Adhani.Countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:countDown="true"
+            android:format="%s"
+            android:textSize="30sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/rule_hairline" />
+
+    <!-- The day: Fajr..Isha as five columns, divided by short rules. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/text_name_1"
+                style="@style/Widget.Adhani.StripName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="الفجر" />
+            <TextView
+                android:id="@+id/text_time_1"
+                style="@style/Widget.Adhani.StripTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:gravity="center"
+                android:textSize="15sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:text="--:--" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="1dp"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_vrule" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/text_name_2"
+                style="@style/Widget.Adhani.StripName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="الظهر" />
+            <TextView
+                android:id="@+id/text_time_2"
+                style="@style/Widget.Adhani.StripTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:gravity="center"
+                android:textSize="15sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:text="--:--" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="1dp"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_vrule" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/text_name_3"
+                style="@style/Widget.Adhani.StripName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="العصر" />
+            <TextView
+                android:id="@+id/text_time_3"
+                style="@style/Widget.Adhani.StripTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:gravity="center"
+                android:textSize="15sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:text="--:--" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="1dp"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_vrule" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/text_name_4"
+                style="@style/Widget.Adhani.StripName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="المغرب" />
+            <TextView
+                android:id="@+id/text_time_4"
+                style="@style/Widget.Adhani.StripTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:gravity="center"
+                android:textSize="15sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:text="--:--" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="1dp"
+            android:layout_height="26dp"
+            android:background="@drawable/widget_vrule" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/text_name_5"
+                style="@style/Widget.Adhani.StripName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="العشاء" />
+            <TextView
+                android:id="@+id/text_time_5"
+                style="@style/Widget.Adhani.StripTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:gravity="center"
+                android:textSize="15sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:text="--:--" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- City and Hijri date. -->
+    <TextView
+        android:id="@+id/widget_footer"
+        style="@style/Widget.Adhani.Footer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:drawableStart="@drawable/ic_pin"
+        android:drawablePadding="4dp"
+        android:gravity="center_vertical"
+        android:text="" />
+
+</LinearLayout>
