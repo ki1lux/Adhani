@@ -26,10 +26,10 @@ void main() {
     expect(shipped, adhanSounds.map((s) => s.id).toSet());
   });
 
-  test('the recordings removed for v1 are gone and resolve to the default', () {
-    for (final removed in ['adhan4', 'adhan5']) {
-      expect(shipped, isNot(contains(removed)));
-      expect(resolveAdhanSound(removed), defaultAdhanSound);
+  test('the personal build ships all seven recordings', () {
+    for (final id in ['adhan4', 'adhan5']) {
+      expect(shipped, contains(id));
+      expect(resolveAdhanSound(id), id);
     }
   });
 

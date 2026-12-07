@@ -60,6 +60,15 @@ object CountdownNotification {
 
     const val ACTION_BOUNDARY = "com.ki1lux.adhani.ACTION_COUNTDOWN_BOUNDARY"
 
+    /**
+     * PERSONAL BUILD: the user swiped the notification away. It is posted
+     * straight back, so it behaves as pinned — as the old per-second service
+     * did on Android 14+, where even an ongoing notification can be swiped.
+     * The Settings switch is still how to turn it off.
+     */
+    const val ACTION_DISMISSED = "com.ki1lux.adhani.ACTION_COUNTDOWN_DISMISSED"
+    private const val DISMISSED_REQUEST_CODE = 7401
+
     /** Clear of AlarmSchedulerHelper (1..5, 101..105), AdhkarReminder (201, 202) and the widget (7300). */
     private const val BOUNDARY_REQUEST_CODE = 7400
 
@@ -195,6 +204,7 @@ object CountdownNotification {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(openAppIntent(context))
+            .setDeleteIntent(dismissedIntent(context))
         if (content.subText.isNotEmpty()) builder.setSubText(content.subText)
 
         val base = content.chronometerBase
@@ -241,6 +251,14 @@ object CountdownNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+    private fun dismissedIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            DISMISSED_REQUEST_CODE,
+            Intent(context, CountdownNotificationReceiver::class.java).setAction(ACTION_DISMISSED),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
     private fun boundaryIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context,
@@ -274,8 +292,10 @@ object CountdownNotification {
 /** Fired by [CountdownNotification]'s change alarm. Only this app sends to it. */
 class CountdownNotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == CountdownNotification.ACTION_BOUNDARY) {
-            CountdownNotification.onBoundary(context)
+        when (intent.action) {
+            CountdownNotification.ACTION_BOUNDARY -> CountdownNotification.onBoundary(context)
+            // Swiped away: put it back (refresh() does nothing if it's switched off).
+            CountdownNotification.ACTION_DISMISSED -> CountdownNotification.refresh(context)
         }
     }
 }

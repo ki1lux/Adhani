@@ -107,6 +107,8 @@ object AdhanPlayer {
             "adhan1" -> R.raw.adhan1
             "adhan2" -> R.raw.adhan2
             "adhan3" -> R.raw.adhan3
+            "adhan4" -> R.raw.adhan4
+            "adhan5" -> R.raw.adhan5
             "adhan6" -> R.raw.adhan6
             "adhan7" -> R.raw.adhan7
             else -> R.raw.adhan1

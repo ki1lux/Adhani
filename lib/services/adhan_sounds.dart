@@ -9,10 +9,12 @@
 /// `test/adhan_sounds_test.dart` keeps this list and `res/raw` in step.
 ///
 /// The recordings come from aladhan.com/download-adhans (Islamic Network);
-/// see README's credits and PUBLISHING_RESEARCH.md. `adhan4` (Karl Jenkins,
-/// a commercially released recording) and `adhan5` (from a TV channel) were
-/// removed for v1 over rights uncertainty. The remaining ids keep their
-/// numbers so a stored choice never silently changes to a different voice.
+/// see README's credits and PUBLISHING_RESEARCH.md.
+///
+/// PERSONAL BUILD (branch personal/full-ui): `adhan4` (Karl Jenkins, a
+/// commercially released recording) and `adhan5` (from a TV channel) are
+/// back. They were removed from the Play release over rights uncertainty —
+/// don't merge this into a release branch.
 library;
 
 class AdhanSound {
@@ -31,6 +33,8 @@ const List<AdhanSound> adhanSounds = [
   AdhanSound('adhan1', 'مشاري راشد العفاسي'),
   AdhanSound('adhan2', 'أحمد النفيس'),
   AdhanSound('adhan3', 'حافظ مصطفى أوزجان'),
+  AdhanSound('adhan4', 'كارل جينكينز'),
+  AdhanSound('adhan5', 'مشاري العفاسي — قناة وان دبي'),
   AdhanSound('adhan6', 'مشاري العفاسي — أذان آخر'),
   AdhanSound('adhan7', 'منصور الزهراني'),
 ];
