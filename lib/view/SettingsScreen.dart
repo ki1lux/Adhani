@@ -12,6 +12,7 @@ import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AdhkarWidgets.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AppOrnaments.dart';
+import 'package:myadhan/view/AppSheet.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1454,138 +1455,150 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     int currentMethod = prefs.getInt('calculation_method') ?? 19;
     if (!mounted) return;
 
-    showDialog(
-      context: context,
-      builder:
-          (context) => Directionality(
-            // Dialogs sit above the screen's own Directionality(rtl).
-            textDirection: TextDirection.rtl,
-            child: StatefulBuilder(
-              builder:
-                  (context, setDialogState) => AlertDialog(
-                    backgroundColor: AppColors.sheetBottom,
-                    surfaceTintColor: Colors.transparent,
-                    shape: appDialogShape,
-                    title: const AppDialogTitle('طريقة الحساب'),
-                    content: SizedBox(
-                      width: double.maxFinite,
-                      height: 400,
-                      child: ListView.builder(
-                        itemCount: _calculationMethods.length,
-                        itemBuilder: (context, index) {
-                          final method = _calculationMethods[index];
-                          final id = method['id'] as int;
-                          final name = method['name'] as String;
-                          final nameEn = method['nameEn'] as String;
-                          final selected = id == currentMethod;
+    String query = '';
 
-                          return Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap:
-                                  () =>
-                                      setDialogState(() => currentMethod = id),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 10,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      selected
-                                          ? Icons.radio_button_checked
-                                          : Icons.radio_button_unchecked,
-                                      size: 20,
-                                      // Accent marks the genuinely selected
-                                      // item — the old hardcoded #0768C5 sat
-                                      // outside the palette entirely.
-                                      color:
-                                          selected
-                                              ? AppColors.accent
-                                              : AppColors.faint,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            name,
-                                            style: TextStyle(
-                                              color:
-                                                  selected
-                                                      ? AppColors.heading
-                                                      : AppColors.body,
-                                              fontFamily: 'cairo',
-                                              fontSize: 15,
-                                              fontWeight:
-                                                  selected
-                                                      ? FontWeight.w600
-                                                      : FontWeight.w400,
-                                            ),
-                                          ),
-                                          Text(
-                                            nameEn,
-                                            textDirection: TextDirection.ltr,
-                                            style: const TextStyle(
-                                              color: AppColors.faint,
-                                              fontFamily: 'cairo',
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+    showAppSheet<void>(
+      context: context,
+      tall: true,
+      builder:
+          (context) => StatefulBuilder(
+            builder: (context, setSheetState) {
+              final matches = [
+                for (final method in _calculationMethods)
+                  if (_methodMatches(method, query)) method,
+              ];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const AppSheetHeader(
+                    title: 'طريقة الحساب',
+                    subtitle: 'تُحسب المواقيت على هاتفك، دون إنترنت',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+                    child: _MethodSearchField(
+                      onChanged: (value) => setSheetState(() => query = value),
+                    ),
+                  ),
+                  Expanded(
+                    child:
+                        matches.isEmpty
+                            ? const Center(
+                              child: Text(
+                                'لا توجد طريقة بهذا الاسم',
+                                style: TextStyle(
+                                  fontFamily: 'cairo',
+                                  fontSize: 15,
+                                  color: AppColors.label,
                                 ),
                               ),
+                            )
+                            : ListView.builder(
+                              padding: const EdgeInsets.only(top: 4),
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              itemCount: matches.length,
+                              itemBuilder: (context, index) {
+                                final method = matches[index];
+                                final id = method['id'] as int;
+                                return AppSheetOption(
+                                  selected: id == currentMethod,
+                                  title: method['name'] as String,
+                                  subtitle: method['nameEn'] as String,
+                                  subtitleDirection: TextDirection.ltr,
+                                  divider: index < matches.length - 1,
+                                  onTap:
+                                      () => setSheetState(
+                                        () => currentMethod = id,
+                                      ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text(
-                          'إلغاء',
-                          style: TextStyle(
-                            color: AppColors.label,
-                            fontFamily: 'cairo',
-                            fontSize: 15,
-                          ),
+                  ),
+                  AppSheetActions(
+                    children: [
+                      Expanded(
+                        child: AppSheetButton.primary(
+                          label: 'حفظ',
+                          onTap: () async {
+                            final selected = currentMethod;
+                            Navigator.pop(context);
+                            await _applyCalculationMethod(prefs, selected);
+                          },
                         ),
                       ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          final selected = currentMethod;
-                          Navigator.pop(context);
-                          await _applyCalculationMethod(prefs, selected);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.body,
-                          foregroundColor: AppColors.surface,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'حفظ',
-                          style: TextStyle(
-                            fontFamily: 'cairo',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      const SizedBox(width: 12),
+                      AppSheetButton.text(
+                        label: 'إلغاء',
+                        onTap: () => Navigator.pop(context),
                       ),
                     ],
                   ),
-            ),
+                ],
+              );
+            },
           ),
+    );
+  }
+
+  /// Whether [method] matches a search, by its Arabic or English name.
+  ///
+  /// Arabic is folded the way people actually type it: hamza seats and the
+  /// bare alif are one letter, as are ة/ه and ى/ي, and harakat and tatweel
+  /// are ignored — so "ام القري" finds "أم القرى".
+  static bool _methodMatches(Map<String, dynamic> method, String query) {
+    final q = _foldArabic(query.trim().toLowerCase());
+    if (q.isEmpty) return true;
+    final ar = _foldArabic(method['name'] as String);
+    final en = (method['nameEn'] as String).toLowerCase();
+    return ar.contains(q) || en.contains(q);
+  }
+
+  static String _foldArabic(String s) => s
+      .replaceAll(RegExp('[ً-ْـ]'), '')
+      .replaceAll(RegExp('[أإآٱ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي');
+}
+
+/// The search box at the top of the method sheet.
+class _MethodSearchField extends StatelessWidget {
+  final ValueChanged<String> onChanged;
+
+  const _MethodSearchField({required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    const border = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+      borderSide: BorderSide(color: AppColors.hairline),
+    );
+    return TextField(
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      cursorColor: AppColors.accent,
+      style: const TextStyle(
+        fontFamily: 'cairo',
+        fontSize: 16,
+        color: AppColors.body,
+      ),
+      decoration: InputDecoration(
+        hintText: 'ابحث باسم الهيئة أو البلد',
+        hintStyle: const TextStyle(
+          fontFamily: 'cairo',
+          fontSize: 16,
+          color: AppColors.label,
+        ),
+        prefixIcon: const Icon(Icons.search, color: AppColors.secondary),
+        filled: true,
+        fillColor: AppColors.cardFill,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: const BorderSide(color: AppColors.accentBorder),
+        ),
+      ),
     );
   }
 }

@@ -17,10 +17,17 @@ class CountdownTimer extends ConsumerStatefulWidget {
   /// without recomputing "which prayer is next" itself.
   final void Function(String prayerName, bool isAdhanPhase)? onPrayerInfo;
 
+  /// When set, the seconds are drawn in this smaller style after the hours
+  /// and minutes, so the number reads as a span of time rather than a clock
+  /// face, and the once-a-second tick doesn't pull the eye. Its colour is
+  /// supplied here (quieter while counting down, red in the Iqamah window).
+  final TextStyle? secondsStyle;
+
   const CountdownTimer({
     required this.onFinish,
     this.style,
     this.onPrayerInfo,
+    this.secondsStyle,
     super.key,
   });
 
@@ -96,7 +103,8 @@ class _CountdownTimerState extends ConsumerState<CountdownTimer> {
     // after Asr would still be pointing at Dhuhr. Deferred because
     // didChangeDependencies runs during the build phase, and `onFinish`
     // calls setState on an ancestor.
-    if (_nextPrayerName != wasCountingDownTo || _isAdhanPhase != wasAdhanPhase) {
+    if (_nextPrayerName != wasCountingDownTo ||
+        _isAdhanPhase != wasAdhanPhase) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.onFinish();
       });
@@ -282,15 +290,35 @@ class _CountdownTimerState extends ConsumerState<CountdownTimer> {
                 (_) => _startCountdown(data),
               );
             }
+            final shown = _isAdhanPhase ? _remaining : _iqamaRemaining;
+            final color = _isAdhanPhase ? AppColors.body : _iqamaColor;
+            final secondsStyle = widget.secondsStyle;
+            if (secondsStyle != null) {
+              final text = _formatDuration(shown);
+              final split = text.lastIndexOf(':');
+              return Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: text.substring(0, split)),
+                    TextSpan(
+                      text: text.substring(split),
+                      style: secondsStyle.copyWith(
+                        color: _isAdhanPhase ? AppColors.secondary : color,
+                      ),
+                    ),
+                  ],
+                ),
+                textDirection: TextDirection.ltr,
+                style: _effectiveStyle.copyWith(color: color),
+              );
+            }
             return Text(
-              _formatDuration(_isAdhanPhase ? _remaining : _iqamaRemaining),
+              _formatDuration(shown),
               // Always render digits left-to-right, regardless of any
               // ambient RTL Directionality a parent may set — this is
               // plain numeric content, not Arabic text.
               textDirection: TextDirection.ltr,
-              style: _effectiveStyle.copyWith(
-                color: _isAdhanPhase ? AppColors.body : _iqamaColor,
-              ),
+              style: _effectiveStyle.copyWith(color: color),
             );
           },
         );

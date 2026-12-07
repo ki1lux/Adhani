@@ -204,7 +204,8 @@ outlines rather than in filled boxes. All of it lives in
 | `PillHeading` | Outlined — never filled — stadium with an optional number | A numbered section (Settings) |
 | `TagChip` | Small 12-radius tag with a silver (`muted`) tick on its reading-start corner — deliberately not the accent, which would read as "active" | Facts *about* a screen: the date, the place |
 | `AppPanel` | One outlined 24-radius surface, rows divided by inset rules | A group of related rows, instead of one bordered tile per row |
-| `AppDialogTitle` + `appDialogShape` | Centred title over a rule; 24 radius with a hairline outline | Every dialog |
+| `AppDialogTitle` + `appDialogShape` | Centred title over a rule; 24 radius with a hairline outline | Dialogs that are a message or a single decision |
+| `showAppSheet` + `AppSheetHeader` / `AppSheetSectionHeading` / `AppSheetOption` / `AppSheetButton` (`lib/view/AppSheet.dart`) | Floating bottom sheet, inset 10 from the edges, 36 radius, `sheetTop`→`sheetBottom` with a hairline outline and a grab handle. Start-aligned title and subtitle (a switch at the far end if the sheet has one), a section label between solid rules with diamond ends, radio rows divided by inset hairlines, and actions pinned at the foot: one filled near-white primary, then an outlined secondary or a bare text action | Picking one option from a list: the Adhan reciter, the calculation method |
 
 - **Stretch display headings with tatweel (ـ), never `letterSpacing`.**
   Letter spacing breaks the joins between Arabic letters. Elongation is

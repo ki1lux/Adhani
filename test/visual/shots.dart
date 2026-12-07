@@ -271,7 +271,8 @@ void main() {
         await tester.pump();
         await _settle(tester, 8);
         await _shoot(tester, '2b_sound_dialog');
-        await tester.tap(find.text('إلغاء').last);
+        // The sheet has no Cancel: it closes on the scrim, like any sheet.
+        await tester.tapAt(const Offset(10, 10));
         await tester.pump();
         await _settle(tester, 6);
       }

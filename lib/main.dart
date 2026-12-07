@@ -3,7 +3,6 @@
 // attaching an error handler, so the language's own unawaited-future lint
 // could never see the call either.
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +18,7 @@ import 'package:myadhan/services/local_timezone.dart';
 import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/model/dhikr.dart';
 import 'package:myadhan/view/AdhkarScreen.dart';
+import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AdhkarWidgets.dart';
 import 'package:myadhan/view/LocationDisclosure.dart';
 import 'package:myadhan/view/PrayerTimeScreen.dart';
@@ -69,6 +69,17 @@ void main() async {
   // Draw behind the system bars — the app's gradient runs edge to edge, and
   // from Android 15 this is the enforced default anyway.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // With 3-button navigation some phones paint an opaque black band behind
+  // the buttons; let the navy background run under them instead. Every
+  // screen is dark at the bottom, so the buttons are drawn light.
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
 
   runApp(const ProviderScope(child: MyApp()));
 }
@@ -397,30 +408,72 @@ class _MainScreenState extends ConsumerState<MainScreen>
   /// the pill headings above it rather than as a squared-off tray.
   static final _barRadius = BorderRadius.circular(24);
 
+  /// The bar's place on screen: [_barSideGap] in from each side, its bottom
+  /// gap (see [_buildBottomNav]) up from the bottom, [_barHeight] tall. 64
+  /// rather than 58: with the 6dp of vertical padding each item needs to sit
+  /// inside the pill, the old height left a 42dp tap target, under the 48dp
+  /// minimum.
+  static const double _barSideGap = 12;
+  static const double _barHeight = 64;
+
   Widget _buildBottomNav() {
+    final screen = MediaQuery.sizeOf(context);
+    // Clear of the system navigation bar: with gesture navigation that's a
+    // thin handle, but 3-button navigation is ~48dp, and a fixed 16 put the
+    // bar's lower half under the buttons.
+    final systemBar = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomGap = systemBar > 8 ? systemBar + 8 : 16.0;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16, right: 12, left: 12),
+      padding: EdgeInsets.only(
+        bottom: bottomGap,
+        right: _barSideGap,
+        left: _barSideGap,
+      ),
       child: ClipRRect(
         borderRadius: _barRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-          child: Container(
-            // 64 rather than 58: with the 6dp of vertical padding each item
-            // needs to sit inside the pill, the old height left a 42dp tap
-            // target — under the 48dp accessibility minimum.
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.barFill,
-              borderRadius: _barRadius,
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                for (var i = 0; i < _tabs.length; i++)
-                  _buildNavItem(_tabs[i].asset, _tabs[i].label, i),
-              ],
-            ),
+        child: SizedBox(
+          height: _barHeight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // The capsule used to be frosted glass: a BackdropFilter blur
+              // of whatever was behind it. With nothing behind it but the
+              // app's backdrop, a blur of that backdrop *is* the backdrop, so
+              // the bar now paints the backdrop itself, lined up with the
+              // screen's (every tab's background fills the whole screen; no
+              // tab has an app bar). Same look at rest, and list content
+              // scrolling underneath is hidden rather than seen through
+              // frost.
+              //
+              // Why: under Impeller a backdrop blur makes the GPU copy and
+              // blur the screen behind the bar on every frame something
+              // moves, which held scrolling and tab switches well under the
+              // display's frame rate on the emulator (Settings: 18 fps where
+              // Android's own Settings app manages 44).
+              Positioned(
+                left: -_barSideGap,
+                top: -(screen.height - bottomGap - _barHeight),
+                width: screen.width,
+                height: screen.height,
+                child: const IgnorePointer(child: AppBackgroundLayers()),
+              ),
+              // A Container, not a DecoratedBox: Container insets its child by
+              // the border's width, and the items' layout depends on that 1dp.
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.barFill,
+                  borderRadius: _barRadius,
+                  border: Border.all(color: AppColors.hairline),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    for (var i = 0; i < _tabs.length; i++)
+                      _buildNavItem(_tabs[i].asset, _tabs[i].label, i),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

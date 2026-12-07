@@ -2,6 +2,22 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Branches: `main` vs the release branch
+
+There are two versions of the app, on purpose:
+
+- **`main`** is the app as the owner wants it: every Adhan recording
+  (`adhan1`–`adhan7`, including `adhan4`/`adhan5`) and a pinned countdown
+  notification (re-posted the moment it's swiped away). It is not published.
+- **The release branch** (`release/*`) is what goes to Google Play: `main`
+  plus one compliance commit that takes out what Play can't accept — the
+  recordings without clear rights and the pin.
+
+Do new work on `main`, then merge `main` into the release branch; the
+compliance commit stays in effect. Never merge a release branch into `main`,
+or the compliance changes come with it. A change that only Play needs goes on
+the release branch alone.
+
 ## Commands
 
 ```bash

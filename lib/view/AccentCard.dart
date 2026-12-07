@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:myadhan/theme/app_colors.dart';
 
 /// Adhani's shared "this is the active/next one" visual treatment: an
-/// asymmetric-radius card with a thin accent edge and a slow breathing
-/// glow. Originally built for the Home screen's `NextPrayerCard`; extracted
-/// here so the prayer list's next-prayer row can share the exact same
-/// visual language instead of inventing a second one for the same concept.
-class AccentCard extends StatefulWidget {
+/// asymmetric-radius card on a solid navy, with a thin accent edge and an
+/// accent outline. Originally built for the Home screen's `NextPrayerCard`;
+/// shared with the prayer list's next-prayer row and the Adhkar "due now"
+/// card so the same concept has one look.
+///
+/// Solid and still, on purpose. It used to be a translucent white wash with a
+/// breathing accent glow; on a phone the pattern showed through it and the
+/// halo blurred its edge, so the one card the eye should land on read as the
+/// softest thing on the screen. It also repainted every frame, forever.
+class AccentCard extends StatelessWidget {
   final Widget child;
-  final Color color;
   final Color accentColor;
   final BorderRadius borderRadius;
   final double accentEdgeWidth;
@@ -18,7 +22,6 @@ class AccentCard extends StatefulWidget {
   const AccentCard({
     super.key,
     required this.child,
-    this.color = AppColors.cardFill,
     this.accentColor = AppColors.accent,
     this.borderRadius = const BorderRadius.only(
       topLeft: Radius.circular(36),
@@ -30,77 +33,39 @@ class AccentCard extends StatefulWidget {
   });
 
   @override
-  State<AccentCard> createState() => _AccentCardState();
-}
-
-class _AccentCardState extends State<AccentCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    // A slow, low-amplitude breathing pulse — a calm "alive" presence
-    // rather than a mechanical tick.
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // The glow repaints every frame forever — isolate it in its own
-    // compositor layer so that continuous animation never forces
-    // neighboring widgets (other list rows, a dialog opening on top) to
-    // redo unrelated painting work.
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _pulseController,
-        builder: (context, child) {
-          final glow = 0.12 + (_pulseController.value * 0.14);
-          return Container(
-            decoration: BoxDecoration(
-              color: widget.color,
-              borderRadius: widget.borderRadius,
-              border: Border.all(color: AppColors.accentBorderSoft),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.accentColor.withValues(alpha: glow),
-                  blurRadius: 20,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: child,
-          );
-        },
-        child: ClipRRect(
-          borderRadius: widget.borderRadius,
-          // Thin accent edge on the RTL leading (right) side — a spatial
-          // "this is the active one" cue, not just text/background colour.
-          //
-          // Painted as a stroke that follows the card's own corner radii
-          // rather than a straight `Positioned` strip. The strip was a plain
-          // rectangle that `ClipRRect` sliced flat wherever the corner curved
-          // away from it, so on the 36px bottom-right corner it ended in a
-          // blunt diagonal cut that visibly didn't belong to the card's
-          // silhouette. Tracing the edge means it wraps into both corners and
-          // reads as part of the outline.
-          child: CustomPaint(
-            painter: _AccentEdgePainter(
-              borderRadius: widget.borderRadius,
-              color: widget.accentColor,
-              maxWidth: widget.accentEdgeWidth,
-            ),
-            child: widget.child,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        // The sheets' navy pair: the same solid surface as every sheet and
+        // dialog, a clear step up from the page behind it.
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.sheetTop, AppColors.sheetBottom],
+        ),
+        borderRadius: borderRadius,
+        border: Border.all(color: AppColors.accentBorder),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 18,
+            offset: Offset(0, 8),
           ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        // Thin accent edge on the RTL leading (right) side — a spatial
+        // "this is the active one" cue, not just text/background colour.
+        // Traced along the card's own corner radii, so it wraps into both
+        // corners and reads as part of the outline.
+        child: CustomPaint(
+          painter: _AccentEdgePainter(
+            borderRadius: borderRadius,
+            color: accentColor,
+            maxWidth: accentEdgeWidth,
+          ),
+          child: child,
         ),
       ),
     );
@@ -195,8 +160,7 @@ class _AccentEdgePainter extends CustomPainter {
     // One closed subpath, not two. `addPolygon` begins a fresh subpath on each
     // call, so adding the outer and inner runs separately would fill them as
     // two independent slivers rather than as the region between them.
-    final blade = Path()
-      ..addPolygon([...outer, ...inner.reversed], true);
+    final blade = Path()..addPolygon([...outer, ...inner.reversed], true);
 
     canvas.drawPath(
       blade,

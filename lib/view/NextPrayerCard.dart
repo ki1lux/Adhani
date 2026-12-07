@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
@@ -157,12 +159,16 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
   }
 
   Widget _buildReady({required Key key, PrayerTimeModel? data}) {
+    final name = _prayerName;
+    final adhanAt = name == null || data == null ? null : _timeOf(name, data);
+
     return Column(
       key: key,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
               child: Column(
@@ -170,22 +176,68 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _prayerName ?? '',
+                    name ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: 'cairo',
-                      fontSize: 28,
-                      height: 1.3,
+                      fontSize: 30,
+                      height: 1.25,
                       fontWeight: FontWeight.bold,
                       color: _accent,
                     ),
                   ),
-                  // Says what the number beside it is counting. During the
-                  // Iqamah window the countdown runs *up* from the Adhan, in
-                  // red — which, unlabelled, read as a timer that had broken.
+                  // The time it's counting to, so the card answers "when?" as
+                  // well as "how long?" without reading the strip below.
+                  if (adhanAt != null)
+                    Text(
+                      'الأذان ${_stripTimeFormat.format(adhanAt)}',
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontFamily: 'cairo',
+                        fontSize: 14,
+                        height: 1.5,
+                        fontWeight: FontWeight.w600,
+                        color: _muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // scaleDown: the countdown is the one thing on this card
+                  // that must never clip, at the 1.3x text-scale ceiling on a
+                  // 320dp phone included.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: CountdownTimer(
+                      onFinish: () {},
+                      onPrayerInfo: _handlePrayerInfo,
+                      style: const TextStyle(
+                        fontFamily: 'cairo',
+                        fontSize: 38,
+                        height: 1.15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      secondsStyle: const TextStyle(
+                        fontFamily: 'cairo',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  // Labels the number it sits under. During the Iqamah window
+                  // the count runs *up* from the Adhan, in red — which,
+                  // unlabelled, read as a timer that had broken.
                   Text(
                     _isAdhanPhase ? 'المتبقي على الأذان' : 'مضى على الأذان',
+                    maxLines: 1,
                     style: const TextStyle(
                       fontFamily: 'cairo',
                       fontSize: 12,
@@ -196,44 +248,32 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            // scaleDown: eight wide digits beside a prayer name don't fit a
-            // 320dp phone at the 1.3x text-scale ceiling, and the countdown
-            // is the one thing on this card that must never clip.
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerEnd,
-                child: CountdownTimer(
-                  onFinish: () {},
-                  onPrayerInfo: _handlePrayerInfo,
-                  style: const TextStyle(
-                    fontFamily: 'cairo',
-                    fontSize: 34,
-                    height: 1.2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
+        if (data != null && name != null) ...[
+          const SizedBox(height: 14),
+          _IntervalProgress(
+            data: data,
+            prayerName: name,
+            isAdhanPhase: _isAdhanPhase,
+          ),
+        ],
         if (data != null) ...[
           const SizedBox(height: 16),
           const Hairline(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _buildDayStrip(data),
         ],
       ],
     );
   }
 
-  /// The whole day at a glance: five columns divided by short rules.
+  /// The whole day at a glance: five columns divided by short rules, the
+  /// current one set on a tinted tile.
   ///
-  /// Home used to answer "what's next" and nothing else — seeing any other
-  /// time meant changing tabs. Which column is current comes from the same
-  /// [CountdownTimer] callback as the name above, so the strip and the
-  /// countdown cannot disagree about what "next" means.
+  /// Which column is current comes from the same [CountdownTimer] callback
+  /// as the name above, so the strip and the countdown cannot disagree about
+  /// what "next" means.
   Widget _buildDayStrip(PrayerTimeModel data) {
     final names = _prayerTimeKeys.keys.toList();
     final current = names.indexOf(_prayerName ?? '');
@@ -242,11 +282,14 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
       children: [
         for (var i = 0; i < names.length; i++) ...[
           if (i > 0)
-            const Hairline(
-              axis: Axis.vertical,
-              length: 30,
-              fade: HairlineFade.both,
-            ),
+            // No rule against the tile: its own edge already separates it.
+            i == current || i - 1 == current
+                ? const SizedBox(width: 1)
+                : const Hairline(
+                  axis: Axis.vertical,
+                  length: 30,
+                  fade: HairlineFade.both,
+                ),
           Expanded(
             child: _DayStripCell(
               name: names[i],
@@ -257,6 +300,140 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// How far through the wait we are: from the previous prayer to this one
+/// while counting down, or through the Iqamah window after the Adhan.
+///
+/// Recomputed every 15 seconds — at the width of a phone that is well under a
+/// pixel of travel for any gap between two prayers — and eased between, so
+/// it creeps rather than jumps. Pauses with the tab like the countdown does.
+class _IntervalProgress extends StatefulWidget {
+  final PrayerTimeModel data;
+  final String prayerName;
+  final bool isAdhanPhase;
+
+  const _IntervalProgress({
+    required this.data,
+    required this.prayerName,
+    required this.isAdhanPhase,
+  });
+
+  @override
+  State<_IntervalProgress> createState() => _IntervalProgressState();
+}
+
+class _IntervalProgressState extends State<_IntervalProgress> {
+  static const _order = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    _timer = null;
+    if (TickerMode.valuesOf(context).enabled) {
+      _timer = Timer.periodic(
+        const Duration(seconds: 15),
+        (_) => setState(() {}),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  DateTime _timeOf(String name) => switch (name) {
+    'الفجر' => widget.data.fajer,
+    'الظهر' => widget.data.dhuhr,
+    'العصر' => widget.data.asr,
+    'المغرب' => widget.data.maghrib,
+    _ => widget.data.isha,
+  };
+
+  /// The last time [name]'s HH:mm came round at or before [now].
+  static DateTime _lastAt(DateTime t, DateTime now) {
+    var at = DateTime(now.year, now.month, now.day, t.hour, t.minute);
+    if (at.isAfter(now)) at = at.subtract(const Duration(days: 1));
+    return at;
+  }
+
+  double _fraction(DateTime now) {
+    final i = _order.indexOf(widget.prayerName);
+    if (i < 0) return 0;
+    final DateTime start;
+    final DateTime end;
+    if (widget.isAdhanPhase) {
+      // Counting down: from the previous prayer's Adhan to this one's.
+      final at = _lastAt(_timeOf(widget.prayerName), now);
+      end = at.isBefore(now) ? at.add(const Duration(days: 1)) : at;
+      start = _lastAt(_timeOf(_order[(i + 4) % 5]), now);
+    } else {
+      // The Iqamah window: 15 minutes after Maghrib, 30 after the others —
+      // the same rule as the countdown.
+      start = _lastAt(_timeOf(widget.prayerName), now);
+      end = start.add(
+        Duration(minutes: widget.prayerName == 'المغرب' ? 15 : 30),
+      );
+    }
+    final total = end.difference(start).inSeconds;
+    if (total <= 0) return 0;
+    return (now.difference(start).inSeconds / total).clamp(0.0, 1.0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = _fraction(DateTime.now());
+    final colors =
+        widget.isAdhanPhase
+            ? const [AppColors.accentDeep, AppColors.accent]
+            : const [AppColors.dangerDeep, AppColors.danger];
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 4,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.barFill,
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: fraction),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder:
+                (context, value, _) => Align(
+                  // RTL: fills from the reading start, toward the countdown.
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: value,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: colors,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colors.last.withValues(alpha: .45),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -289,9 +466,21 @@ class _DayStripCell extends StatelessWidget {
 
     return Semantics(
       label: '$name، الساعة $time',
+      selected: isCurrent,
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          // The accent's soft fill tier: "related to the active item",
+          // never a filled pill (that means "selected tab").
+          decoration:
+              isCurrent
+                  ? BoxDecoration(
+                    color: AppColors.accentFillSoft,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.accentBorderSoft),
+                  )
+                  : null,
           // One scaleDown for the pair, so a narrow column shrinks the name
           // and its time together instead of clipping whichever is wider.
           child: FittedBox(

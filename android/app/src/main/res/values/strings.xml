@@ -12,5 +12,5 @@
     <!-- Adaptive launcher icon background, referenced by
          mipmap-anydpi-v26/launcher_icon.xml. Matches the splash background
          in pubspec.yaml (flutter_native_splash.color). -->
-    <color name="ic_launcher_background">#0B1220</color>
+    <color name="ic_launcher_background">#F0F8FF</color>
 </resources>
