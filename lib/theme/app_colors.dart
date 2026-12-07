@@ -19,9 +19,13 @@ abstract final class AppColors {
   static const bottomFade = Color(0xFF061726);
   static const bottomDeep = Color(0xFF05131F);
 
-  /// Bottom-sheet / dialog gradient pair.
+  /// Bottom-sheet / dialog gradient pair — also the solid fill of the
+  /// "active / next" card (`AccentCard`).
   static const sheetTop = Color(0xFF123A55);
   static const sheetBottom = Color(0xFF0B2740);
+
+  /// Drop shadow under an opaque card, lifting it off the background.
+  static const cardShadow = Color(0x40000000);
 
   /// Scrim behind a dialog — rgba(3,10,17,.62).
   static const scrim = Color(0x9E030A11);

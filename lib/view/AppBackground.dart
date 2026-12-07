@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:myadhan/theme/app_colors.dart';
 
 /// Adhani's shared canvas: the navy glow gradient plus the Islamic
@@ -35,15 +38,15 @@ class AppBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         // Every layer below is static for the lifetime of the screen, but it
-        // sits underneath content that animates continuously — the compass
-        // dial at ~60Hz, the next-prayer glow, the clock's second hand. In one
-        // undivided layer, each of those frames also re-records this gradient
-        // stack *and* replays Vector.svg's whole girih path set. The boundary
-        // hands the background its own retained layer, so an animating
-        // foreground only costs a recomposite of an already-rasterized bitmap.
+        // sits underneath content that animates — the compass dial at ~60Hz,
+        // the clock's second hand, a scroll. The boundary keeps those frames
+        // from re-recording this subtree. It does NOT keep it from being
+        // drawn again: Impeller (Flutter's Android renderer) has no raster
+        // cache, so every frame replays the layer's picture. That is why the
+        // pattern is a bitmap (see [_PatternLayer]), not the SVG itself.
         const Positioned.fill(
           child: RepaintBoundary(
-            child: IgnorePointer(child: _BackgroundLayers()),
+            child: IgnorePointer(child: AppBackgroundLayers()),
           ),
         ),
         child,
@@ -52,11 +55,16 @@ class AppBackground extends StatelessWidget {
   }
 }
 
-/// The decoration itself, split out only so [AppBackground] can hand it to a
-/// `const` [RepaintBoundary] subtree — a const widget is also skipped during
-/// rebuilds, not just repaints.
-class _BackgroundLayers extends StatelessWidget {
-  const _BackgroundLayers();
+/// The decoration itself, without a child: the gradients and the pattern.
+///
+/// Split out so [AppBackground] can hand it to a `const` [RepaintBoundary]
+/// subtree (a const widget is also skipped during rebuilds, not just
+/// repaints), and so the bottom nav bar can paint the same backdrop inside
+/// its capsule instead of blurring what is behind it (see `MainScreen`).
+/// Lay it out at the full screen's size: the gradients and the pattern are
+/// placed relative to the box it gets.
+class AppBackgroundLayers extends StatelessWidget {
+  const AppBackgroundLayers({super.key});
 
   // Top of the radial glow → mid navy (the base surface) → bottom fade.
   static const _glowTopSoft = Color(0xFF0F3348);
@@ -122,12 +130,190 @@ class _BackgroundLayers extends StatelessWidget {
         // tiling). Drawn as-is, same as every screen did before this widget
         // existed — its own dark-navy fill and baked-in group opacity are
         // already tuned to read against this background.
-        SvgPicture.asset(
-          'assets/Vector.svg',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-        ),
+        const _PatternLayer(),
       ],
     );
+  }
+}
+
+/// `assets/Vector.svg`, placed exactly as `SvgPicture.asset(fit:
+/// BoxFit.cover, alignment: Alignment.topCenter)` placed it, but painted from
+/// a bitmap.
+///
+/// The SVG is ~300 paths and 350 KB of path data under a group opacity.
+/// Drawn as vectors, Impeller re-tessellates all of it and opens an offscreen
+/// layer for the opacity on every frame of every screen. Measured on the
+/// Android 16 emulator, that held the app to 13–21 fps with ~98% of frames
+/// late, even sitting idle. Rasterized once, a frame costs one textured quad.
+///
+/// The bitmap is made at the box's size in physical pixels, so it maps 1:1
+/// to the screen. Until it's ready (the first few frames after launch) the
+/// pattern is simply absent; at its ~1% alpha the arrival isn't visible.
+class _PatternLayer extends StatelessWidget {
+  const _PatternLayer();
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (!size.isFinite || size.isEmpty) return const SizedBox.shrink();
+        return _PatternImage(size: size, devicePixelRatio: dpr);
+      },
+    );
+  }
+}
+
+class _PatternImage extends StatefulWidget {
+  final Size size;
+  final double devicePixelRatio;
+
+  const _PatternImage({required this.size, required this.devicePixelRatio});
+
+  @override
+  State<_PatternImage> createState() => _PatternImageState();
+}
+
+class _PatternImageState extends State<_PatternImage> {
+  ui.Image? _image;
+  Object? _requested;
+
+  @override
+  void initState() {
+    super.initState();
+    _request();
+  }
+
+  @override
+  void didUpdateWidget(_PatternImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.size != widget.size ||
+        oldWidget.devicePixelRatio != widget.devicePixelRatio) {
+      _request();
+    }
+  }
+
+  void _request() {
+    final key = PatternRaster.keyFor(widget.size, widget.devicePixelRatio);
+    _requested = key;
+    // Synchronously available when another screen already made it, so a
+    // tab opened later shows the pattern in its very first frame.
+    final ready = PatternRaster.cached(key);
+    if (ready != null) {
+      _image = ready;
+      return;
+    }
+    PatternRaster.imageFor(widget.size, widget.devicePixelRatio).then(
+      (image) {
+        if (!mounted || _requested != key) return;
+        setState(() => _image = image);
+      },
+      onError: (Object _) {
+        // No pattern beats a broken screen; the gradients still draw.
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _image;
+    if (image == null) return const SizedBox.shrink();
+    return CustomPaint(size: widget.size, painter: _ImagePainter(image));
+  }
+}
+
+class _ImagePainter extends CustomPainter {
+  final ui.Image image;
+
+  const _ImagePainter(this.image);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ImagePainter oldDelegate) => oldDelegate.image != image;
+}
+
+/// Makes and keeps the pattern bitmaps, one per physical size.
+///
+/// Every screen fills the same space, so in practice there is one entry; a
+/// second appears only for a box of another size (the keyboard shrinking a
+/// screen). Old entries are dropped, not disposed: a screen may still be
+/// painting one, and an undisposed `ui.Image` is freed when unreachable.
+@visibleForTesting
+class PatternRaster {
+  PatternRaster._();
+
+  static const _asset = 'assets/Vector.svg';
+  static const _maxEntries = 3;
+
+  static Future<PictureInfo>? _picture;
+  static final _pending = <String, Future<ui.Image>>{};
+  static final _done = <String, ui.Image>{}; // insertion-ordered
+
+  static String keyFor(Size size, double devicePixelRatio) =>
+      '${(size.width * devicePixelRatio).round()}x'
+      '${(size.height * devicePixelRatio).round()}';
+
+  static ui.Image? cached(String key) => _done[key];
+
+  static Future<ui.Image> imageFor(Size size, double devicePixelRatio) {
+    final key = keyFor(size, devicePixelRatio);
+    final done = _done[key];
+    if (done != null) return Future.value(done);
+    return _pending.putIfAbsent(key, () async {
+      try {
+        final info =
+            await (_picture ??= vg.loadPicture(
+              const SvgAssetLoader(_asset),
+              null,
+            ));
+        final image = await render(info, size, devicePixelRatio);
+        _done[key] = image;
+        while (_done.length > _maxEntries) {
+          _done.remove(_done.keys.first);
+        }
+        return image;
+      } finally {
+        _pending.remove(key);
+      }
+    });
+  }
+
+  /// Draws [info] into a [size] box the way `SvgPicture` with
+  /// `BoxFit.cover` and `Alignment.topCenter` does: scaled to cover, centred
+  /// across, pinned to the top, clipped to the box.
+  @visibleForTesting
+  static Future<ui.Image> render(
+    PictureInfo info,
+    Size size,
+    double devicePixelRatio,
+  ) {
+    final width = math.max(1, (size.width * devicePixelRatio).round());
+    final height = math.max(1, (size.height * devicePixelRatio).round());
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.scale(width / size.width, height / size.height);
+    canvas.clipRect(Offset.zero & size);
+    final source = info.size;
+    final fitted = applyBoxFit(BoxFit.cover, source, size);
+    final scale = fitted.destination.width / fitted.source.width;
+    final target = Alignment.topCenter.inscribe(
+      Size(source.width * scale, source.height * scale),
+      Offset.zero & size,
+    );
+    canvas.translate(target.left, target.top);
+    canvas.scale(scale);
+    canvas.drawPicture(info.picture);
+    final picture = recorder.endRecording();
+    return picture.toImage(width, height).whenComplete(picture.dispose);
   }
 }

@@ -17,6 +17,7 @@ import 'package:myadhan/theme/app_colors.dart';
 import 'package:myadhan/view/AppBackground.dart';
 import 'package:myadhan/view/AppErrorView.dart';
 import 'package:myadhan/view/AppOrnaments.dart';
+import 'package:myadhan/view/AppSheet.dart';
 import 'package:myadhan/view/AppShimmer.dart';
 import 'package:myadhan/view/AppToast.dart';
 import 'package:myadhan/view/AccentCard.dart';
@@ -1369,7 +1370,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
       isNext: isNext,
       isPassed: isPassed,
       alertMode: _alertModes[name] ?? _AdhanAlertMode.sound,
-      onSoundTap: () => _showSoundDialog(name),
+      onSoundTap: () => _showSoundDialog(name, time),
       onCycleAlertMode: (mode) => _setAlertMode(name, mode),
       onFinishCountdown: () {
         setState(() {}); // Rebuild the whole screen to move the active card!
@@ -1377,7 +1378,7 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
     );
   }
 
-  Future<void> _showSoundDialog(String prayerName) async {
+  Future<void> _showSoundDialog(String prayerName, String prayerTime) async {
     final prefs = await SharedPreferences.getInstance();
     // The dialog is opened after an await, so the screen may already be gone
     // (the user switched tabs, or the app was backgrounded and torn down).
@@ -1402,285 +1403,134 @@ class _PrayerTimeState extends ConsumerState<PrayerTimeScreen> {
       for (final sound in adhanSounds) {'id': sound.id, 'name': sound.name},
     ];
 
-    showGeneralDialog(
+    Future<void> save(BuildContext sheetContext, {required bool all}) async {
+      Navigator.pop(sheetContext);
+      await _stopPreview();
+      for (final name in all ? _prayerNames : [prayerName]) {
+        await prefs.setBool('adhan_enabled_$name', isEnabled);
+        await prefs.setString('adhan_sound_$name', selectedSound);
+      }
+      await _rescheduleAfterSoundChange();
+      if (!mounted) return;
+      // Refresh the rows' sound icons.
+      await _refreshAdhanFlags();
+      if (!mounted) return;
+      if (all) {
+        // The screen's context, not the sheet's: the sheet has just been
+        // popped, so posting through it would do nothing.
+        AppToast.success(context, 'تم تطبيق الإعدادات على جميع الصلوات');
+        return;
+      }
+      // State the consequence, not just the outcome.
+      final soundName =
+          sounds.firstWhere(
+            (s) => s['id'] == selectedSound,
+            orElse: () => sounds.first,
+          )['name'] ??
+          '';
+      AppToast.success(
+        context,
+        'تم حفظ الإعدادات',
+        detail:
+            isEnabled
+                ? 'سيؤذّن $prayerName بنغمة «$soundName»'
+                : 'تم كتم أذان $prayerName',
+      );
+    }
+
+    showAppSheet<void>(
       context: context,
-      barrierDismissible: true,
-      barrierLabel: '',
-      barrierColor: AppColors.scrim,
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionBuilder: _dialogTransitionBuilder,
-      pageBuilder:
-          (context, animation, secondaryAnimation) => _noInk(
-            context,
-            StatefulBuilder(
-              builder:
-                  (context, setDialogState) => AlertDialog(
-                    backgroundColor: AppColors.sheetBottom,
-                    // Material 3 applies a default tinted overlay on dialogs
-                    // unless explicitly disabled — without this, the same
-                    // background color can render slightly differently
-                    // depending on context, which is why the two dialogs
-                    // didn't actually match despite using the same hex.
-                    surfaceTintColor: Colors.transparent,
-                    shape: appDialogShape,
-                    title: AppDialogTitle('إشعار $prayerName'),
-                    content: Directionality(
-                      textDirection: TextDirection.rtl,
-                      // Bounded + scrollable: the list below grew from 3 rows to
-                      // 7 (all seven aladhan.com/download-adhans recordings), and
-                      // 7 no longer reliably fits an unscrollable AlertDialog
-                      // content on shorter screens the way 3 did. Same pattern
-                      // as the location dialog above.
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.6,
-                        ),
-                        child: SizedBox(
-                          width: double.maxFinite,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Enable/Disable toggle — tapping the label
-                                // toggles too, but isn't nested inside the same
-                                // tap target as the switch itself.
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _TapScale(
-                                        onTap:
-                                            () => setDialogState(
-                                              () => isEnabled = !isEnabled,
-                                            ),
-                                        child: const Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 8,
-                                          ),
-                                          child: Text(
-                                            'تفعيل الأذان',
-                                            style: TextStyle(
-                                              color: AppColors.body,
-                                              fontFamily: 'cairo',
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Switch(
-                                      value: isEnabled,
-                                      activeThumbColor: AppColors.accent,
-                                      // Switch draws its press/hover state from
-                                      // overlayColor, which the theme-level splash
-                                      // override doesn't reach — this is the large
-                                      // pale halo that appears around the thumb.
-                                      overlayColor:
-                                          const WidgetStatePropertyAll(
-                                            Colors.transparent,
-                                          ),
-                                      onChanged: (value) {
-                                        setDialogState(() => isEnabled = value);
-                                      },
-                                    ),
-                                  ],
-                                ),
-                                const Divider(color: AppColors.cardBorder),
-                                const SizedBox(height: 4),
-                                // Sound selection
-                                const Text(
-                                  'اختر نغمة الأذان',
-                                  style: TextStyle(
-                                    color: AppColors.secondary,
-                                    fontFamily: 'cairo',
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                ...sounds.map((sound) {
-                                  final isSelected =
-                                      selectedSound == sound['id'];
-                                  final isPlaying = playingSound == sound['id'];
-                                  return _TapScale(
-                                    onTap:
-                                        isEnabled
-                                            ? () => setDialogState(
-                                              () =>
-                                                  selectedSound = sound['id']!,
-                                            )
-                                            : null,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            width: 22,
-                                            height: 22,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color:
-                                                  isSelected
-                                                      ? AppColors.accent
-                                                      : Colors.transparent,
-                                              border: Border.all(
-                                                color:
-                                                    isSelected
-                                                        ? AppColors.accent
-                                                        : AppColors.label,
-                                                width: 2,
-                                              ),
-                                            ),
-                                            child:
-                                                isSelected
-                                                    ? const Icon(
-                                                      Icons.check,
-                                                      size: 14,
-                                                      color: AppColors.surface,
-                                                    )
-                                                    : null,
-                                          ),
-                                          const SizedBox(width: 14),
-                                          Expanded(
-                                            child: Text(
-                                              sound['name']!,
-                                              style: TextStyle(
-                                                color:
-                                                    isEnabled
-                                                        ? AppColors.body
-                                                        : AppColors.label,
-                                                fontFamily: 'cairo',
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ),
-                                          _TapScale(
-                                            onTap: () async {
-                                              if (isPlaying) {
-                                                await _stopPreview();
-                                                setDialogState(
-                                                  () => playingSound = null,
-                                                );
-                                              } else {
-                                                setDialogState(
-                                                  () =>
-                                                      playingSound =
-                                                          sound['id'],
-                                                );
-                                                await _playPreview(
-                                                  sound['id']!,
-                                                );
-                                              }
-                                            },
-                                            child: Padding(
-                                              // 22px icon + 13px padding on every
-                                              // side = 48x48, the accessibility
-                                              // minimum touch target — smaller
-                                              // icon, same tap area.
-                                              padding: const EdgeInsets.all(13),
-                                              child: Icon(
-                                                isPlaying
-                                                    ? Icons.stop_circle_outlined
-                                                    : Icons.play_circle_outline,
-                                                color: AppColors.body,
-                                                size: 22,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
+      builder:
+          (context) => StatefulBuilder(
+            builder:
+                (context, setSheetState) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppSheetHeader(
+                      title: 'أذان $prayerName',
+                      subtitle:
+                          '$prayerTime · '
+                          '${isEnabled ? 'الأذان مفعّل' : 'الأذان متوقف'}',
+                      trailing: Semantics(
+                        label: 'تفعيل الأذان',
+                        child: Switch(
+                          value: isEnabled,
+                          activeThumbColor: AppColors.accent,
+                          // The pale press halo the theme-level splash
+                          // override doesn't reach.
+                          overlayColor: const WidgetStatePropertyAll(
+                            Colors.transparent,
                           ),
+                          onChanged:
+                              (value) => setSheetState(() => isEnabled = value),
                         ),
                       ),
                     ),
-                    actions: [
-                      _dialogTextAction(
-                        label: 'إلغاء',
-                        onTap: () => Navigator.pop(context),
+                    const AppSheetSectionHeading('صوت الأذان'),
+                    // Scrolls rather than overflowing when the text scale is
+                    // up and the screen is short.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (i, sound) in sounds.indexed)
+                              AppSheetOption(
+                                selected: selectedSound == sound['id'],
+                                title: sound['name']!,
+                                divider: i < sounds.length - 1,
+                                // Muted Adhan: the choice is kept but
+                                // can't be changed until it's back on.
+                                onTap:
+                                    isEnabled
+                                        ? () => setSheetState(
+                                          () => selectedSound = sound['id']!,
+                                        )
+                                        : null,
+                                trailing: _PreviewButton(
+                                  playing: playingSound == sound['id'],
+                                  onTap: () async {
+                                    if (playingSound == sound['id']) {
+                                      await _stopPreview();
+                                      setSheetState(() => playingSound = null);
+                                    } else {
+                                      setSheetState(
+                                        () => playingSound = sound['id'],
+                                      );
+                                      await _playPreview(sound['id']!);
+                                    }
+                                  },
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      _dialogTextAction(
-                        label: 'تطبيق للكل',
-                        color: AppColors.body,
-                        weight: FontWeight.w600,
-                        onTap: () async {
-                          Navigator.pop(context);
-                          await _stopPreview();
-                          for (final name in _prayerNames) {
-                            await prefs.setBool(
-                              'adhan_enabled_$name',
-                              isEnabled,
-                            );
-                            await prefs.setString(
-                              'adhan_sound_$name',
-                              selectedSound,
-                            );
-                          }
-                          await _rescheduleAfterSoundChange();
-                          if (!mounted) return;
-                          await _refreshAdhanFlags();
-                          if (!mounted) return;
-                          AppToast.success(
-                            // The screen's context, not the dialog's: the
-                            // dialog has just been popped, so posting a
-                            // SnackBar through its Navigator did nothing.
-                            this.context,
-                            'تم تطبيق الإعدادات على جميع الصلوات',
-                          );
-                        },
-                      ),
-                      // The primary action — same filled-accent language as
-                      // the location dialog's GPS button, instead of one
-                      // dialog having a bright CTA and the other only text.
-                      _dialogPrimaryButton(
-                        label: 'حفظ',
-                        onTap: () async {
-                          Navigator.pop(context);
-                          await _stopPreview();
-                          await prefs.setBool(
-                            'adhan_enabled_$prayerName',
-                            isEnabled,
-                          );
-                          await prefs.setString(
-                            'adhan_sound_$prayerName',
-                            selectedSound,
-                          );
-
-                          await _rescheduleAfterSoundChange();
-                          if (!mounted) return;
-                          // Refresh UI to show icon change
-                          await _refreshAdhanFlags();
-                          if (!mounted) return;
-
-                          // Saving used to close the dialog silently, leaving
-                          // no confirmation that anything was stored. State
-                          // the consequence, not just the outcome.
-                          final soundName =
-                              sounds.firstWhere(
-                                (s) => s['id'] == selectedSound,
-                                orElse: () => sounds.first,
-                              )['name'] ??
-                              '';
-                          AppToast.success(
-                            this.context,
-                            'تم حفظ الإعدادات',
-                            detail:
-                                isEnabled
-                                    ? 'سيؤذّن $prayerName بنغمة «$soundName»'
-                                    : 'تم كتم أذان $prayerName',
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-            ),
+                    ),
+                    AppSheetActions(
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: AppSheetButton.primary(
+                            label: 'حفظ',
+                            onTap: () => save(context, all: false),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 5,
+                          child: AppSheetButton.secondary(
+                            label: 'تطبيق على كل الصلوات',
+                            onTap: () => save(context, all: true),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
           ),
     ).then((_) {
-      // Stop any preview still playing when the dialog is closed or dismissed.
+      // Stop any preview still playing when the sheet is closed or dismissed.
       _stopPreview();
     });
   }
@@ -1984,6 +1834,46 @@ class _RowNumber extends StatelessWidget {
               isNext
                   ? AppColors.accent
                   : (isPassed ? AppColors.label : AppColors.secondary),
+        ),
+      ),
+    );
+  }
+}
+
+/// The round play/stop button beside a reciter: accent while it plays
+/// ("active"), a quiet filled disc otherwise. 48×48 tap area.
+class _PreviewButton extends StatelessWidget {
+  final bool playing;
+  final VoidCallback onTap;
+
+  const _PreviewButton({required this.playing, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: playing ? 'إيقاف المعاينة' : 'معاينة الأذان',
+      child: _TapScale(
+        onTap: onTap,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: playing ? AppColors.accent : AppColors.secondary,
+              ),
+              child: Icon(
+                playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                size: 20,
+                color: AppColors.sheetBottom,
+              ),
+            ),
+          ),
         ),
       ),
     );
