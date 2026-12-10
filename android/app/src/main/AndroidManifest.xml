@@ -36,6 +36,9 @@
          no Play Console declaration for it. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- PERSONAL BUILD (main only): the per-second countdown service below.
+         The release branch removes both; Play needs a declaration for it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- ── Hardware ─────────────────────────────────────────────────────
          All optional. A device with no compass still gets prayer times,
@@ -130,6 +133,18 @@
             android:name=".AdhanAlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- PERSONAL BUILD (main only): the old live countdown, redrawn every
+             second (PrayerCountdownService.kt). No standard FGS type covers a
+             user-visible countdown, hence specialUse. -->
+        <service
+            android:name=".PrayerCountdownService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Live countdown to the next prayer time, shown as an ongoing notification the user can disable in the app's settings." />
+        </service>
 
         <!-- Re-posts the countdown notification when its content changes (an
              Adhan, the end of an Iqamah window, the switch to tomorrow).

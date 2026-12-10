@@ -17,6 +17,11 @@ import androidx.core.app.NotificationCompat
 /**
  * The ongoing "time to the next prayer" notification — without a service.
  *
+ * PERSONAL BUILD (main only): [refresh] hands the drawing to
+ * [PrayerCountdownService], the old per-second foreground service, and only
+ * posts the chronometer version below when Android won't start it. The
+ * release branch reverts that and keeps this file's service-free behaviour.
+ *
  * It used to be `PrayerCountdownService`, a `specialUse` foreground service
  * that rebuilt the notification once a second. Android can tick a countdown
  * itself: a notification with [NotificationCompat.Builder.setUsesChronometer]
@@ -145,15 +150,32 @@ object CountdownNotification {
         try {
             val day = PrayerWidgetProvider.compute(context)
             val content = content(day.snapshot, day.names, day.footer, PrayerCalculator::formatLocal)
-            post(context, content)
+            // PERSONAL BUILD: the service draws it; this is the fallback.
+            if (!PrayerCountdownService.start(context)) post(context, content)
+            // Still armed with the service running: it is the day rollover
+            // (onBoundary) and it restarts a service the system has killed.
             content.nextChangeMillis?.let { armBoundary(context, it) }
         } catch (e: Exception) {
             Log.e(TAG, "Could not refresh the countdown notification: ${e.message}")
         }
     }
 
+    /**
+     * Posts the chronometer notification without trying the service — for
+     * [PrayerCountdownService] when it can't go foreground.
+     */
+    internal fun postPlain(context: Context) {
+        try {
+            val day = PrayerWidgetProvider.compute(context)
+            post(context, content(day.snapshot, day.names, day.footer, PrayerCalculator::formatLocal))
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not post the countdown notification: ${e.message}")
+        }
+    }
+
     /** Removes the notification and its pending change alarm. */
     fun hide(context: Context) {
+        PrayerCountdownService.stop(context)
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         context.getSystemService(AlarmManager::class.java)?.cancel(boundaryIntent(context))
     }
@@ -225,6 +247,10 @@ object CountdownNotification {
         }
     }
 
+    internal fun ensureChannel(context: Context) {
+        context.getSystemService(NotificationManager::class.java)?.let { ensureChannel(it) }
+    }
+
     private fun ensureChannel(manager: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
@@ -242,7 +268,7 @@ object CountdownNotification {
         manager.createNotificationChannel(channel)
     }
 
-    private fun openAppIntent(context: Context): PendingIntent =
+    internal fun openAppIntent(context: Context): PendingIntent =
         PendingIntent.getActivity(
             context,
             0,
@@ -251,7 +277,7 @@ object CountdownNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    private fun dismissedIntent(context: Context): PendingIntent =
+    internal fun dismissedIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context,
             DISMISSED_REQUEST_CODE,

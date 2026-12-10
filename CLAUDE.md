@@ -7,11 +7,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 There are two versions of the app, on purpose:
 
 - **`main`** is the app as the owner wants it: every Adhan recording
-  (`adhan1`–`adhan7`, including `adhan4`/`adhan5`) and a pinned countdown
-  notification (re-posted the moment it's swiped away). It is not published.
+  (`adhan1`–`adhan7`, including `adhan4`/`adhan5`) and the old countdown
+  notification: `PrayerCountdownService`, a `specialUse` foreground service
+  that redraws it every second, pinned (re-posted the moment it's swiped
+  away). It is not published.
 - **The release branch** (`release/*`) is what goes to Google Play: `main`
   plus one compliance commit that takes out what Play can't accept — the
-  recordings without clear rights and the pin.
+  recordings without clear rights, the countdown service (with
+  `FOREGROUND_SERVICE_SPECIAL_USE`) and the pin. Merging main brings the
+  service back: revert it on the release branch again.
 
 Do new work on `main`, then merge `main` into the release branch; the
 compliance commit stays in effect. Never merge a release branch into `main`,
@@ -96,6 +100,8 @@ Maghrib, Isha, with Arabic names as the "name" value):
   — written by `AdhkarSettings` (Dart), read by `AdhkarReminder` (Kotlin).
   The other adhkar keys (`adhkar_progress`, `tasbih_state`,
   `adhkar_home_card`, `tasbih_vibration`, `adhkar_font_size`) are Dart-only.
+- `adhan_stop_by_buttons` (bool, absent = on) — Settings → "إيقاف الأذان
+  بأزرار الهاتف", read by `AdhanAlarmService` when an Adhan starts.
 
 Dart's `setInt` is stored on disk as a **Long**: read ints on the Kotlin side
 with `PrayerSchedule.getInt`, never `prefs.getInt`, which throws
@@ -201,6 +207,11 @@ system font on purpose — see DESIGN_IDENTITY.md §3.
   don't bring a service back for it — that type needs a Play declaration and
   is the riskiest one in review. On Android 14+ the user can swipe it away; it
   returns at the next change, and the Settings switch turns it off.
+  **On `main` only**, `refresh()` hands the drawing to `PrayerCountdownService`
+  (the old look: "02:15:30 — العصر 15:05", and "05:12+" in red during
+  Iqamah; one-second ticks with the screen on, one-minute ticks with it off),
+  still from `WidgetState`, and posts the chronometer version only when
+  Android won't start the service. `hide()` stops it.
 - `PrayerAlarmReceiver` (fired by the `AlarmManager` alarm above) starts
   `AdhanAlarmService`, which plays audio via `AdhanPlayer`
   (`AdhdanPlayer.kt`) on the `ALARM` audio stream so it isn't ducked, in the
@@ -210,7 +221,8 @@ system font on purpose — see DESIGN_IDENTITY.md §3.
   purpose: Android 12+ gives it 48dp, and a line of Arabic is ~25dp. Swiping
   the notification away (its delete intent), the volume keys and the power
   button (seen as screen on/off broadcasts, ignored for the first 2s) also
-  stop it. If Android refuses to start the service — the inexact
+  stop it, unless the user turned that off (`adhan_stop_by_buttons`); then
+  neither receiver is registered and the screen isn't held on. If Android refuses to start the service — the inexact
   fallback alarm used without exact-alarm permission can't start a foreground
   service on Android 12+ — the receiver falls back to `AdhanVibrator`'s buzz
   and notification rather than staying silent.
