@@ -15,7 +15,8 @@ import android.util.Log
 /**
  * Plays the Adhan, in the foreground with [AdhanNotification], and stops it
  * on the notification's Stop button, on the notification being swiped away,
- * or on the volume or power button.
+ * or — unless the user turned it off in Settings — on the volume or power
+ * button.
  */
 class AdhanAlarmService : Service() {
 
@@ -26,6 +27,13 @@ class AdhanAlarmService : Service() {
 
         /** Longest the Adhan may run before the service stops itself. */
         private const val MAX_PLAYBACK_MS = 6 * 60 * 1000L
+
+        /**
+         * Settings → "إيقاف الأذان بأزرار الهاتف" (Dart writes
+         * `adhan_stop_by_buttons`; the plugin adds the `flutter.` prefix).
+         * Absent means on — the behaviour before the switch existed.
+         */
+        private const val KEY_STOP_BY_BUTTONS = "flutter.adhan_stop_by_buttons"
 
         /**
          * Screen on/off events this soon after the Adhan starts are not
@@ -99,6 +107,14 @@ class AdhanAlarmService : Service() {
         }
     }
 
+    /**
+     * Whether the volume and power buttons stop the Adhan, read once in
+     * [onCreate]. When off, neither receiver is registered and the screen is
+     * not held on — that wake lock only exists so a screen timeout isn't
+     * mistaken for a power-button press.
+     */
+    private var stopByButtons = true
+
     /** When the current Adhan started, for [SCREEN_EVENT_GRACE_MS]. */
     private var playbackStartedAt = 0L
 
@@ -124,6 +140,13 @@ class AdhanAlarmService : Service() {
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(stopReceiver, filter)
+        }
+
+        stopByButtons = getSharedPreferences(PrayerAlarmReceiver.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_STOP_BY_BUTTONS, true)
+        if (!stopByButtons) {
+            Log.w(TAG, "Volume/power buttons won't stop the Adhan (turned off in Settings)")
+            return
         }
 
         // Register hardware buttons receiver. VOLUME_CHANGED_ACTION is a
@@ -230,7 +253,7 @@ class AdhanAlarmService : Service() {
 
         isPlaying = true
         playbackStartedAt = System.currentTimeMillis()
-        keepScreenOn()
+        if (stopByButtons) keepScreenOn()
         handler.removeCallbacks(playbackTimeout)
         handler.postDelayed(playbackTimeout, MAX_PLAYBACK_MS)
 

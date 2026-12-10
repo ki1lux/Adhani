@@ -41,6 +41,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// by a foreground service.
   bool _countdownEnabled = true;
 
+  /// Mirrors `AdhanAlarmService.KEY_STOP_BY_BUTTONS` (read there as
+  /// `flutter.adhan_stop_by_buttons`). Absent means on, which is how the
+  /// Adhan behaved before the switch existed.
+  static const _stopByButtonsKey = 'adhan_stop_by_buttons';
+
+  /// Whether the power or volume buttons stop a playing Adhan. Read by the
+  /// native service each time an Adhan starts, so no channel call is needed.
+  bool _stopByButtons = true;
+
   /// Per-prayer alarm state, read from the same prefs the native scheduler
   /// arms alarms from. Previously always empty, so "حالة التنبيهات" opened on
   /// a permanent "no data available".
@@ -58,7 +67,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!mounted) return;
     setState(() {
       _countdownEnabled = prefs.getBool(_countdownEnabledKey) ?? true;
+      _stopByButtons = prefs.getBool(_stopByButtonsKey) ?? true;
     });
+  }
+
+  Future<void> _setStopByButtons(bool enabled) async {
+    setState(() => _stopByButtons = enabled);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_stopByButtonsKey, enabled);
+
+    if (!mounted) return;
+    AppToast.success(
+      context,
+      enabled
+          ? 'سيتوقف الأذان بزر التشغيل أو الصوت'
+          : 'لن تُوقف الأزرار الأذان',
+      detail:
+          enabled
+              ? 'اضغط زر التشغيل أو أحد زرَّي الصوت لإيقافه'
+              : 'أوقفه من زر الإيقاف في الإشعار',
+    );
   }
 
   /// Turns the ongoing countdown notification on or off (CountdownNotification
@@ -129,6 +158,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             _countdownEnabled,
                             _setCountdownEnabled,
                             subtitle: 'يعرض الوقت المتبقي للصلاة القادمة',
+                          ),
+                          _buildSwitchRow(
+                            _matIcon(Icons.volume_off_rounded),
+                            'إيقاف الأذان بأزرار الهاتف',
+                            _stopByButtons,
+                            _setStopByButtons,
+                            subtitle: 'زر التشغيل أو أزرار الصوت',
                           ),
                           _buildRow(
                             _assetIcon('assets/popupIcon.png'),
