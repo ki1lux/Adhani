@@ -34,16 +34,23 @@ class PrayerCalculator {
   /// carry over untouched. 19 = Algeria.
   static const int defaultMethod = 19;
 
-  /// Per-prayer minute offsets the app has always applied on top of the raw
-  /// calculation. Preserved exactly so switching to local computation does not
-  /// shift times on its own.
+  /// Per-prayer minute offsets applied on top of the raw calculation — the
+  /// Algerian ministry's precaution minutes (ihtiyat).
+  ///
+  /// Calibrated against the official times for Batna on 2026-12-09 (Fajr
+  /// 06:04, sunrise 07:33, Dhuhr 12:29, Asr 15:05, Maghrib 17:26, Isha 18:49):
+  /// with these the raw times land on every one of them. The values before
+  /// were the `tune` the app once sent Aladhan (+1/+1/+2/+4/+3), which showed
+  /// Fajr a minute early and Asr and Isha one and two minutes late.
+  ///
+  /// `PrayerCalculator.kt`'s `OFFSETS` must match.
   static const Map<Prayer, int> _offsets = {
-    Prayer.fajr: 1,
+    Prayer.fajr: 2,
     Prayer.sunrise: 0,
     Prayer.dhuhr: 1,
-    Prayer.asr: 2,
+    Prayer.asr: 1,
     Prayer.maghrib: 4,
-    Prayer.isha: 3,
+    Prayer.isha: 1,
   };
 
   /// Computes the five prayers plus sunrise for [date] at [latitude]/[longitude].

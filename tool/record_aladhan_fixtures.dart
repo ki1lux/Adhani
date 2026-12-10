@@ -27,19 +27,19 @@ import 'package:http/http.dart' as http;
 /// Wakfs) — verified against /v1/methods to be Fajr 18° / Isha 17°, with no
 /// proprietary table behind it. `school: 0` is Shafi (standard Asr).
 ///
-/// The offsets are the app's own, applied on top of the API result in both
-/// `prayer_times_api_service.dart` and `AladhanApiClient.kt`.
+/// The offsets are the app's own (`_offsets` in prayer_calculator.dart), not
+/// sent to the API: the fixture holds raw API times and the tests add these.
 const _method = 19;
 const _school = 0;
 const _fajrAngle = 18.0;
 const _ishaAngle = 17.0;
 const _offsets = {
-  'fajr': 1,
+  'fajr': 2,
   'sunrise': 0,
   'dhuhr': 1,
-  'asr': 2,
+  'asr': 1,
   'maghrib': 4,
-  'isha': 3,
+  'isha': 1,
 };
 
 /// Deliberately spans both hemispheres and the full latitude range the

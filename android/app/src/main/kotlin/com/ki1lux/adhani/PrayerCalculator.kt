@@ -46,9 +46,13 @@ object PrayerCalculator {
      */
     const val MAX_USER_OFFSET = 30
 
-    /** Per-prayer minute offsets the app has always applied. */
+    /**
+     * Per-prayer minute offsets — the Algerian ministry's precaution minutes,
+     * calibrated against its times for Batna. Must match `_offsets` in
+     * lib/services/prayer_calculator.dart, which documents the calibration.
+     */
     private val OFFSETS = PrayerAdjustments(
-        fajr = 1, sunrise = 0, dhuhr = 1, asr = 2, maghrib = 4, isha = 3
+        fajr = 2, sunrise = 0, dhuhr = 1, asr = 1, maghrib = 4, isha = 1
     )
 
     data class Times(

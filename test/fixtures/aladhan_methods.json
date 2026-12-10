@@ -10,12 +10,12 @@
   "month": 6,
   "school": 0,
   "offsets": {
-    "fajr": 1,
+    "fajr": 2,
     "sunrise": 0,
     "dhuhr": 1,
-    "asr": 2,
+    "asr": 1,
     "maghrib": 4,
-    "isha": 3
+    "isha": 1
   },
   "methods": [
     {

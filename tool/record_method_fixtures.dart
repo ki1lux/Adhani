@@ -106,7 +106,7 @@ Future<void> main() async {
     'month': _month,
     'school': 0,
     'offsets': {
-      'fajr': 1, 'sunrise': 0, 'dhuhr': 1, 'asr': 2, 'maghrib': 4, 'isha': 3,
+      'fajr': 2, 'sunrise': 0, 'dhuhr': 1, 'asr': 1, 'maghrib': 4, 'isha': 1,
     },
     'methods': methods,
   }));

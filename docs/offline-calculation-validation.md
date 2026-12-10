@@ -35,7 +35,8 @@ missing value repairs itself instead of going quietly wrong.
 
 Reference: `test/fixtures/aladhan_reference.json`, a frozen recording of the
 live API — **2,190 days** (6 cities × the full year 2026) = **13,140 prayer
-times**. The app's `+1/+1/+2/+4/+3` offsets are applied on both sides, so every
+times**. The app's offsets (`+2/+1/+1/+4/+1` since 2026-12, calibrated to the
+official Batna times; `+1/+1/+2/+4/+3` before) are applied on both sides, so every
 figure is a difference in **what a user actually sees**.
 
 ### Accuracy against the API the app used to call
