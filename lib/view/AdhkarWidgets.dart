@@ -297,30 +297,40 @@ class _CardButton extends StatelessWidget {
         customBorder: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
+        // Capped, with the label shrinking to fit: at the 1.3x text-scale
+        // ceiling on a 320dp phone the longest label ("اقرأ الآن") pushed
+        // the card's title column off the row.
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 88),
+          constraints: const BoxConstraints(
+            minHeight: 44,
+            minWidth: 88,
+            maxWidth: 150,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: 'cairo',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'cairo',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.body,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
                     color: AppColors.body,
                   ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: AppColors.body,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

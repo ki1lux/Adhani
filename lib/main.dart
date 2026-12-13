@@ -3,6 +3,7 @@
 // attaching an error handler, so the language's own unawaited-future lint
 // could never see the call either.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -399,78 +400,510 @@ class _MainScreenState extends ConsumerState<MainScreen>
           const SettingsScreen(),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: _GlassNavBar(
+        tabs: _tabs,
+        index: _selectedIndex,
+        onSelect: (i) => setState(() => _selectedIndex = i),
+      ),
     );
   }
+}
 
-  /// The bar's corner radius. 24 — one step up the {12, 24, 36} scale from
-  /// the 12 it used to be — so the bar reads as the same outlined capsule as
-  /// the pill headings above it rather than as a squared-off tray.
-  static final _barRadius = BorderRadius.circular(24);
+/// The bottom navigation bar, with a "liquid glass" tab switch: the lit
+/// pill swells into a clear lens a little taller than the bar, glides to the
+/// tapped tab on a spring (stretching with its speed, landing with a slight
+/// overshoot) magnifying the bar under it, then settles back down into the
+/// pill. The bar itself stays still.
+///
+/// All of it is one [AnimationController] and the pure [_NavFrame] maths,
+/// so nothing is drawn or rebuilt between switches.
+class _GlassNavBar extends StatefulWidget {
+  const _GlassNavBar({
+    required this.tabs,
+    required this.index,
+    required this.onSelect,
+  });
 
-  /// The bar's place on screen: [_barSideGap] in from each side, its bottom
-  /// gap (see [_buildBottomNav]) up from the bottom, [_barHeight] tall. 64
-  /// rather than 58: with the 6dp of vertical padding each item needs to sit
-  /// inside the pill, the old height left a 42dp tap target, under the 48dp
-  /// minimum.
-  static const double _barSideGap = 12;
-  static const double _barHeight = 64;
+  final List<({String asset, String label})> tabs;
+  final int index;
+  final ValueChanged<int> onSelect;
 
-  Widget _buildBottomNav() {
+  /// The bar's corner radius. 24, one step up the {12, 24, 36} scale, so the
+  /// bar reads as the same outlined capsule as the pill headings.
+  static final radius = BorderRadius.circular(24);
+
+  /// [sideGap] in from each side, [height] tall. 64 rather than 58: with the
+  /// 6dp each item needs to sit inside the pill, 58 left a 42dp tap target,
+  /// under the 48dp minimum.
+  static const double sideGap = 12;
+  static const double height = 64;
+
+  @override
+  State<_GlassNavBar> createState() => _GlassNavBarState();
+}
+
+class _GlassNavBarState extends State<_GlassNavBar>
+    with SingleTickerProviderStateMixin {
+  /// What the bar looks like under the lens: its fill over the bottom of
+  /// the app's backdrop, inside the bar's outline.
+  static final _lensFill = DecoratedBox(
+    decoration: BoxDecoration(
+      color: Color.alphaBlend(AppColors.barFill, AppColors.bottomFade),
+      borderRadius: _GlassNavBar.radius,
+    ),
+  );
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: _NavFrame.totalMs),
+    value: 1,
+  );
+
+  /// Where the current switch started, in tab slots (fractional when a tap
+  /// lands mid-glide), and how swollen the lens already was then.
+  late double _fromSlot = widget.index.toDouble();
+  double _startPresence = 0;
+  _NavFrame? _last;
+
+  @override
+  void didUpdateWidget(_GlassNavBar old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    final last = _last;
+    // Carry on from wherever the lens is now, already swollen if it was.
+    _fromSlot = last?.slot ?? old.index.toDouble();
+    _startPresence = last?.presence ?? 0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     // Clear of the system navigation bar: with gesture navigation that's a
     // thin handle, but 3-button navigation is ~48dp, and a fixed 16 put the
     // bar's lower half under the buttons.
     final systemBar = MediaQuery.viewPaddingOf(context).bottom;
     final bottomGap = systemBar > 8 ? systemBar + 8 : 16.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    const barH = _GlassNavBar.height;
+
+    // The capsule used to be frosted glass: a BackdropFilter blur of
+    // whatever was behind it. With nothing behind it but the app's backdrop,
+    // a blur of that backdrop *is* the backdrop, so the bar paints the
+    // backdrop itself, lined up with the screen's (every tab's background
+    // fills the whole screen; no tab has an app bar). Under Impeller a
+    // backdrop blur made the GPU copy and blur the screen on every frame
+    // something moved: Settings scrolled at 18 fps on the emulator.
+    final background = ClipRRect(
+      borderRadius: _GlassNavBar.radius,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            left: -_GlassNavBar.sideGap,
+            top: -(screen.height - bottomGap - barH),
+            width: screen.width,
+            height: screen.height,
+            child: const IgnorePointer(child: AppBackgroundLayers()),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.barFill,
+              borderRadius: _GlassNavBar.radius,
+              border: Border.all(color: AppColors.hairline),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: bottomGap,
-        right: _barSideGap,
-        left: _barSideGap,
+        right: _GlassNavBar.sideGap,
+        left: _GlassNavBar.sideGap,
+      ),
+      child: SizedBox(
+        height: barH,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final geometry = _NavGeometry(
+              width: box.maxWidth,
+              height: barH,
+              count: widget.tabs.length,
+              rtl: rtl,
+            );
+            return AnimatedBuilder(
+              animation: _controller,
+              child: RepaintBoundary(child: background),
+              builder: (context, background) {
+                final f = _NavFrame(
+                  ms: _controller.value * _NavFrame.totalMs,
+                  fromSlot: _fromSlot,
+                  toSlot: widget.index,
+                  startPresence: _startPresence,
+                  geometry: geometry,
+                );
+                _last = f;
+                final items = Row(
+                  children: [
+                    for (var i = 0; i < widget.tabs.length; i++)
+                      Expanded(
+                        child: _NavItem(
+                          asset: widget.tabs[i].asset,
+                          label: widget.tabs[i].label,
+                          selected: i == widget.index,
+                          lit: f.litFor(i),
+                          onTap: () {
+                            if (i != widget.index) {
+                              HapticFeedback.selectionClick();
+                              widget.onSelect(i);
+                            }
+                          },
+                        ),
+                      ),
+                  ],
+                );
+                return Stack(
+                  clipBehavior: Clip.none,
+                  fit: StackFit.expand,
+                  children: [
+                    background!,
+                    if (f.pillOpacity > 0)
+                      Positioned.fromRect(
+                        rect: f.pillRect,
+                        child: Opacity(
+                          opacity: f.pillOpacity,
+                          child: const _NavPill(),
+                        ),
+                      ),
+                    items,
+                    if (f.lensOpacity > 0)
+                      Positioned.fromRect(
+                        rect: f.lensRect,
+                        child: Opacity(
+                          opacity: f.lensOpacity,
+                          child: _NavLens(
+                            frame: f,
+                            // The bar again, under glass: drawn by the lens
+                            // magnified about its own centre. A flat fill,
+                            // not the patterned backdrop: the pattern is 5%
+                            // white, invisible at this size, and redrawing
+                            // it magnified every frame cost frames.
+                            bar: IgnorePointer(
+                              child: ExcludeSemantics(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [_lensFill, items],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the tabs are: [count] equal slots across [width], slot 0 at the
+/// start (the right, in Arabic).
+class _NavGeometry {
+  const _NavGeometry({
+    required this.width,
+    required this.height,
+    required this.count,
+    required this.rtl,
+  });
+
+  final double width;
+  final double height;
+  final int count;
+  final bool rtl;
+
+  double get slotWidth => width / count;
+
+  /// The centre x of (fractional) [slot], in the bar's own coordinates.
+  double centreOf(double slot) {
+    final fromStart = (slot + 0.5) * slotWidth;
+    return rtl ? width - fromStart : fromStart;
+  }
+}
+
+/// One frame of a tab switch, [ms] into it: pure maths, no widgets.
+///
+/// Timeline: the lens swells over [growMs]; it glides from [glideDelayMs]
+/// on an underdamped spring; it starts settling back into the pill 70% of
+/// the way through the glide, over [settleMs], and is back to rest by
+/// [totalMs].
+class _NavFrame {
+  _NavFrame({
+    required this.ms,
+    required this.fromSlot,
+    required int toSlot,
+    required this.startPresence,
+    required this.geometry,
+  }) : toSlot = toSlot.toDouble() {
+    final grow =
+        startPresence +
+        (1 - startPresence) * Curves.easeOutCubic.transform(_unit(ms / growMs));
+    final travelS = ((ms - glideDelayMs) / 1000).clamp(0.0, glideMs / 1000);
+    glide = ms - glideDelayMs >= glideMs ? 1.0 : _springAt(travelS);
+    settle = Curves.easeInOutCubic.transform(
+      _unit((ms - settleAtMs) / settleMs),
+    );
+    presence = this.toSlot == fromSlot ? 0 : grow * (1 - settle);
+    final moving = ms > glideDelayMs && ms - glideDelayMs < glideMs;
+    final reach = (this.toSlot - fromSlot).abs().clamp(0.0, 1.0);
+    speed = moving ? (_springSpeedAt(travelS) / _peakSpeed) * reach : 0;
+  }
+
+  static const growMs = 150.0;
+  static const glideDelayMs = 20.0;
+  static const glideMs = 430.0;
+  static const settleAtMs = glideDelayMs + glideMs * 0.7;
+  static const settleMs = 240.0;
+  static const totalMs = 620;
+
+  /// Spring: ζ 0.86 (under a 1% overshoot), ω √300 rad/s: soft enough to
+  /// read as a glide rather than a snap.
+  static final _omega = math.sqrt(300);
+  static const _zeta = 0.86;
+  static final _omegaD = _omega * math.sqrt(1 - _zeta * _zeta);
+  static final _peakSpeed = () {
+    var peak = 1e-6;
+    for (var t = 0.0; t < glideMs / 1000; t += 0.002) {
+      peak = math.max(peak, _springSpeedAt(t));
+    }
+    return peak;
+  }();
+
+  /// How far (0→1, overshooting a little) the spring has moved after [t] s.
+  static double _springAt(double t) {
+    final decay = math.exp(-_zeta * _omega * t);
+    return 1 -
+        decay *
+            (math.cos(_omegaD * t) +
+                _zeta * _omega / _omegaD * math.sin(_omegaD * t));
+  }
+
+  static double _springSpeedAt(double t) =>
+      (_omega * _omega / _omegaD) *
+      math.exp(-_zeta * _omega * t) *
+      math.sin(_omegaD * t).abs();
+
+  static double _unit(double v) => v.clamp(0.0, 1.0);
+
+  final double ms;
+  final double fromSlot;
+  final double toSlot;
+  final double startPresence;
+  final _NavGeometry geometry;
+
+  late final double glide;
+  late final double settle;
+
+  /// How much of the clear lens is showing, 0 at rest.
+  late final double presence;
+
+  /// The glide's speed now, 0..1 of its peak, less for a one-tab hop.
+  late final double speed;
+
+  /// The pill or lens position, in slots.
+  double get slot => fromSlot + (toSlot - fromSlot) * glide;
+
+  double get centreX => geometry.centreOf(slot);
+
+  /// The lit pill: one tab, 6dp in on each side, concentric with the bar.
+  Rect get pillRect => Rect.fromCenter(
+    center: Offset(centreX, geometry.height / 2),
+    width: geometry.slotWidth - 12,
+    height: geometry.height - 12,
+  );
+
+  double get pillOpacity => 1 - presence;
+
+  /// The lens: the pill swollen to a full tab wide and 4dp taller than the
+  /// bar (2dp proud of each edge), stretched wider and flatter with its
+  /// speed.
+  Rect get lensRect {
+    final rest = pillRect;
+    final w = _lerp(rest.width, geometry.slotWidth, presence);
+    final h = _lerp(rest.height, geometry.height + 4, presence);
+    return Rect.fromCenter(
+      center: rest.center,
+      width: w * (1 + 0.16 * speed),
+      height: h * (1 - 0.05 * speed),
+    );
+  }
+
+  double get lensOpacity => (presence * 1.6).clamp(0.0, 1.0);
+
+  /// How much the lens enlarges what's under it.
+  double get magnify => _lerp(1, 1.15, presence);
+
+  /// The tab drawn as current (dark on the pill): the one the pill sits on,
+  /// faded out as the lens swells and in as it settles.
+  double litFor(int i) {
+    final under = settle > 0 || toSlot == fromSlot ? toSlot : fromSlot;
+    if ((i - under).abs() > 0.01) return 0;
+    return 1 - presence;
+  }
+
+  static double _lerp(double a, double b, double t) => a + (b - a) * t;
+}
+
+/// The clear glass lens: a capsule showing the bar under it magnified about
+/// its centre, with a bright rim and a faint sheen, no blur.
+class _NavLens extends StatelessWidget {
+  const _NavLens({required this.frame, required this.bar});
+
+  final _NavFrame frame;
+  final Widget bar;
+
+  @override
+  Widget build(BuildContext context) {
+    final lens = frame.lensRect;
+    final radius = BorderRadius.circular(lens.shortestSide / 2);
+    final m = frame.magnify;
+    // From the bar's coordinates to the lens's, magnified about the lens
+    // centre.
+    final c = lens.center;
+    final transform =
+        Matrix4.identity()
+          ..translateByDouble(c.dx - lens.left, c.dy - lens.top, 0, 1)
+          ..scaleByDouble(m, m, 1, 1)
+          ..translateByDouble(-c.dx, -c.dy, 0, 1);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ClipRRect(
-        borderRadius: _barRadius,
-        child: SizedBox(
-          height: _barHeight,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // The capsule used to be frosted glass: a BackdropFilter blur
-              // of whatever was behind it. With nothing behind it but the
-              // app's backdrop, a blur of that backdrop *is* the backdrop, so
-              // the bar now paints the backdrop itself, lined up with the
-              // screen's (every tab's background fills the whole screen; no
-              // tab has an app bar). Same look at rest, and list content
-              // scrolling underneath is hidden rather than seen through
-              // frost.
-              //
-              // Why: under Impeller a backdrop blur makes the GPU copy and
-              // blur the screen behind the bar on every frame something
-              // moves, which held scrolling and tab switches well under the
-              // display's frame rate on the emulator (Settings: 18 fps where
-              // Android's own Settings app manages 44).
-              Positioned(
-                left: -_barSideGap,
-                top: -(screen.height - bottomGap - _barHeight),
-                width: screen.width,
-                height: screen.height,
-                child: const IgnorePointer(child: AppBackgroundLayers()),
-              ),
-              // A Container, not a DecoratedBox: Container insets its child by
-              // the border's width, and the items' layout depends on that 1dp.
-              Container(
+        borderRadius: radius,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              width: frame.geometry.width,
+              height: frame.geometry.height,
+              child: Transform(transform: transform, child: bar),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.barFill,
-                  borderRadius: _barRadius,
-                  border: Border.all(color: AppColors.hairline),
+                  borderRadius: radius,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.16),
+                      Colors.white.withValues(alpha: 0.02),
+                      AppColors.accent.withValues(alpha: 0.08),
+                    ],
+                    stops: const [0, 0.55, 1],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      _buildNavItem(_tabs[i].asset, _tabs[i].label, i),
-                  ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One tab: icon over label, [lit] 0..1 from the bar's colour to dark on
+/// the pill, with a small lift for the lit glyph.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.asset,
+    required this.label,
+    required this.selected,
+    required this.lit,
+    required this.onTap,
+  });
+
+  final String asset;
+  final String label;
+  final bool selected;
+  final double lit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color.lerp(AppColors.label, AppColors.surface, lit)!;
+    // The bar was four unlabelled SVGs: TalkBack read "button, button,
+    // button, button" with no way to tell which tab was current.
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        // The label is visible as well as spoken. Glyphs with no words asked
+        // a first-time user to guess that the compass rose meant "Qibla".
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Transform.scale(
+                scale: 1 + 0.12 * lit,
+                child: SvgPicture.asset(
+                  asset,
+                  width: 20,
+                  height: 20,
+                  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                ),
+              ),
+              const SizedBox(height: 3),
+              // scaleDown: at the 1.3x text-scale ceiling on a 320dp phone
+              // the longest label no longer fits its fifth of the bar, and
+              // shrinking beats an ellipsis on a tab name.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontFamily: 'cairo',
+                      fontSize: 12,
+                      height: 1.3,
+                      fontWeight: lit > 0.5 ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -479,102 +912,31 @@ class _MainScreenState extends ConsumerState<MainScreen>
       ),
     );
   }
+}
 
-  Widget _buildNavItem(String asset, String label, int index) {
-    final isSelected = _selectedIndex == index;
-    final contentColor = isSelected ? AppColors.surface : AppColors.label;
-    return Expanded(
-      // The bar was four unlabelled SVGs: TalkBack read "button, button,
-      // button, button" with no way to tell which tab was current.
-      child: Semantics(
-        label: label,
-        button: true,
-        selected: isSelected,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            if (_selectedIndex != index) {
-              setState(() => _selectedIndex = index);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              width: double.infinity,
-              height: double.infinity,
-              decoration: BoxDecoration(
-                // 18 = the bar's 24 minus the 6 of padding around the item,
-                // so the selected pill is concentric with the bar's corners.
-                borderRadius: BorderRadius.circular(18),
-                gradient:
-                    isSelected
-                        ? const LinearGradient(
-                          colors: [
-                            AppColors.archTop,
-                            AppColors.archMid,
-                            AppColors.archBottom,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                        : null,
-                boxShadow:
-                    isSelected
-                        ? [
-                          BoxShadow(
-                            color: AppColors.archTop.withValues(alpha: 0.35),
-                            blurRadius: 16,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                        : null,
-              ),
-              // The label is visible as well as spoken now. Four glyphs with
-              // no words asked a first-time user to guess that the compass
-              // rose meant "Qibla" and the list meant "prayer times".
-              child: ExcludeSemantics(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      asset,
-                      width: 20,
-                      height: 20,
-                      colorFilter: ColorFilter.mode(
-                        contentColor,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    // scaleDown: at the 1.3x text-scale ceiling on a 320dp
-                    // phone the longest label no longer fits its quarter of
-                    // the bar, and shrinking beats an ellipsis on a tab name.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'cairo',
-                            fontSize: 12,
-                            height: 1.3,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: contentColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+/// The current tab's pill: the pale "arch" gradient with a soft accent glow
+/// (DESIGN_IDENTITY §1c, "nav-bar selected glow").
+class _NavPill extends StatelessWidget {
+  const _NavPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        // 18 = the bar's 24 minus the 6 around the pill: concentric corners.
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          colors: [AppColors.archTop, AppColors.archMid, AppColors.archBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.accent.withValues(alpha: 0.28),
+            blurRadius: 14,
+            spreadRadius: 0.5,
+          ),
+        ],
       ),
     );
   }

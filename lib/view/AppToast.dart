@@ -22,7 +22,7 @@ abstract final class AppToast {
   static const _duration = Duration(seconds: 3);
 
   /// Bottom nav is 58 tall with 16 of padding under it (see
-  /// `main.dart#_buildBottomNav`), and `MainScreen` sets `extendBody: true`.
+  /// `main.dart#_GlassNavBar`), and `MainScreen` sets `extendBody: true`.
   /// Each tab hosts its own `Scaffold` with no `bottomNavigationBar` of its
   /// own, so Flutter can't lift the toast above the bar for us — without
   /// this the toast slides in underneath it.
